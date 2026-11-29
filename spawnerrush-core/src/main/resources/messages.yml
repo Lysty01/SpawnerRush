@@ -1,0 +1,8 @@
+# SpawnerRush Core messages (MiniMessage format: https://docs.advntr.dev/minimessage/format.html)
+# An empty message ("") is not sent.
+prefix: "<gradient:#ffd25a:#ff9a1f><bold>SR</bold></gradient> <dark_gray>»</dark_gray> "
+no-permission: "<prefix><red>You don't have permission to do that."
+usage: "<prefix><gray>Usage: <white>/<label> <status|reload>"
+reloaded: "<prefix><green>Configuration reloaded.</green> <gray>Database settings require a restart."
+status-ok: "<prefix><green>Database online.</green> <gray>Pool: <white><active></white> active, <white><idle></white> idle, <white><total></white> total, <white><waiting></white> waiting."
+status-down: "<prefix><red>Database unreachable!</red> <gray>Pool: <white><total></white> total, <white><waiting></white> waiting."

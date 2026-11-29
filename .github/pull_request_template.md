@@ -1,11 +1,11 @@
-## Summary
+## Résumé
 
 ## Checklist
-- [ ] `./gradlew build` passes
-- [ ] Commands documented (`docs/`)
-- [ ] Permissions documented
-- [ ] Configuration documented
-- [ ] Mechanics / economy documented (if relevant)
-- [ ] `CHANGELOG.md` updated
-- [ ] Documentation site (`site/index.html`) updated and republished
-- [ ] No UI added without a validated mockup
+- [ ] `./gradlew build` passe (tests base de données compris)
+- [ ] Commandes documentées (`docs/`)
+- [ ] Permissions documentées
+- [ ] Configuration documentée
+- [ ] Mécaniques / économie documentées (si concerné)
+- [ ] `CHANGELOG.md` et `ROADMAP.md` mis à jour
+- [ ] Site documentaire (`site/index.html`) mis à jour et republié
+- [ ] Aucune interface ajoutée sans maquette validée

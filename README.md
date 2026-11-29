@@ -2,63 +2,64 @@
 
 [![Build](https://github.com/Lysty01/SpawnerRush/actions/workflows/build.yml/badge.svg)](https://github.com/Lysty01/SpawnerRush/actions/workflows/build.yml)
 
-A suite of independent Paper plugins for the **Spawner Rush** Minecraft server.
+Suite de plugins Paper indépendants pour le serveur Minecraft **Spawner Rush**.
 
-> Status: **project setup**. No gameplay is implemented yet. See the [ROADMAP](ROADMAP.md).
+> État : **phase 1, socle et économie**. Voir la [ROADMAP](ROADMAP.md).
 
-## Stack
+## Plugins
 
-| Component     | Version / role                  |
-|---------------|---------------------------------|
-| Paper         | 1.21.11                         |
-| Java          | 21                              |
-| Build         | Gradle (wrapper, Kotlin DSL)    |
-| Database      | MariaDB                         |
-| Items / pack  | Oraxen                          |
-| Permissions   | LuckPerms                       |
-| Placeholders  | PlaceholderAPI                  |
-| Economy       | Vault                           |
+| Plugin | Module | Rôle |
+|--------|--------|------|
+| SR-Core (`SpawnerRush-Core`) | `spawnerrush-core` | Configuration, pool MariaDB partagé, services communs. Aucun gameplay. |
+| SR-Economy (`SpawnerRush-Economy`) | `spawnerrush-economy` | Comptes, soldes MariaDB, `/balance` `/pay` `/baltop` `/eco`, Vault, PlaceholderAPI. |
 
-## Architecture
+Un module Gradle = un plugin = un JAR. Aucun plugin monolithique.
 
-One Gradle module = one plugin = one JAR. There is no monolithic plugin.
+## Environnement
+
+| Composant | Version / rôle |
+|-----------|----------------|
+| Paper | 1.21.11 |
+| Java | 21 |
+| Build | Gradle (wrapper, Kotlin DSL) |
+| Base de données | MariaDB (pool HikariCP) |
+| Économie | Vault |
+| Placeholders | PlaceholderAPI |
+| Permissions | LuckPerms |
+| Objets / pack | Oraxen (plus tard) |
+
+## Arborescence
 
 ```
 SpawnerRush/
-├── spawnerrush-core/    # Shared foundation (database, config, integrations)
-├── assets/              # Graphic resources delivered by the art direction
-├── docs/                # Documentation sources (Markdown, English)
-├── site/                Private documentation site (generated from docs/)
-└── .github/workflows/   # CI: build + tests
+├── spawnerrush-core/       SR-Core
+├── spawnerrush-economy/    SR-Economy
+├── assets/                 ressources graphiques (direction artistique)
+├── docs/                   documentation Markdown (français)
+├── site/                   site documentaire privé
+└── .github/workflows/      CI : compilation + tests avec MariaDB
 ```
 
-| Module             | Plugin name        | Purpose                         |
-|--------------------|--------------------|---------------------------------|
-| `spawnerrush-core` | `SpawnerRush-Core` | Shared services, no gameplay    |
-
-New plugins are added as new modules (see [Contributing](CONTRIBUTING.md)).
-
-## Build
+## Compilation
 
 ```bash
 ./gradlew build
 ```
 
-Each plugin JAR is written to `<module>/build/libs/<module>-<version>.jar`.
-CI artifacts are also available on every GitHub Actions run.
+Les JARs sont dans `<module>/build/libs/`. Ils sont aussi téléchargeables depuis chaque exécution GitHub Actions (artefact `spawnerrush-plugins`).
+
+Tests base de données en local : définir `SR_TEST_DB_URL` (ex. `jdbc:mariadb://127.0.0.1:3306/spawnerrush_test`), `SR_TEST_DB_USER` et `SR_TEST_DB_PASSWORD`. Sans ces variables, ces tests sont ignorés. La CI les exécute toujours.
 
 ## Documentation
 
-- Private documentation site (French): https://claude.ai/artifact/VTtT7UTUkG8c2X4ckJUqNB (access on invitation)
-- Markdown sources: [`docs/`](docs/README.md)
-- [CHANGELOG](CHANGELOG.md)
-- [ROADMAP](ROADMAP.md)
-- [Contributing](CONTRIBUTING.md)
+- Site documentaire privé : https://claude.ai/artifact/VTtT7UTUkG8c2X4ckJUqNB (accès sur invitation)
+- Sources Markdown : [`docs/`](docs/README.md)
+- [CHANGELOG](CHANGELOG.md) · [ROADMAP](ROADMAP.md) · [Contribuer](CONTRIBUTING.md)
 
-## Team
+## Équipe
 
-| Role                                         | Owner     |
-|----------------------------------------------|-----------|
-| Development, integration, tests, GitHub, documentation | Claude |
-| Art direction, UI/UX, mockups, graphics      | ChatGPT   |
-| Validation and in-game testing               | Founder   |
+| Rôle | Responsable |
+|------|-------------|
+| Développement, intégration, tests, GitHub, documentation | Claude |
+| Direction artistique, UI/UX, maquettes, ressources graphiques | ChatGPT |
+| Validation et tests en jeu | Fondateur |

@@ -1,4 +1,5 @@
 rootProject.name = "SpawnerRush"
 
-// One module = one independent plugin = one JAR.
+// Un module = un plugin indépendant = un JAR.
 include("spawnerrush-core")
+include("spawnerrush-economy")

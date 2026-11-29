@@ -1,5 +1,4 @@
-// Shared configuration applied to every plugin module.
-// Each subproject produces its own standalone plugin JAR.
+// Configuration commune à tous les modules (un module = un plugin = un JAR).
 
 subprojects {
     apply(plugin = "java")
@@ -10,6 +9,8 @@ subprojects {
     repositories {
         mavenCentral()
         maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://repo.extendedclip.com/releases/")
+        maven("https://jitpack.io")
     }
 
     extensions.configure<JavaPluginExtension> {
@@ -28,11 +29,16 @@ subprojects {
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
         options.release.set(21)
+        options.compilerArgs.add("-Xlint:deprecation")
     }
 
-    // Inject the project version into plugin.yml.
+    // Injecte les versions dans plugin.yml.
     tasks.named<ProcessResources>("processResources") {
-        val props = mapOf("version" to project.version.toString())
+        val props = mapOf(
+            "version" to project.version.toString(),
+            "hikariVersion" to project.property("hikariVersion").toString(),
+            "mariadbVersion" to project.property("mariadbVersion").toString(),
+        )
         inputs.properties(props)
         filteringCharset = "UTF-8"
         filesMatching("plugin.yml") { expand(props) }
@@ -40,9 +46,10 @@ subprojects {
 
     tasks.named<Test>("test") {
         useJUnitPlatform()
+        // Les tests base de données utilisent SR_TEST_DB_URL / SR_TEST_DB_USER / SR_TEST_DB_PASSWORD.
+        testLogging { events("passed", "skipped", "failed") }
     }
 
-    // Output: <module>-<version>.jar
     tasks.named<Jar>("jar") {
         archiveBaseName.set(project.name)
     }

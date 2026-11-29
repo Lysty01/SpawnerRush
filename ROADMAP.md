@@ -1,25 +1,40 @@
 # Roadmap
 
-Living document. Items move to the [CHANGELOG](CHANGELOG.md) once shipped.
+Document vivant. Les éléments terminés passent dans le [CHANGELOG](CHANGELOG.md).
 
-## Phase 0 — Project setup ✅
-- [x] GitHub repository
-- [x] Gradle multi-module structure
+## Phase 0 — Initialisation ✅
+- [x] Dépôt GitHub
+- [x] Structure Gradle multimodule
 - [x] README, CHANGELOG, ROADMAP
-- [x] Private documentation site (English)
-- [x] CI (build + tests)
-- [x] Folders for graphic resources
+- [x] Site documentaire privé
+- [x] CI (compilation + tests)
+- [x] Dossiers pour les ressources graphiques
 
-## Phase 1 — Foundation (`spawnerrush-core`)
-- [ ] Configuration and messages loading
-- [ ] MariaDB connection pool
-- [ ] Integration hooks: LuckPerms, PlaceholderAPI, Vault, Oraxen
-- [ ] Local test server setup
+## Phase 1 — Socle et économie ✅ (en validation)
+### SR-Core
+- [x] Connexion MariaDB avec pool partagé
+- [x] Gestion des configurations
+- [x] Services communs (base de données, migrations, messages)
+- [x] Démarrage et arrêt propres
 
-## Phase 2 — Gameplay plugins
-To be defined with the founder. Each gameplay feature becomes its own plugin module,
-with its commands, permissions, configuration, mechanics and economy documented on the documentation site.
+### SR-Economy
+- [x] Comptes économiques des joueurs
+- [x] Soldes enregistrés dans MariaDB
+- [x] Dépôts, retraits et transferts sécurisés
+- [x] Historique des transactions
+- [x] Intégration Vault
+- [x] Placeholders PlaceholderAPI
+- [x] Commandes `/balance`, `/pay`, `/baltop`, `/eco`
+- [x] Une permission par commande
+- [x] Solde initial configurable (0 par défaut)
+- [x] Protection contre les soldes négatifs et la duplication d'argent
+- [ ] Validation en jeu par le fondateur
 
-## Phase 3 — Art integration
-- [ ] Oraxen items and resource pack from validated assets
-- [ ] Interfaces built strictly from validated mockups
+## Phase 2 — Plugins de gameplay
+À définir avec le fondateur. Chaque domaine devient son propre plugin, documenté sur le site.
+- [ ] Spawners
+- [ ] Autres modules à définir
+
+## Phase 3 — Intégration graphique
+- [ ] Objets Oraxen et pack de ressources à partir des ressources validées
+- [ ] Interfaces construites uniquement à partir des maquettes fournies par la direction artistique

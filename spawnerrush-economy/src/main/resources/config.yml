@@ -1,0 +1,30 @@
+# SpawnerRush Economy
+# Amounts always have 2 decimals. Values are rounded down (no money is ever created by rounding).
+
+# Balance of a new account (first join). 0 by default.
+starting-balance: 0
+
+# Maximum balance of a single account. Deposits and payments that would exceed it are refused.
+max-balance: 1000000000000
+
+currency:
+  symbol: "$"
+  singular: "coin"
+  plural: "coins"
+  # Display format. Variables: {symbol}, {amount}, {currency}
+  # Examples: "{symbol}{amount}" -> $1,234.50   |   "{amount} {currency}" -> 1,234.50 coins
+  format: "{symbol}{amount}"
+
+pay:
+  # Smallest amount accepted by /pay.
+  minimum-amount: 0.01
+
+baltop:
+  entries-per-page: 10
+  # Number of accounts kept in the ranking cache (also used by %sreco_top_<n>_...% and %sreco_rank%).
+  cache-size: 100
+  # Ranking refresh interval, in seconds. Requires a restart to change.
+  refresh-seconds: 60
+
+history:
+  entries-per-page: 10
