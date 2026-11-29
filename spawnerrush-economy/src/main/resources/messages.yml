@@ -1,0 +1,52 @@
+# SpawnerRush Economy messages (MiniMessage format: https://docs.advntr.dev/minimessage/format.html)
+# An empty message ("") is not sent.
+prefix: "<gradient:#ffd25a:#ff9a1f><bold>SR</bold></gradient> <dark_gray>»</dark_gray> "
+
+no-permission: "<prefix><red>You don't have permission to do that."
+player-only: "<prefix><red>Only players can use this command."
+player-not-found: "<prefix><red>Player <white><player></white> has never joined the server."
+invalid-amount: "<prefix><red>Invalid amount: <white><input></white>. <gray>Examples: 100, 12.50, 2k, 1.5m"
+insufficient-funds: "<prefix><red>You don't have enough money. <gray>Balance: <gold><balance>"
+error: "<prefix><red>Something went wrong. Please try again later."
+reloaded: "<prefix><green>Economy configuration reloaded."
+
+balance-usage: "<prefix><gray>Usage: <white>/<label> <player>"
+balance-self: "<prefix><gray>Balance: <gold><balance>"
+balance-other: "<prefix><gray><white><player></white>'s balance: <gold><balance>"
+
+pay-usage: "<prefix><gray>Usage: <white>/<label> <player> <amount>"
+pay-self: "<prefix><red>You can't pay yourself."
+pay-minimum: "<prefix><red>The minimum payment is <gold><minimum></gold>."
+pay-limit: "<prefix><red><white><player></white> can't receive that much money."
+pay-sent: "<prefix><gray>You sent <gold><amount></gold> to <white><player></white>. <dark_gray>(Balance: <balance>)"
+pay-received: "<prefix><gray>You received <gold><amount></gold> from <white><player></white>. <dark_gray>(Balance: <balance>)"
+
+baltop-usage: "<prefix><gray>Usage: <white>/<label> [page]"
+baltop-empty: "<prefix><gray>Nobody has money yet."
+baltop-header: "<gradient:#ffd25a:#ff9a1f><bold>Richest players</bold></gradient> <dark_gray>(<page>/<pages>)"
+baltop-entry: "<dark_gray>#<rank></dark_gray> <white><player></white> <dark_gray>-</dark_gray> <gold><balance>"
+baltop-own-rank: "<gray>Your rank: <light_purple>#<rank>"
+baltop-next: "<dark_gray>Next page: <gray>/<label> <next>"
+
+eco-usage: "<prefix><gray>Usage: <white>/<label> give|take|set <player> <amount> [reason]</white>, <white>reset <player></white>, <white>history <player> [page]</white>, <white>reload"
+eco-give: "<prefix><green>Gave <gold><amount></gold> to <white><player></white>. <gray>New balance: <gold><balance>"
+eco-take: "<prefix><green>Took <gold><amount></gold> from <white><player></white>. <gray>New balance: <gold><balance>"
+eco-set: "<prefix><green>Set <white><player></white>'s balance to <gold><balance></gold>."
+eco-reset: "<prefix><green>Reset <white><player></white>'s balance to <gold><balance></gold>."
+eco-insufficient: "<prefix><red><white><player></white> only has <gold><balance></gold>."
+eco-limit: "<prefix><red>That would exceed the maximum balance of <gold><max></gold>."
+
+history-empty: "<prefix><gray>No transactions for <white><player></white>."
+history-header: "<gradient:#ffd25a:#ff9a1f><bold>Transactions of <player></bold></gradient> <dark_gray>(page <page>)"
+history-entry-in: "<dark_gray>#<id> <gray><date></gray> <green>+<amount></green> <white><type></white> <gray><other></gray> <dark_gray><reason>"
+history-entry-out: "<dark_gray>#<id> <gray><date></gray> <red>-<amount></red> <white><type></white> <gray><other></gray> <dark_gray><reason>"
+history-entry-set: "<dark_gray>#<id> <gray><date></gray> <yellow>=<amount></yellow> <white><type></white> <gray>by <actor></gray> <dark_gray><reason>"
+history-next: "<dark_gray>Next page: <gray>/<label> history <player> <next>"
+history-types:
+  INITIAL: "Starting balance"
+  PAY: "Payment"
+  VAULT_DEPOSIT: "Deposit"
+  VAULT_WITHDRAW: "Withdrawal"
+  ADMIN_GIVE: "Admin give"
+  ADMIN_TAKE: "Admin take"
+  ADMIN_SET: "Admin set"

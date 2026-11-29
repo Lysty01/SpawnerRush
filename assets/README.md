@@ -1,19 +1,19 @@
-# Assets
+# Ressources graphiques
 
-Graphic resources delivered by the art direction (ChatGPT) and validated by the founder.
-Nothing in this folder is created by development. No UI is built without a validated mockup.
+Ressources fournies par la direction artistique (ChatGPT) et validées par le fondateur.
+Rien dans ce dossier n'est créé par le développement. Aucune interface n'est construite sans maquette validée.
 
-| Folder              | Content                                                    |
+| Dossier             | Contenu                                                    |
 |---------------------|------------------------------------------------------------|
-| `mockups/`          | Validated UI/UX mockups (menus, HUD, scoreboards…)         |
-| `branding/`         | Logo, banners, colour palette, typography                  |
-| `oraxen/textures/`  | Item, block and GUI textures (PNG)                         |
-| `oraxen/models/`    | JSON models (Blockbench exports)                           |
-| `oraxen/sounds/`    | Custom sounds (OGG)                                        |
-| `oraxen/fonts/`     | Font glyphs (GUI backgrounds, icons)                       |
+| `mockups/`          | Maquettes UI/UX validées (menus, HUD, scoreboards…)        |
+| `branding/`         | Logo, key art, bannières, palette, typographie             |
+| `oraxen/textures/`  | Textures d'objets, de blocs et d'interfaces (PNG)          |
+| `oraxen/models/`    | Modèles JSON (exports Blockbench)                          |
+| `oraxen/sounds/`    | Sons personnalisés (OGG)                                   |
+| `oraxen/fonts/`     | Glyphes de police (fonds d'interface, icônes)              |
 
 ## Conventions
-- File names: `lowercase_snake_case` (required by Minecraft resource packs).
-- Textures: PNG, power-of-two sizes (16, 32, 64…).
-- Sounds: OGG Vorbis, mono for positional sounds.
-- Mockups: name them `<feature>_<screen>_v<n>.png` and keep previous versions.
+- Noms de fichiers : `minuscules_avec_underscores` (exigé par les packs de ressources Minecraft).
+- Textures : PNG, tailles en puissance de deux (16, 32, 64…).
+- Sons : OGG Vorbis, mono pour les sons positionnés.
+- Maquettes : `<fonctionnalite>_<ecran>_v<n>.png`, en gardant les versions précédentes.

@@ -125,6 +125,12 @@ th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--li
 tr:last-child td { border-bottom: 0; }
 th { font-family: var(--font-display); font-weight: 400; font-size: .7rem; letter-spacing: .12em; color: var(--gold); background: var(--bg-2); }
 td.empty { color: var(--muted); font-style: italic; }
+td code, th code { white-space: nowrap; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.toc a { font-size: .82rem; text-decoration: none; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--surface); }
+.toc a:hover { color: var(--fg); border-color: var(--amethyst); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.meta span { font-family: var(--font-mono); font-size: .76rem; padding: 2px 9px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); }
 
 /* Encadrés façon infobulle d'objet Minecraft */
 .tooltip {
@@ -224,7 +230,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       </svg>
       <span class="brand-word"><span class="s">SPAWNER</span><span class="r">RUSH</span></span>
     </a>
-    <div class="ver"><span>v0.1.0-SNAPSHOT</span><span>Paper 1.21.11</span><span>Java 21</span></div>
+    <div class="ver"><span>v0.2.0</span><span>Paper 1.21.11</span><span>Java 21</span></div>
     <div class="groups">
       <div class="group"><h4>DÉMARRER</h4>
         <a href="#accueil">Accueil</a>
@@ -233,7 +239,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       </div>
       <div class="group"><h4>PLUGINS</h4>
         <a href="#plugins">Vue d'ensemble</a>
-        <a href="#core">SpawnerRush-Core</a>
+        <a href="#core">SR-Core</a>
+        <a href="#economy">SR-Economy</a>
       </div>
       <div class="group"><h4>JEU</h4>
         <a href="#mecaniques">Mécaniques</a>
@@ -242,6 +249,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       <div class="group"><h4>DÉVELOPPEMENT</h4>
         <a href="#architecture">Architecture</a>
         <a href="#regles">Règles de documentation</a>
+        <a href="#serveur-dev">Serveur de dev</a>
+        <a href="#validation">Validation phase 1</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#changelog">Changelog</a>
       </div>
@@ -261,19 +270,19 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
   <p class="lead">La documentation interne du serveur : tous les plugins, leurs commandes, permissions et configurations, les mécaniques de jeu et l'économie.</p>
 
   <div class="tiles">
-    <div class="tile"><div class="k">PLUGINS</div><div class="v">1</div><div class="d">Core, squelette</div></div>
-    <div class="tile"><div class="k">PHASE</div><div class="v">0 / 3</div><div class="d">Initialisation terminée</div></div>
-    <div class="tile"><div class="k">VERSION</div><div class="v">0.1.0</div><div class="d">Snapshot, non publiée</div></div>
+    <div class="tile"><div class="k">PLUGINS</div><div class="v">2</div><div class="d">SR-Core, SR-Economy</div></div>
+    <div class="tile"><div class="k">PHASE</div><div class="v">1 / 3</div><div class="d">Socle et économie</div></div>
+    <div class="tile"><div class="k">VERSION</div><div class="v">0.2.0</div><div class="d">Validée en jeu, PR prête</div></div>
   </div>
 
-  <div class="tooltip"><span class="t-title">Phase d'initialisation</span><p>Aucune mécanique de jeu n'est encore développée. Chaque fonctionnalité sera documentée ici au fur et à mesure.</p></div>
+  <div class="tooltip"><span class="t-title">Phase 1 validée</span><p>SR-Core et SR-Economy ont passé 13 tests manuels sur 13 en jeu. La PR #1 attend la décision de fusion du fondateur. La phase 2 n'est pas commencée.</p></div>
 
   <h2>Par où commencer</h2>
   <div class="cards">
-    <a class="card" href="#installation"><b>Installer les plugins</b><span>Prérequis, ordre d'installation, compilation.</span></a>
-    <a class="card" href="#plugins"><b>Les plugins</b><span>Commandes, permissions et configuration de chacun.</span></a>
+    <a class="card" href="#installation"><b>Installer les plugins</b><span>Base MariaDB, ordre de chargement, vérifications.</span></a>
+    <a class="card" href="#economy"><b>SR-Economy</b><span>Commandes, permissions, placeholders, Vault.</span></a>
+    <a class="card" href="#economie"><b>Règles de l'économie</b><span>Sécurité, anti-duplication, traçabilité.</span></a>
     <a class="card" href="#roadmap"><b>Roadmap</b><span>Ce qui est fait et ce qui arrive.</span></a>
-    <a class="card" href="#architecture"><b>Architecture</b><span>Organisation du projet et des modules.</span></a>
   </div>
   <p style="margin-top:24px">Code source : <a href="https://github.com/Lysty01/SpawnerRush" target="_blank" rel="noopener">github.com/Lysty01/SpawnerRush</a></p>
 </section>
@@ -283,120 +292,428 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
   <h1>Prérequis</h1>
   <p class="lead">Ce qu'il faut sur le serveur avant d'installer les plugins Spawner Rush.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Logiciel</th><th>Version</th><th>Rôle</th></tr></thead>
+    <thead><tr><th>Logiciel</th><th>Version</th><th>Obligatoire</th><th>Rôle</th></tr></thead>
     <tbody>
-      <tr><td>Paper</td><td><code>1.21.11</code></td><td>Serveur</td></tr>
-      <tr><td>Java</td><td><code>21</code></td><td>Environnement d'exécution</td></tr>
-      <tr><td>MariaDB</td><td><code>10.6+</code></td><td>Base de données</td></tr>
-      <tr><td>LuckPerms</td><td>dernière</td><td>Permissions</td></tr>
-      <tr><td>Vault</td><td>dernière</td><td>Économie</td></tr>
-      <tr><td>PlaceholderAPI</td><td>dernière</td><td>Placeholders</td></tr>
-      <tr><td>Oraxen</td><td>dernière</td><td>Objets personnalisés, pack de ressources</td></tr>
+      <tr><td>Paper</td><td><code>1.21.11</code></td><td>Oui</td><td>Serveur</td></tr>
+      <tr><td>Java</td><td><code>21</code></td><td>Oui</td><td>Environnement d'exécution</td></tr>
+      <tr><td>MariaDB</td><td><code>10.6+</code></td><td>Oui</td><td>Base de données (testé avec 11.4)</td></tr>
+      <tr><td>Vault</td><td><code>1.7.3</code></td><td>Recommandé</td><td>Partage de l'économie avec les autres plugins</td></tr>
+      <tr><td>PlaceholderAPI</td><td><code>2.11+</code></td><td>Recommandé</td><td>Placeholders (scoreboard, tab, chat)</td></tr>
+      <tr><td>LuckPerms</td><td>dernière</td><td>Recommandé</td><td>Gestion des permissions</td></tr>
+      <tr><td>Oraxen</td><td>dernière</td><td>Plus tard</td><td>Objets personnalisés, pack de ressources</td></tr>
     </tbody>
   </table></div>
+  <h2>Base de données</h2>
+  <p>Créer une base et un utilisateur dédiés. Les tables sont créées automatiquement au démarrage.</p>
+<pre><code>CREATE DATABASE spawnerrush CHARACTER SET utf8mb4;
+CREATE USER 'spawnerrush'@'%' IDENTIFIED BY 'mot-de-passe-solide';
+GRANT ALL PRIVILEGES ON spawnerrush.* TO 'spawnerrush'@'%';
+FLUSH PRIVILEGES;</code></pre>
+  <div class="tooltip"><span class="t-title">Premier démarrage</span><p>SR-Core demande à Paper de télécharger HikariCP et le pilote MariaDB depuis Maven Central. Le serveur a besoin d'Internet la première fois. Les bibliothèques sont ensuite gardées dans <code>libraries/</code>.</p></div>
 </section>
 
 <section id="installation" data-title="Installation">
   <div class="eyebrow">DÉMARRER</div>
   <h1>Installation</h1>
   <ol>
-    <li>Télécharger les JARs depuis le dernier build GitHub Actions (artefact <code>spawnerrush-plugins</code>) ou depuis une release.</li>
-    <li>Installer les dépendances listées dans les <a href="#prerequis">prérequis</a>.</li>
-    <li>Copier <code>SpawnerRush-Core</code> en premier, puis les autres plugins Spawner Rush, dans <code>plugins/</code>.</li>
-    <li>Démarrer le serveur une fois pour générer les fichiers de configuration.</li>
-    <li>Configurer chaque plugin (voir sa page dans Plugins) puis redémarrer.</li>
+    <li>Récupérer les JARs : artefact <code>spawnerrush-plugins</code> du dernier build GitHub Actions, ou une release.</li>
+    <li>Installer les <a href="#prerequis">prérequis</a> et créer la base MariaDB.</li>
+    <li>Copier <code>spawnerrush-core-&lt;version&gt;.jar</code> et <code>spawnerrush-economy-&lt;version&gt;.jar</code> dans <code>plugins/</code>.</li>
+    <li>Démarrer une première fois. SR-Core échoue à se connecter (mot de passe par défaut) et se désactive : c'est normal.</li>
+    <li>Renseigner la section <code>database</code> de <code>plugins/SpawnerRush-Core/config.yml</code>.</li>
+    <li>Redémarrer, puis vérifier avec <code>/srcore status</code> et <code>/vault-info</code>.</li>
   </ol>
+  <h2>Logs attendus</h2>
+<pre><code>[SpawnerRush-Core] Connected to MariaDB at localhost:3306/spawnerrush (pool size 10).
+[SpawnerRush-Economy] Registered as Vault economy provider.
+[SpawnerRush-Economy] PlaceholderAPI placeholders registered (%sreco_...%).
+[Vault] Economy: SpawnerRush-Economy [SpawnerRush-Economy]</code></pre>
+  <h2>Ordre de chargement</h2>
+  <p>SR-Economy dépend de SR-Core : Paper charge toujours le Core en premier. Si le Core ne peut pas joindre MariaDB, il se désactive, et SR-Economy aussi, avec un message clair.</p>
+  <div class="tooltip warn"><span class="t-title">Un seul plugin d'économie</span><p>Retirer EssentialsX Economy, CMI ou tout autre plugin d'économie pour éviter les conflits sur /balance, /pay, /baltop et /eco.</p></div>
   <h2>Compiler depuis les sources</h2>
 <pre><code>./gradlew build
-# → &lt;module&gt;/build/libs/&lt;module&gt;-&lt;version&gt;.jar</code></pre>
+# → spawnerrush-&lt;module&gt;/build/libs/spawnerrush-&lt;module&gt;-&lt;version&gt;.jar</code></pre>
 </section>
 
 <section id="plugins" data-title="Plugins">
   <div class="eyebrow">PLUGINS</div>
   <h1>Vue d'ensemble</h1>
-  <p class="lead">Spawner Rush est découpé en plugins indépendants. Un module Gradle produit un JAR.</p>
+  <p class="lead">Un plugin indépendant par domaine fonctionnel. Un module Gradle produit un JAR.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Plugin</th><th>Module</th><th>Rôle</th><th>État</th></tr></thead>
+    <thead><tr><th>Plugin</th><th>Rôle</th><th>Dépend de</th><th>État</th></tr></thead>
     <tbody>
-      <tr><td><a href="#core">SpawnerRush-Core</a></td><td><code>spawnerrush-core</code></td><td>Socle commun</td><td><span class="pill wip">squelette</span></td></tr>
+      <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill ok">validé</span></td></tr>
+      <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill ok">validé</span></td></tr>
     </tbody>
   </table></div>
 </section>
 
-<section id="core" data-title="SpawnerRush-Core">
+<section id="core" data-title="SR-Core">
   <div class="eyebrow">PLUGINS</div>
-  <h1>SpawnerRush-Core</h1>
-  <p class="lead">Socle commun aux autres plugins : base de données, configuration, intégrations.</p>
-  <div class="tooltip warn"><span class="t-title">Squelette</span><p>Le plugin démarre et s'arrête, sans aucune fonctionnalité pour l'instant.</p></div>
+  <h1>SR-Core</h1>
+  <div class="meta"><span>SpawnerRush-Core</span><span>0.2.0</span><span>HikariCP 6.2.1</span><span>MariaDB JDBC 3.5.1</span></div>
+  <p class="lead">Socle commun des plugins Spawner Rush. Aucune mécanique de gameplay.</p>
+
+  <h2>Services fournis</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Pool MariaDB partagé</td><td>Un seul pool HikariCP pour tout le serveur, publié comme service Bukkit <code>Database</code>.</td></tr>
+      <tr><td>Exécuteur base de données</td><td>Threads dédiés <code>SpawnerRush-DB-n</code>, hors du thread principal.</td></tr>
+      <tr><td>Transactions</td><td><code>inTransaction</code> / <code>transactionAsync</code> : commit si tout réussit, rollback sinon.</td></tr>
+      <tr><td>Migrations de schéma</td><td>Versions de schéma par module, table <code>sr_schema_versions</code>.</td></tr>
+      <tr><td>Configuration</td><td><code>ConfigFile</code> : copie le fichier par défaut et complète les clés manquantes.</td></tr>
+      <tr><td>Messages</td><td><code>Messages</code> : MiniMessage dans <code>messages.yml</code>, balise <code>&lt;prefix&gt;</code>.</td></tr>
+    </tbody>
+  </table></div>
+
   <h2>Commandes</h2>
   <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
-    <tbody><tr><td class="empty" colspan="3">Aucune commande pour l'instant</td></tr></tbody></table></div>
+    <tbody>
+      <tr><td><code>/srcore status</code></td><td>Base en ligne ou non, connexions actives, libres, totales et en attente.</td><td><code>spawnerrush.core.admin</code></td></tr>
+      <tr><td><code>/srcore reload</code></td><td>Recharge config.yml et messages.yml. La base exige un redémarrage.</td><td><code>spawnerrush.core.admin</code></td></tr>
+    </tbody></table></div>
+
   <h2>Permissions</h2>
   <div class="table-wrap"><table><thead><tr><th>Nœud</th><th>Par défaut</th><th>Description</th></tr></thead>
-    <tbody><tr><td class="empty" colspan="3">Aucune permission pour l'instant</td></tr></tbody></table></div>
+    <tbody><tr><td><code>spawnerrush.core.admin</code></td><td>op</td><td>Utiliser /srcore</td></tr></tbody></table></div>
+
   <h2>Configuration</h2>
-  <p>Pas encore de fichier de configuration.</p>
-  <h2>Dépendances</h2>
-  <p>Dépendances optionnelles (<code>softdepend</code>) : LuckPerms, PlaceholderAPI, Vault, Oraxen.</p>
+  <p><code>plugins/SpawnerRush-Core/config.yml</code></p>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Type</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>database.host</code></td><td>texte</td><td><code>localhost</code></td><td>Adresse MariaDB</td></tr>
+      <tr><td><code>database.port</code></td><td>entier</td><td><code>3306</code></td><td>Port</td></tr>
+      <tr><td><code>database.name</code></td><td>texte</td><td><code>spawnerrush</code></td><td>Nom de la base</td></tr>
+      <tr><td><code>database.username</code></td><td>texte</td><td><code>spawnerrush</code></td><td>Utilisateur</td></tr>
+      <tr><td><code>database.password</code></td><td>texte</td><td><code>change-me</code></td><td>Mot de passe, à changer</td></tr>
+      <tr><td><code>database.use-ssl</code></td><td>booléen</td><td><code>false</code></td><td>Connexion chiffrée</td></tr>
+      <tr><td><code>database.pool.maximum-size</code></td><td>entier</td><td><code>10</code></td><td>Connexions maximum, partagées par tous les plugins</td></tr>
+      <tr><td><code>database.pool.minimum-idle</code></td><td>entier</td><td><code>2</code></td><td>Connexions gardées ouvertes au repos</td></tr>
+      <tr><td><code>database.pool.connection-timeout-ms</code></td><td>entier</td><td><code>5000</code></td><td>Attente maximum d'une connexion</td></tr>
+      <tr><td><code>database.pool.max-lifetime-ms</code></td><td>entier</td><td><code>1800000</code></td><td>Durée de vie d'une connexion</td></tr>
+    </tbody></table></div>
+
+  <h2>Démarrage et arrêt</h2>
+  <ul>
+    <li><strong>Démarrage</strong> : lecture de la configuration, ouverture du pool. Si MariaDB est injoignable, le Core affiche l'erreur et se désactive. Les plugins dépendants s'arrêtent proprement.</li>
+    <li><strong>Arrêt</strong> : les plugins dépendants s'arrêtent d'abord. Le Core attend la fin des requêtes en cours (10 s maximum), puis ferme le pool.</li>
+  </ul>
+
+  <h2>Pour les futurs plugins</h2>
+<pre><code>// plugin.yml : depend: [SpawnerRush-Core]
+Database db = getServer().getServicesManager().load(Database.class);
+SchemaMigrator.migrate(db, "monmodule", List.of(
+        Migration.of(1, "CREATE TABLE IF NOT EXISTS sr_monmodule_... (...)")));
+db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
+</section>
+
+<section id="economy" data-title="SR-Economy">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-Economy</h1>
+  <div class="meta"><span>SpawnerRush-Economy</span><span>0.2.0</span><span>depend: SR-Core</span><span>softdepend: Vault, PlaceholderAPI</span></div>
+  <p class="lead">Économie des joueurs : comptes, soldes dans MariaDB, paiements, classement, historique, Vault et PlaceholderAPI. Aucune interface graphique.</p>
+
+  <h2>Commandes</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/balance</code></td><td>Son solde. Alias <code>/bal</code>, <code>/money</code>.</td><td><code>spawnerrush.economy.balance</code></td></tr>
+      <tr><td><code>/balance &lt;joueur&gt;</code></td><td>Le solde d'un autre joueur.</td><td><code>spawnerrush.economy.balance.others</code></td></tr>
+      <tr><td><code>/pay &lt;joueur&gt; &lt;montant&gt;</code></td><td>Envoyer de l'argent (joueurs uniquement).</td><td><code>spawnerrush.economy.pay</code></td></tr>
+      <tr><td><code>/baltop [page]</code></td><td>Classement des plus riches, et son rang. Alias <code>/balancetop</code>, <code>/moneytop</code>.</td><td><code>spawnerrush.economy.baltop</code></td></tr>
+      <tr><td><code>/eco give &lt;joueur&gt; &lt;montant&gt; [raison]</code></td><td>Ajouter de l'argent. Alias <code>/economy</code>.</td><td><code>spawnerrush.economy.admin.give</code></td></tr>
+      <tr><td><code>/eco take &lt;joueur&gt; &lt;montant&gt; [raison]</code></td><td>Retirer de l'argent, refusé si le solde est insuffisant.</td><td><code>spawnerrush.economy.admin.take</code></td></tr>
+      <tr><td><code>/eco set &lt;joueur&gt; &lt;montant&gt; [raison]</code></td><td>Fixer le solde (0 accepté).</td><td><code>spawnerrush.economy.admin.set</code></td></tr>
+      <tr><td><code>/eco reset &lt;joueur&gt;</code></td><td>Remettre le solde initial.</td><td><code>spawnerrush.economy.admin.reset</code></td></tr>
+      <tr><td><code>/eco history &lt;joueur&gt; [page]</code></td><td>Historique des transactions.</td><td><code>spawnerrush.economy.admin.history</code></td></tr>
+      <tr><td><code>/eco reload</code></td><td>Recharger config.yml et messages.yml.</td><td><code>spawnerrush.economy.admin.reload</code></td></tr>
+    </tbody></table></div>
+  <p>Les commandes <code>/eco</code> marchent depuis la console. Le joueur ciblé doit s'être connecté au moins une fois.</p>
+
+  <h2>Montants acceptés</h2>
+  <div class="table-wrap"><table><thead><tr><th>Saisie</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td><code>100</code> <code>12.5</code> <code>0.01</code></td><td>Montants simples, 2 décimales maximum</td></tr>
+      <tr><td><code>2k</code> <code>1.5m</code> <code>3b</code></td><td>Milliers, millions, milliards</td></tr>
+      <tr><td><code>1,234</code></td><td>Virgules de séparation ignorées</td></tr>
+      <tr><td><code>-5</code> <code>0</code> <code>1e5</code> <code>1.234</code></td><td>Refusés</td></tr>
+    </tbody></table></div>
+
+  <h2>Permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Nœud</th><th>Par défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>spawnerrush.economy.balance</code></td><td>tous</td><td>/balance</td></tr>
+      <tr><td><code>spawnerrush.economy.balance.others</code></td><td>tous</td><td>/balance &lt;joueur&gt;</td></tr>
+      <tr><td><code>spawnerrush.economy.pay</code></td><td>tous</td><td>/pay</td></tr>
+      <tr><td><code>spawnerrush.economy.baltop</code></td><td>tous</td><td>/baltop</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.give</code></td><td>op</td><td>/eco give</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.take</code></td><td>op</td><td>/eco take</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.set</code></td><td>op</td><td>/eco set</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.reset</code></td><td>op</td><td>/eco reset</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.history</code></td><td>op</td><td>/eco history</td></tr>
+      <tr><td><code>spawnerrush.economy.admin.reload</code></td><td>op</td><td>/eco reload</td></tr>
+      <tr><td><code>spawnerrush.economy.admin</code></td><td>op</td><td>Toutes les permissions admin.* ci-dessus</td></tr>
+    </tbody></table></div>
+<pre><code># Modérateur : lire l'historique sans modifier les soldes
+/lp group moderateur permission set spawnerrush.economy.admin.history true</code></pre>
+
+  <h2>Configuration</h2>
+  <p><code>plugins/SpawnerRush-Economy/config.yml</code></p>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Type</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>starting-balance</code></td><td>décimal</td><td><code>0</code></td><td>Solde d'un nouveau compte</td></tr>
+      <tr><td><code>max-balance</code></td><td>décimal</td><td><code>1000000000000</code></td><td>Solde maximum d'un compte</td></tr>
+      <tr><td><code>currency.symbol</code></td><td>texte</td><td><code>$</code></td><td>Symbole</td></tr>
+      <tr><td><code>currency.singular</code></td><td>texte</td><td><code>coin</code></td><td>Nom au singulier</td></tr>
+      <tr><td><code>currency.plural</code></td><td>texte</td><td><code>coins</code></td><td>Nom au pluriel</td></tr>
+      <tr><td><code>currency.format</code></td><td>texte</td><td><code>{symbol}{amount}</code></td><td>Variables {symbol}, {amount}, {currency}</td></tr>
+      <tr><td><code>pay.minimum-amount</code></td><td>décimal</td><td><code>0.01</code></td><td>Montant minimum de /pay</td></tr>
+      <tr><td><code>baltop.entries-per-page</code></td><td>entier</td><td><code>10</code></td><td>Lignes par page</td></tr>
+      <tr><td><code>baltop.cache-size</code></td><td>entier</td><td><code>100</code></td><td>Comptes gardés dans le classement en cache</td></tr>
+      <tr><td><code>baltop.refresh-seconds</code></td><td>entier</td><td><code>60</code></td><td>Mise à jour du classement (redémarrage requis)</td></tr>
+      <tr><td><code>history.entries-per-page</code></td><td>entier</td><td><code>10</code></td><td>Lignes par page de /eco history</td></tr>
+    </tbody></table></div>
+  <p>Les messages en jeu (anglais, format MiniMessage) sont dans <code>messages.yml</code>. Un message vide n'est pas envoyé.</p>
+
+  <h2>Placeholders</h2>
+  <p>Préfixe <code>sreco</code>. Lecture en cache uniquement, aucune requête SQL : utilisables dans un scoreboard rafraîchi souvent.</p>
+  <div class="table-wrap"><table><thead><tr><th>Placeholder</th><th>Exemple</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>%sreco_balance%</code></td><td><code>$1,000.50</code></td><td>Solde formaté</td></tr>
+      <tr><td><code>%sreco_balance_raw%</code></td><td><code>1000.50</code></td><td>Solde brut</td></tr>
+      <tr><td><code>%sreco_balance_short%</code></td><td><code>1K</code></td><td>Solde abrégé</td></tr>
+      <tr><td><code>%sreco_rank%</code></td><td><code>3</code></td><td>Rang, <code>-</code> si absent</td></tr>
+      <tr><td><code>%sreco_top_&lt;n&gt;_name%</code></td><td><code>Steve</code></td><td>Pseudo du n-ième</td></tr>
+      <tr><td><code>%sreco_top_&lt;n&gt;_balance%</code></td><td><code>$5,000.00</code></td><td>Solde du n-ième (existe aussi en <code>_raw</code> et <code>_short</code>)</td></tr>
+    </tbody></table></div>
+
+  <h2>Vault</h2>
+  <ul>
+    <li>SR-Economy est le fournisseur Vault, avec la priorité la plus haute.</li>
+    <li>Un compte est créé si un plugin crédite un joueur qui n'en a pas encore.</li>
+    <li>Montants Vault arrondis vers le bas à 2 décimales. Retraits sans fonds et dépôts au-delà du maximum refusés.</li>
+    <li>Banques non gérées, monde ignoré : l'économie est globale.</li>
+  </ul>
+
+  <h2>Base de données</h2>
+  <div class="table-wrap"><table><thead><tr><th>Table</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><code>sr_eco_accounts</code></td><td>Un compte par joueur : uuid, pseudo, solde DECIMAL(19,2). Contrainte <code>CHECK (balance &gt;= 0)</code>.</td></tr>
+      <tr><td><code>sr_eco_transactions</code></td><td>Historique : type, compte débité, compte crédité, montant, soldes après, auteur, raison, date.</td></tr>
+    </tbody></table></div>
 </section>
 
 <section id="mecaniques" data-title="Mécaniques">
   <div class="eyebrow">JEU</div>
   <h1>Mécaniques</h1>
-  <div class="tooltip"><span class="t-title">À venir</span><p>Les mécaniques de jeu seront décrites ici dès leur développement.</p></div>
+  <h2>Comptes</h2>
+  <ul>
+    <li>Un compte est créé à la première connexion, avec le solde initial configuré.</li>
+    <li>Le pseudo est mis à jour à chaque connexion.</li>
+    <li>On peut payer un joueur hors ligne s'il s'est déjà connecté.</li>
+  </ul>
+  <h2>Paiement entre joueurs</h2>
+  <ol>
+    <li>Le joueur tape <code>/pay &lt;joueur&gt; &lt;montant&gt;</code>.</li>
+    <li>Le montant est vérifié : positif, 2 décimales maximum, au moins le minimum configuré.</li>
+    <li>Le transfert se fait en une seule transaction : fonds suffisants côté payeur, plafond respecté côté destinataire.</li>
+    <li>Le payeur voit son nouveau solde. Le destinataire, s'il est connecté, est prévenu.</li>
+  </ol>
+  <h2>Classement</h2>
+  <p>Le classement est gardé en mémoire et mis à jour toutes les 60 secondes. Un solde peut mettre jusqu'à une minute à y apparaître. Les comptes à 0 n'y figurent pas.</p>
+  <h2>Performance</h2>
+  <ul>
+    <li>Les commandes interrogent MariaDB sur des threads dédiés : le thread principal n'attend jamais.</li>
+    <li>Le solde des joueurs connectés est gardé en mémoire pour /balance et les placeholders.</li>
+    <li>Vault est synchrone par conception : une opération demandée par un autre plugin fait une courte transaction (environ 1 ms en local).</li>
+  </ul>
+  <div class="tooltip"><span class="t-title">À venir</span><p>Les mécaniques de gameplay (spawners…) seront décrites ici dès leur développement.</p></div>
 </section>
 
 <section id="economie" data-title="Économie">
   <div class="eyebrow">JEU</div>
   <h1>Économie</h1>
-  <p class="lead">L'économie repose sur Vault.</p>
-  <div class="tooltip"><span class="t-title">À venir</span><p>Prix, récompenses et sources de dépense seront documentés ici.</p></div>
+  <p class="lead">Une seule monnaie, globale à tout le serveur, toujours à 2 décimales. Solde initial 0, maximum 1 000 milliards (configurables).</p>
+  <h2>Sources et dépenses</h2>
+  <div class="table-wrap"><table><thead><tr><th>Flux</th><th>Origine</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td>Entrée</td><td>/eco give, /eco set</td><td><span class="pill ok">disponible</span></td></tr>
+      <tr><td>Entrée / sortie</td><td>Autres plugins via Vault (boutiques, jobs…)</td><td><span class="pill ok">disponible</span></td></tr>
+      <tr><td>Sortie</td><td>/eco take</td><td><span class="pill ok">disponible</span></td></tr>
+      <tr><td>Neutre</td><td>/pay (ni création ni destruction)</td><td><span class="pill ok">disponible</span></td></tr>
+      <tr><td>Entrée / sortie</td><td>Mécaniques Spawner Rush</td><td><span class="pill todo">à venir</span></td></tr>
+    </tbody></table></div>
+  <h2>Sécurité</h2>
+  <div class="table-wrap"><table><thead><tr><th>Risque</th><th>Protection</th></tr></thead>
+    <tbody>
+      <tr><td>Solde négatif</td><td>Retrait conditionnel (<code>balance &gt;= montant</code>) et contrainte <code>CHECK</code> dans MariaDB.</td></tr>
+      <tr><td>Duplication par envois simultanés</td><td>Transaction SQL atomique. Testé : 50 retraits simultanés sur 100 → exactement 10 réussissent.</td></tr>
+      <tr><td>Transfert à moitié fait</td><td>Débit, crédit et historique dans la même transaction : tout ou rien.</td></tr>
+      <tr><td>Interblocage</td><td>Comptes verrouillés dans un ordre fixe. Testé : 400 transferts simultanés, total conservé.</td></tr>
+      <tr><td>Argent créé par arrondi</td><td>Tous les montants sont arrondis vers le bas.</td></tr>
+      <tr><td>Montants piégés</td><td><code>-5</code>, <code>1e5</code>, <code>NaN</code>, <code>Infinity</code> refusés.</td></tr>
+      <tr><td>Dépassement</td><td>Plafond max-balance vérifié dans la même requête que le dépôt.</td></tr>
+      <tr><td>Crash du serveur</td><td>Solde écrit dans MariaDB à chaque opération, aucune sauvegarde différée.</td></tr>
+    </tbody></table></div>
+  <h2>Traçabilité</h2>
+  <p>Chaque mouvement est enregistré : qui paie, qui reçoit, combien, les soldes après, l'auteur (pseudo, <code>CONSOLE</code> ou <code>VAULT</code>) et une raison facultative. Consultation : <code>/eco history &lt;joueur&gt;</code>.</p>
 </section>
 
 <section id="architecture" data-title="Architecture">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Architecture</h1>
   <ul>
-    <li><strong>Un module Gradle = un plugin = un JAR.</strong> Aucun plugin monolithique.</li>
-    <li><code>spawnerrush-core</code> regroupe les services communs. Les autres plugins déclarent <code>depend: [SpawnerRush-Core]</code> s'ils en ont besoin.</li>
-    <li>Build : wrapper Gradle (Kotlin DSL), Java 21, API Paper 1.21.11.</li>
-    <li>Stockage : MariaDB.</li>
-    <li>Intégrations : LuckPerms, Vault, PlaceholderAPI, Oraxen.</li>
-    <li>Les ressources graphiques sont dans <code>assets/</code> et viennent uniquement de la direction artistique validée.</li>
+    <li><strong>Un plugin indépendant par domaine fonctionnel.</strong> Un module Gradle = un plugin = un JAR.</li>
+    <li><strong>SR-Core reste léger</strong> : configuration, pool MariaDB, services communs, aucun gameplay.</li>
+    <li>Les autres plugins déclarent <code>depend: [SpawnerRush-Core]</code> et récupèrent le service <code>Database</code>.</li>
+    <li>Bibliothèques téléchargées par Paper (<code>libraries</code>), pas de JAR « fat ».</li>
+    <li>Textes en jeu en anglais dans <code>messages.yml</code>. Documentation en français.</li>
+    <li>Aucune interface sans maquette validée de la direction artistique.</li>
   </ul>
   <h2>Arborescence</h2>
 <pre class="tree"><code>SpawnerRush/
-├── spawnerrush-core/    socle commun
-├── assets/              ressources graphiques (DA)
-├── docs/                sources Markdown de la doc
-├── site/                ce site de documentation
-└── .github/workflows/   CI : compilation + tests</code></pre>
+├── spawnerrush-core/       SR-Core
+├── spawnerrush-economy/    SR-Economy
+├── assets/                 ressources graphiques (DA)
+├── docs/                   sources Markdown (français)
+├── site/                   ce site
+└── .github/workflows/      CI : compilation + tests MariaDB</code></pre>
+  <h2>Conventions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Règle</th></tr></thead>
+    <tbody>
+      <tr><td>Package</td><td><code>fr.helix.spawnerrush.&lt;module&gt;</code></td></tr>
+      <tr><td>Tables</td><td><code>sr_&lt;module&gt;_&lt;nom&gt;</code>, migrations versionnées</td></tr>
+      <tr><td>Tests</td><td>JUnit 5 contre une vraie MariaDB (<code>SR_TEST_DB_URL</code>)</td></tr>
+      <tr><td>Branches</td><td><code>feature/</code>, <code>fix/</code>, <code>docs/</code> + Pull Request</td></tr>
+    </tbody></table></div>
 </section>
 
 <section id="regles" data-title="Règles de documentation">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Règles de documentation</h1>
-  <p class="lead">Une fonctionnalité n'est terminée que lorsqu'elle est documentée.</p>
+  <p class="lead">Une fonctionnalité n'est terminée que lorsqu'elle est documentée, en français.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Sujet</th><th>À documenter</th></tr></thead>
     <tbody>
-      <tr><td>Commandes</td><td>Syntaxe, description, permission</td></tr>
+      <tr><td>Commandes</td><td>Syntaxe, alias, description, permission</td></tr>
       <tr><td>Permissions</td><td>Nœud, valeur par défaut, description</td></tr>
       <tr><td>Configuration</td><td>Chaque clé, son type, sa valeur par défaut</td></tr>
       <tr><td>Mécaniques</td><td>Fonctionnement en jeu</td></tr>
-      <tr><td>Économie</td><td>Prix, récompenses, sources de dépense</td></tr>
+      <tr><td>Économie</td><td>Sources, dépenses, règles de sécurité</td></tr>
       <tr><td>Modifications</td><td>Entrée dans le changelog</td></tr>
     </tbody>
   </table></div>
-  <p>Chaque page de plugin suit le même plan : Commandes, Permissions, Configuration, Dépendances.</p>
+  <p>À chaque fonctionnalité : page du plugin dans <code>docs/</code>, CHANGELOG, ROADMAP, ce site, puis Pull Request.</p>
+</section>
+
+<section id="serveur-dev" data-title="Serveur de dev">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Serveur de développement</h1>
+  <p class="lead">Serveur Paper local utilisé pendant tout le développement. Il tourne uniquement sur le PC de développement et n'est pas exposé sur Internet.</p>
+  <div class="meta"><span>localhost:25565</span><span>Spawner Rush DEV</span><span>Online Mode</span><span>Whitelist</span><span>2–6 Go</span></div>
+
+  <h2>Se connecter</h2>
+  <ol>
+    <li>Double-cliquer sur <code>start.bat</code> dans <code>Helix DEV\SpawnerRush-Dev</code>.</li>
+    <li>Attendre <code>Done (…)! For help, type "help"</code>.</li>
+    <li>Minecraft Java 1.21.11 → Multijoueur → serveur <code>localhost</code>.</li>
+  </ol>
+  <p>Arrêt : taper <code>stop</code> dans la console. MariaDB reste démarrée (<code>tools\db-stop.bat</code> pour l'arrêter).</p>
+
+  <h2>Composants</h2>
+  <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Version</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Java</td><td>Temurin 21</td><td>Adoptium</td></tr>
+      <tr><td>Paper</td><td>1.21.11 build 132</td><td>PaperMC</td></tr>
+      <tr><td>MariaDB</td><td>11.4.14 (portable)</td><td>mariadb.org</td></tr>
+      <tr><td>LuckPerms</td><td>5.5.93</td><td>luckperms.net</td></tr>
+      <tr><td>Vault</td><td>1.7.3</td><td>GitHub MilkBowl</td></tr>
+      <tr><td>PlaceholderAPI</td><td>2.12.3</td><td>Hangar</td></tr>
+      <tr><td>Oraxen</td><td>non installé</td><td>Plugin payant, licence à acheter</td></tr>
+    </tbody></table></div>
+
+  <h2>Scripts</h2>
+  <div class="table-wrap"><table><thead><tr><th>Script</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>start.bat</code></td><td>Démarre MariaDB si besoin, puis le serveur.</td></tr>
+      <tr><td><code>backup.bat</code></td><td>Sauvegarde la base (SQL) et les mondes, plugins et configurations (zip) dans <code>backups\&lt;date&gt;\</code>.</td></tr>
+      <tr><td><code>update-plugins.bat</code></td><td>Serveur arrêté : compile la branche actuelle du dépôt, lance les tests, puis déploie les JARs. Rien n'est déployé si un test échoue.</td></tr>
+      <tr><td><code>tools\db-start.bat</code>, <code>tools\db-stop.bat</code></td><td>Démarre / arrête MariaDB seule.</td></tr>
+    </tbody></table></div>
+
+  <h2>Profils de permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Profil</th><th>Groupe</th><th>Droits</th></tr></thead>
+    <tbody>
+      <tr><td>Administrateur</td><td><code>admin</code></td><td><code>*</code></td></tr>
+      <tr><td>Joueur standard</td><td><code>default</code></td><td>/balance, /balance &lt;joueur&gt;, /pay, /baltop</td></tr>
+    </tbody></table></div>
+<pre><code># Passer en joueur standard, puis revenir administrateur (console)
+lp user &lt;pseudo&gt; parent remove admin
+lp user &lt;pseudo&gt; parent add admin</code></pre>
+  <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>Mondes, logs, identifiants MariaDB et données joueurs restent dans SpawnerRush-Dev. Les identifiants sont dans <code>.local\credentials.txt</code>.</p></div>
+</section>
+
+<section id="validation" data-title="Validation phase 1">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Validation phase 1</h1>
+  <div class="meta"><span>2026-11-29</span><span>0.2.0-SNAPSHOT</span><span>PR #1 · fcd1920</span><span>Paper 1.21.11</span></div>
+  <p class="lead">Phase 1 validée par le fondateur : 13 tests manuels sur 13 réussis avec deux vrais comptes Minecraft, aucun bug constaté.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">TESTS MANUELS</div><div class="v">13 / 13</div><div class="d">En jeu, deux vrais comptes</div></div>
+    <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">26 / 26</div><div class="d">CI et serveur de dev, MariaDB</div></div>
+    <div class="tile"><div class="k">MASSE MONÉTAIRE</div><div class="v">7 500 $</div><div class="d">Attendu 7 500 $, conforme</div></div>
+  </div>
+
+  <h2>Tests manuels en jeu</h2>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Test</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>M1</td><td>Connexion MariaDB</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M2</td><td>Création automatique des comptes, solde initial 0 $</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M3</td><td>Ajout d'argent</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M4</td><td>Retrait d'argent</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M5</td><td>Protection contre les soldes négatifs</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M6</td><td>Classement économique</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M7</td><td>Historique des transactions</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M8</td><td>Commandes admin bloquées sans permission (LuckPerms)</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M9</td><td>Placeholders <code>%sreco_balance%</code> et <code>%sreco_rank%</code></td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M10</td><td>Persistance après redémarrage</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M11</td><td>Paiement de 5 000 $ entre deux joueurs, notifications, masse conservée, classement à jour</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M12</td><td>Refus des paiements négatifs, supérieurs au solde et à soi-même</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M13</td><td>Placeholders dans un scoreboard temporaire (formaté, brut, abrégé, rang, top 3), Lunar Client 1.21.11</td><td><span class="pill ok">réussi</span></td></tr>
+    </tbody></table></div>
+
+  <h2>Contrôle des données</h2>
+  <div class="table-wrap"><table><thead><tr><th>Opération en base</th><th>Montant</th></tr></thead>
+    <tbody>
+      <tr><td><code>ADMIN_GIVE</code></td><td>+ 10 000,00 $</td></tr>
+      <tr><td><code>ADMIN_TAKE</code></td><td>− 2 500,00 $</td></tr>
+      <tr><td><code>PAY</code> (compte A → compte B)</td><td>5 000,00 $ (neutre)</td></tr>
+      <tr><td><strong>Somme réelle des soldes</strong></td><td><strong>7 500,00 $</strong> = 10 000 − 2 500</td></tr>
+    </tbody></table></div>
+  <p>Les paiements refusés n'ont laissé aucune écriture. La console ne contient aucune erreur pendant la session.</p>
+
+  <h2>Scoreboard temporaire de test</h2>
+  <div class="tooltip warn"><span class="t-title">Pas l'interface définitive</span><p>Scoreboard provisoire sur le serveur de dev uniquement, pour vérifier les placeholders. L'interface de Spawner Rush sera conçue par la direction artistique.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Vérification</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>TAB 6.2.1 chargé sur Paper 1.21.11</td><td><span class="pill ok">sans erreur</span></td></tr>
+      <tr><td>Placeholders résolus avec les données réelles</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>Affichage en jeu (Lunar Client 1.21.11)</td><td><span class="pill ok">validé</span></td></tr>
+      <tr><td>Retrait de TAB du serveur de dev</td><td><span class="pill ok">fait</span></td></tr>
+    </tbody></table></div>
+
+  <h2>Conclusion</h2>
+  <p>La phase 1 répond au cahier des charges. La Pull Request #1 (CI verte, aucun conflit, aucune remarque de relecture) peut être fusionnée sur décision du fondateur.</p>
 </section>
 
 <section id="roadmap" data-title="Roadmap">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Roadmap</h1>
-  <div class="xp" role="img" aria-label="Avancement global : 6 tâches sur 14">
-    <div class="xp-bar"><div class="xp-fill" style="width:43%"></div></div>
-    <div class="xp-label">Avancement global · 6 / 14 tâches</div>
+  <div class="xp" role="img" aria-label="Avancement global : 21 tâches sur 25">
+    <div class="xp-bar"><div class="xp-fill" style="width:84%"></div></div>
+    <div class="xp-label">Avancement global · 21 / 25 tâches</div>
   </div>
 
   <h2>Phase 0 · Initialisation <span class="pill ok">terminée</span></h2>
@@ -404,37 +721,69 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
     <li class="done">Dépôt GitHub</li>
     <li class="done">Structure Gradle multimodule</li>
     <li class="done">README, CHANGELOG, ROADMAP</li>
-    <li class="done">Site de documentation privé</li>
+    <li class="done">Site documentaire privé</li>
     <li class="done">CI (compilation + tests)</li>
     <li class="done">Dossiers pour les ressources graphiques</li>
   </ul>
-  <h2>Phase 1 · Socle (<code>spawnerrush-core</code>) <span class="pill todo">à faire</span></h2>
+  <h2>Phase 1 · Socle et économie <span class="pill ok">validée</span></h2>
   <ul class="check">
-    <li>Chargement de la configuration et des messages</li>
-    <li>Pool de connexions MariaDB</li>
-    <li>Intégrations : LuckPerms, PlaceholderAPI, Vault, Oraxen</li>
-    <li>Serveur de test local</li>
+    <li class="done">SR-Core : pool MariaDB partagé</li>
+    <li class="done">SR-Core : gestion des configurations</li>
+    <li class="done">SR-Core : services communs</li>
+    <li class="done">SR-Core : démarrage et arrêt propres</li>
+    <li class="done">SR-Economy : comptes des joueurs</li>
+    <li class="done">SR-Economy : soldes dans MariaDB</li>
+    <li class="done">SR-Economy : dépôts, retraits, transferts sécurisés</li>
+    <li class="done">SR-Economy : historique des transactions</li>
+    <li class="done">SR-Economy : intégration Vault</li>
+    <li class="done">SR-Economy : placeholders PlaceholderAPI</li>
+    <li class="done">SR-Economy : /balance, /pay, /baltop, /eco</li>
+    <li class="done">SR-Economy : une permission par commande</li>
+    <li class="done">SR-Economy : solde initial configurable (0)</li>
+    <li class="done">SR-Economy : anti-solde négatif et anti-duplication</li>
+    <li class="done">Validation en jeu par le fondateur (13/13)</li>
   </ul>
   <h2>Phase 2 · Plugins de gameplay <span class="pill todo">à définir</span></h2>
-  <p>À définir avec le fondateur. Chaque fonctionnalité de jeu devient son propre plugin, entièrement documenté ici.</p>
+  <ul class="check">
+    <li>Spawners</li>
+    <li>Autres modules à définir avec le fondateur</li>
+  </ul>
   <h2>Phase 3 · Intégration graphique <span class="pill todo">à faire</span></h2>
   <ul class="check">
     <li>Objets Oraxen et pack de ressources à partir des ressources validées</li>
-    <li>Interfaces construites uniquement à partir des maquettes validées</li>
+    <li>Interfaces construites uniquement à partir des maquettes fournies</li>
   </ul>
 </section>
 
 <section id="changelog" data-title="Changelog">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Changelog</h1>
-  <h2>Non publié <span class="pill wip">0.1.0-SNAPSHOT</span></h2>
+  <h2>0.2.0 · Socle et économie <span class="pill ok">validée</span></h2>
+  <p>Validée par le fondateur le 2026-11-29 : 13/13 tests manuels, voir <a href="#validation">Validation phase 1</a>. En attente de fusion de la PR #1.</p>
+  <p><strong>SR-Core</strong></p>
   <ul>
-    <li>Projet Gradle multimodule (Java 21, API Paper 1.21.11, wrapper Gradle).</li>
-    <li>Module <code>spawnerrush-core</code> : squelette de plugin vide, sans gameplay.</li>
-    <li>CI GitHub Actions : compilation, tests, JARs disponibles en artefacts.</li>
-    <li>Sources de la documentation dans <code>docs/</code> et site de documentation privé.</li>
-    <li>Dossiers <code>assets/</code> pour les futures ressources graphiques, key art ajouté.</li>
-    <li>README, CHANGELOG, ROADMAP, CONTRIBUTING, modèle de pull request.</li>
+    <li>Pool MariaDB partagé (HikariCP), publié comme service <code>Database</code>.</li>
+    <li>Exécuteur dédié, transactions, migrations de schéma versionnées.</li>
+    <li>Services <code>ConfigFile</code> et <code>Messages</code> (MiniMessage).</li>
+    <li>Commande <code>/srcore status|reload</code>.</li>
+    <li>Démarrage et arrêt propres, désactivation claire si la base est injoignable.</li>
+  </ul>
+  <p><strong>SR-Economy</strong> (nouveau plugin)</p>
+  <ul>
+    <li>Comptes, soldes MariaDB, historique complet.</li>
+    <li>Dépôts, retraits et transferts atomiques, anti-solde négatif, anti-duplication, plafond.</li>
+    <li><code>/balance</code>, <code>/pay</code>, <code>/baltop</code>, <code>/eco</code>, une permission par commande et sous-commande.</li>
+    <li>Fournisseur Vault et placeholders <code>%sreco_…%</code>.</li>
+  </ul>
+  <p><strong>Projet</strong></p>
+  <ul>
+    <li>Documentation entièrement en français.</li>
+    <li>CI avec MariaDB 11.4 : 26 tests automatisés.</li>
+    <li>Testé sur un vrai serveur Paper 1.21.11 avec Vault et PlaceholderAPI.</li>
+  </ul>
+  <h2>0.1.0 · Initialisation <span class="pill ok">2026-11-29</span></h2>
+  <ul>
+    <li>Projet Gradle multimodule, squelette SR-Core, CI, site documentaire, dossiers assets, key art.</li>
   </ul>
 </section>
 

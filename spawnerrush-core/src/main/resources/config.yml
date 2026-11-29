@@ -1,0 +1,16 @@
+# SpawnerRush Core
+# Shared MariaDB connection used by every SpawnerRush plugin.
+# Changes to this section require a server restart.
+database:
+  host: localhost
+  port: 3306
+  name: spawnerrush
+  username: spawnerrush
+  password: change-me
+  use-ssl: false
+  pool:
+    # Maximum number of open connections shared by all SpawnerRush plugins.
+    maximum-size: 10
+    minimum-idle: 2
+    connection-timeout-ms: 5000
+    max-lifetime-ms: 1800000

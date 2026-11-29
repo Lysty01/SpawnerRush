@@ -1,29 +1,25 @@
-# Contributing
+# Contribuer
 
-## Principles
-- **Simplicity first.** These are Minecraft plugins, not a game engine.
-- **One plugin per module, one JAR per plugin.** No monolith.
-- **No UI without a validated mockup.** Interfaces come from the art direction only.
+## Principes
+- **Simplicité d'abord.** Ce sont des plugins Minecraft, pas un moteur de jeu.
+- **Un plugin indépendant par domaine fonctionnel**, un JAR par plugin. Aucun monolithe.
+- **Aucune interface sans maquette validée** fournie par la direction artistique.
+- **Langues** : documentation en français, commandes et messages en jeu en anglais.
 
-## Adding a new plugin
-1. Create a folder `spawnerrush-<name>/` with `src/main/java` and `src/main/resources/plugin.yml`.
-2. Add `include("spawnerrush-<name>")` to `settings.gradle.kts`.
-3. Use `version: '${version}'` in `plugin.yml` (filled in by Gradle).
-4. Add `depend: [SpawnerRush-Core]` if it uses shared services.
-5. Create its documentation page in `docs/plugins/`; it is then added to the documentation site (`site/`).
+## Ajouter un plugin
+1. Créer `spawnerrush-<nom>/` avec `src/main/java`, `src/main/resources/plugin.yml` et `build.gradle.kts`.
+2. Ajouter `include("spawnerrush-<nom>")` dans `settings.gradle.kts`.
+3. Dans `plugin.yml` : `version: '${version}'` et `depend: [SpawnerRush-Core]`.
+4. Dans `build.gradle.kts` : `compileOnly(project(":spawnerrush-core"))`.
+5. Récupérer la base avec `getServer().getServicesManager().load(Database.class)`.
+6. Créer la page `docs/plugins/<nom>.md` et la section correspondante du site.
 
-## Documentation is mandatory
-Every feature must document, in `docs/` (English):
-- **Commands** — syntax, description, permission
-- **Permissions** — node, default, description
-- **Configuration** — every key, type, default value
-- **Mechanics** — how it works in game
-- **Economy** — prices, rewards, sinks (if any)
-- **Changes** — an entry in `CHANGELOG.md`
+## La documentation est obligatoire
+Chaque fonctionnalité documente, en français : commandes, permissions, configuration, mécaniques, économie, et une entrée dans `CHANGELOG.md`. Voir [Règles de documentation](docs/developpement/regles-documentation.md).
 
-A pull request without its documentation is not complete.
+Une Pull Request sans sa documentation n'est pas terminée.
 
-## Workflow
-- Branch from `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`.
-- `./gradlew build` must pass locally and in CI.
-- Open a pull request; the founder validates in game before release.
+## Méthode de travail
+- Brancher depuis `main` : `feature/<nom>`, `fix/<nom>`, `docs/<nom>`.
+- `./gradlew build` doit passer en local et dans la CI.
+- Ouvrir une Pull Request. Le fondateur valide en jeu avant la publication.
