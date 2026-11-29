@@ -250,6 +250,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
         <a href="#architecture">Architecture</a>
         <a href="#regles">Règles de documentation</a>
         <a href="#serveur-dev">Serveur de dev</a>
+        <a href="#validation">Validation phase 1</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#changelog">Changelog</a>
       </div>
@@ -271,10 +272,10 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
   <div class="tiles">
     <div class="tile"><div class="k">PLUGINS</div><div class="v">2</div><div class="d">SR-Core, SR-Economy</div></div>
     <div class="tile"><div class="k">PHASE</div><div class="v">1 / 3</div><div class="d">Socle et économie</div></div>
-    <div class="tile"><div class="k">VERSION</div><div class="v">0.2.0</div><div class="d">En validation en jeu</div></div>
+    <div class="tile"><div class="k">VERSION</div><div class="v">0.2.0</div><div class="d">Validée en jeu, PR prête</div></div>
   </div>
 
-  <div class="tooltip"><span class="t-title">Phase 1 livrée</span><p>SR-Core et SR-Economy sont prêts pour les premiers tests en jeu. Les spawners et les autres modules ne sont pas encore commencés.</p></div>
+  <div class="tooltip"><span class="t-title">Phase 1 validée</span><p>SR-Core et SR-Economy ont passé 12 tests manuels sur 12 en jeu. La PR #1 attend la décision de fusion du fondateur. La phase 2 n'est pas commencée.</p></div>
 
   <h2>Par où commencer</h2>
   <div class="cards">
@@ -342,8 +343,8 @@ FLUSH PRIVILEGES;</code></pre>
   <div class="table-wrap"><table>
     <thead><tr><th>Plugin</th><th>Rôle</th><th>Dépend de</th><th>État</th></tr></thead>
     <tbody>
-      <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill wip">en validation</span></td></tr>
-      <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill wip">en validation</span></td></tr>
+      <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill ok">validé</span></td></tr>
+      <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill ok">validé</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -653,12 +654,64 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
   <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>Mondes, logs, identifiants MariaDB et données joueurs restent dans SpawnerRush-Dev. Les identifiants sont dans <code>.local\credentials.txt</code>.</p></div>
 </section>
 
+<section id="validation" data-title="Validation phase 1">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Validation phase 1</h1>
+  <div class="meta"><span>2026-11-29</span><span>0.2.0-SNAPSHOT</span><span>PR #1 · 55d3965</span><span>Paper 1.21.11</span></div>
+  <p class="lead">Phase 1 validée par le fondateur : 12 tests manuels sur 12 réussis avec deux vrais comptes Minecraft, aucun bug constaté.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">TESTS MANUELS</div><div class="v">12 / 12</div><div class="d">En jeu, deux vrais comptes</div></div>
+    <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">26 / 26</div><div class="d">CI et serveur de dev, MariaDB</div></div>
+    <div class="tile"><div class="k">MASSE MONÉTAIRE</div><div class="v">7 500 $</div><div class="d">Attendu 7 500 $, conforme</div></div>
+  </div>
+
+  <h2>Tests manuels en jeu</h2>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Test</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>M1</td><td>Connexion MariaDB</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M2</td><td>Création automatique des comptes, solde initial 0 $</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M3</td><td>Ajout d'argent</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M4</td><td>Retrait d'argent</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M5</td><td>Protection contre les soldes négatifs</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M6</td><td>Classement économique</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M7</td><td>Historique des transactions</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M8</td><td>Commandes admin bloquées sans permission (LuckPerms)</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M9</td><td>Placeholders <code>%sreco_balance%</code> et <code>%sreco_rank%</code></td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M10</td><td>Persistance après redémarrage</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M11</td><td>Paiement de 5 000 $ entre deux joueurs, notifications, masse conservée, classement à jour</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M12</td><td>Refus des paiements négatifs, supérieurs au solde et à soi-même</td><td><span class="pill ok">réussi</span></td></tr>
+    </tbody></table></div>
+
+  <h2>Contrôle des données</h2>
+  <div class="table-wrap"><table><thead><tr><th>Opération en base</th><th>Montant</th></tr></thead>
+    <tbody>
+      <tr><td><code>ADMIN_GIVE</code></td><td>+ 10 000,00 $</td></tr>
+      <tr><td><code>ADMIN_TAKE</code></td><td>− 2 500,00 $</td></tr>
+      <tr><td><code>PAY</code> (compte A → compte B)</td><td>5 000,00 $ (neutre)</td></tr>
+      <tr><td><strong>Somme réelle des soldes</strong></td><td><strong>7 500,00 $</strong> = 10 000 − 2 500</td></tr>
+    </tbody></table></div>
+  <p>Les paiements refusés n'ont laissé aucune écriture. La console ne contient aucune erreur pendant la session.</p>
+
+  <h2>Scoreboard temporaire de test</h2>
+  <div class="tooltip warn"><span class="t-title">Pas l'interface définitive</span><p>Scoreboard provisoire sur le serveur de dev uniquement, pour vérifier les placeholders. L'interface de Spawner Rush sera conçue par la direction artistique.</p></div>
+  <div class="table-wrap"><table><thead><tr><th>Vérification</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td>TAB 6.2.1 chargé sur Paper 1.21.11</td><td><span class="pill ok">sans erreur</span></td></tr>
+      <tr><td>Placeholders résolus avec les données réelles</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>Affichage en jeu et mise à jour en direct</td><td><span class="pill wip">à vérifier</span></td></tr>
+    </tbody></table></div>
+
+  <h2>Conclusion</h2>
+  <p>La phase 1 répond au cahier des charges. La Pull Request #1 (CI verte, aucun conflit, aucune remarque de relecture) peut être fusionnée sur décision du fondateur.</p>
+</section>
+
 <section id="roadmap" data-title="Roadmap">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Roadmap</h1>
-  <div class="xp" role="img" aria-label="Avancement global : 20 tâches sur 25">
-    <div class="xp-bar"><div class="xp-fill" style="width:80%"></div></div>
-    <div class="xp-label">Avancement global · 20 / 25 tâches</div>
+  <div class="xp" role="img" aria-label="Avancement global : 21 tâches sur 25">
+    <div class="xp-bar"><div class="xp-fill" style="width:84%"></div></div>
+    <div class="xp-label">Avancement global · 21 / 25 tâches</div>
   </div>
 
   <h2>Phase 0 · Initialisation <span class="pill ok">terminée</span></h2>
@@ -670,7 +723,7 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <li class="done">CI (compilation + tests)</li>
     <li class="done">Dossiers pour les ressources graphiques</li>
   </ul>
-  <h2>Phase 1 · Socle et économie <span class="pill wip">en validation</span></h2>
+  <h2>Phase 1 · Socle et économie <span class="pill ok">validée</span></h2>
   <ul class="check">
     <li class="done">SR-Core : pool MariaDB partagé</li>
     <li class="done">SR-Core : gestion des configurations</li>
@@ -686,7 +739,7 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <li class="done">SR-Economy : une permission par commande</li>
     <li class="done">SR-Economy : solde initial configurable (0)</li>
     <li class="done">SR-Economy : anti-solde négatif et anti-duplication</li>
-    <li>Validation en jeu par le fondateur</li>
+    <li class="done">Validation en jeu par le fondateur (12/12)</li>
   </ul>
   <h2>Phase 2 · Plugins de gameplay <span class="pill todo">à définir</span></h2>
   <ul class="check">
@@ -703,7 +756,8 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
 <section id="changelog" data-title="Changelog">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Changelog</h1>
-  <h2>0.2.0 · Socle et économie <span class="pill wip">non publiée</span></h2>
+  <h2>0.2.0 · Socle et économie <span class="pill ok">validée</span></h2>
+  <p>Validée par le fondateur le 2026-11-29 : 12/12 tests manuels, voir <a href="#validation">Validation phase 1</a>. En attente de fusion de la PR #1.</p>
   <p><strong>SR-Core</strong></p>
   <ul>
     <li>Pool MariaDB partagé (HikariCP), publié comme service <code>Database</code>.</li>

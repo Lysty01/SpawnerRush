@@ -5,7 +5,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 
 ## [0.2.0] — Non publiée
 
-Phase 1 : socle et économie.
+Phase 1 : socle et économie. **Validée par le fondateur le 2026-11-29** (12/12 tests manuels, voir le [rapport de validation](docs/validation/phase-1.md)).
 
 ### Ajouté — SR-Core
 - Pool de connexions MariaDB partagé (HikariCP), publié comme service Bukkit `Database`.
@@ -37,6 +37,8 @@ Phase 1 : socle et économie.
 - Gradle ne réutilise plus un résultat de tests en cache obtenu sans base de données : l'URL de la base de test fait partie des entrées de la tâche `test`.
 
 ### Tests
+- Validation manuelle en jeu avec deux vrais comptes : 12/12 tests réussis, masse monétaire vérifiée en base, aucun bug.
+- Placeholders vérifiés dans un scoreboard temporaire de test (TAB 6.2.1, serveur de dev uniquement, pas l'interface définitive).
 - 26 tests automatisés : transactions, persistance après redémarrage, 50 retraits simultanés, 400 transferts simultanés, montants invalides, permissions déclarées.
 - Test sur un vrai serveur Paper 1.21.11 avec Vault 1.7.3 et PlaceholderAPI 2.11.6 : chargement, commandes, Vault, placeholders, redémarrage, base injoignable.
 

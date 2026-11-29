@@ -10,7 +10,7 @@ Document vivant. Les éléments terminés passent dans le [CHANGELOG](CHANGELOG.
 - [x] CI (compilation + tests)
 - [x] Dossiers pour les ressources graphiques
 
-## Phase 1 — Socle et économie ✅ (en validation)
+## Phase 1 — Socle et économie ✅
 ### SR-Core
 - [x] Connexion MariaDB avec pool partagé
 - [x] Gestion des configurations
@@ -28,7 +28,8 @@ Document vivant. Les éléments terminés passent dans le [CHANGELOG](CHANGELOG.
 - [x] Une permission par commande
 - [x] Solde initial configurable (0 par défaut)
 - [x] Protection contre les soldes négatifs et la duplication d'argent
-- [ ] Validation en jeu par le fondateur
+- [x] Validation en jeu par le fondateur (12/12, [rapport](docs/validation/phase-1.md))
+- [ ] Fusion de la PR #1 (décision du fondateur)
 
 ## Phase 2 — Plugins de gameplay
 À définir avec le fondateur. Chaque domaine devient son propre plugin, documenté sur le site.

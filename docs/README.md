@@ -26,6 +26,9 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 - [Roadmap](../ROADMAP.md)
 - [Changelog](../CHANGELOG.md)
 
+### Validation
+- [Phase 1 : SR-Core et SR-Economy](validation/phase-1.md)
+
 ## Langues
 - Documentation : **français**.
 - Commandes, interfaces et messages en jeu : **anglais**.
