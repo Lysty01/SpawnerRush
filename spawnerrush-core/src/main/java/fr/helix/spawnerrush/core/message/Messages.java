@@ -30,6 +30,17 @@ public final class Messages {
         return file.get().getString(key, "<red>Missing message: " + key);
     }
 
+    /** Message sur plusieurs lignes (liste YAML), par exemple la description d'un objet. */
+    public java.util.List<String> rawList(String key) {
+        return file.get().getStringList(key);
+    }
+
+    /** Lit un texte MiniMessage quelconque avec la balise {@code <prefix>} et les placeholders donnés. */
+    public Component parse(String raw, TagResolver... placeholders) {
+        TagResolver prefix = Placeholder.parsed("prefix", file.get().getString("prefix", ""));
+        return MINI.deserialize(raw, TagResolver.resolver(prefix, TagResolver.resolver(placeholders)));
+    }
+
     public Component get(String key, TagResolver... placeholders) {
         TagResolver prefix = Placeholder.parsed("prefix", file.get().getString("prefix", ""));
         return MINI.deserialize(raw(key), TagResolver.resolver(prefix, TagResolver.resolver(placeholders)));

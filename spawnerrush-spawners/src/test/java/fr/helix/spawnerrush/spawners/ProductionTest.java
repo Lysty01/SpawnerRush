@@ -102,6 +102,31 @@ class ProductionTest {
     }
 
     @Test
+    void onlyNaturalMobsAreEligibleAndSpecialCasesAreIsolated() {
+        SpawnersSettings s = defaults();
+        assertTrue(Production.eligible(s, "ZOMBIE", "NATURAL"));
+        assertTrue(Production.eligible(s, "ZOMBIE", "CHUNK_GEN"));
+        for (String reason : new String[] {"SPAWNER", "SPAWNER_EGG", "EGG", "BREEDING", "COMMAND", "CUSTOM", "DISPENSE_EGG",
+                "SLIME_SPLIT", "BUILD_IRONGOLEM", "REINFORCEMENTS", "INFECTION", "CURED", "BUCKET", "DEFAULT"}) {
+            assertFalse(Production.eligible(s, "ZOMBIE", reason), reason);
+        }
+        assertFalse(Production.eligible(s, "VILLAGER", "NATURAL"), "unlisted mob");
+        assertFalse(Production.eligible(s, "PILLAGER", "RAID"), "raids disabled by default");
+        assertFalse(Production.eligible(s, "ZOMBIE", "TRIAL_SPAWNER"), "trial spawners disabled by default");
+        assertFalse(Production.eligible(s, "WITHER", "BUILD_WITHER"), "bosses disabled by default");
+        assertFalse(Production.eligible(s, "ELDER_GUARDIAN", "CHUNK_GEN"), "boss even if natural");
+
+        YamlConfiguration yml = defaultConfig();
+        yml.set("special.raid.enabled", true);
+        yml.set("special.trial-spawner.enabled", true);
+        yml.set("special.bosses.enabled", true);
+        SpawnersSettings on = SpawnersSettings.from(yml, Logger.getLogger("test"));
+        assertTrue(Production.eligible(on, "PILLAGER", "RAID"));
+        assertTrue(Production.eligible(on, "ZOMBIE", "TRIAL_SPAWNER"));
+        assertTrue(Production.eligible(on, "WITHER", "BUILD_WITHER"));
+    }
+
+    @Test
     void configuredMobsAreRealEntityTypes() {
         for (String mob : defaults().mobs().keySet()) {
             org.bukkit.entity.EntityType.valueOf(mob);

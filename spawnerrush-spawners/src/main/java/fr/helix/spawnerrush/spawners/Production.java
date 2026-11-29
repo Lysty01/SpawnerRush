@@ -44,6 +44,25 @@ public final class Production {
         return basePercent.multiply(factor).min(BigDecimal.valueOf(100));
     }
 
+    /**
+     * Un mob tué peut-il donner un spawner ? Le mob doit être configuré, puis :
+     * boss → {@code special.bosses.enabled} ; raid → {@code special.raid.enabled} ;
+     * Trial Spawner → {@code special.trial-spawner.enabled} ; sinon la raison d'apparition doit être autorisée.
+     */
+    public static boolean eligible(SpawnersSettings settings, String mobType, String spawnReason) {
+        if (settings.dropChance(mobType) == null) {
+            return false;
+        }
+        if (settings.isBoss(mobType)) {
+            return settings.bossesEnabled();
+        }
+        return switch (spawnReason) {
+            case "RAID" -> settings.raidEnabled();
+            case "TRIAL_SPAWNER" -> settings.trialSpawnerEnabled();
+            default -> settings.allowedSpawnReasons().contains(spawnReason);
+        };
+    }
+
     /** Tirage : {@code roll} est un nombre aléatoire dans [0, 1). */
     public static boolean rolls(BigDecimal chancePercent, double roll) {
         return BigDecimal.valueOf(roll * 100).compareTo(chancePercent) < 0;
