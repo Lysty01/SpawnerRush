@@ -49,7 +49,7 @@ CI artifacts are also available on every GitHub Actions run.
 
 ## Documentation
 
-- Private documentation site: https://claude.ai/artifact/VTtT7UTUkG8c2X4ckJUqNB (access on invitation)
+- Private documentation site (French): https://claude.ai/artifact/VTtT7UTUkG8c2X4ckJUqNB (access on invitation)
 - Markdown sources: [`docs/`](docs/README.md)
 - [CHANGELOG](CHANGELOG.md)
 - [ROADMAP](ROADMAP.md)

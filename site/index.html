@@ -1,116 +1,247 @@
 <title>Spawner Rush Docs</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: fixed left nav (stacks on phones) + one readable column; one page per hash. */
+/* Layout : barre latérale « pierre de donjon » toujours sombre + colonne de lecture ; une page par ancre.
+   DA : nuit violette, améthyste, or incandescent du spawner (d'après le key art validé). */
 :root {
-  --bg: #f4f5f2;
-  --panel: #e9ebe5;
-  --fg: #1c201d;
-  --muted: #5b625c;
-  --line: #d3d7cf;
-  --accent: #b4511f;      /* spawner flame */
-  --accent-soft: #f3e0d4;
-  --code-bg: #e4e7e0;
-  --ok: #2f7a48;
-  --warn: #9a6a12;
-  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #151816; --panel: #1c201d; --fg: #e5e8e3; --muted: #9aa29b; --line: #2c322e;
-    --accent: #e88a52; --accent-soft: #3a2619; --code-bg: #232825; --ok: #6cc28a; --warn: #e0b45c;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #151816; --panel: #1c201d; --fg: #e5e8e3; --muted: #9aa29b; --line: #2c322e;
-  --accent: #e88a52; --accent-soft: #3a2619; --code-bg: #232825; --ok: #6cc28a; --warn: #e0b45c;
+  /* Thème sombre par défaut (nuit) */
+  --bg: #120d1f;
+  --bg-2: #1a1330;
+  --surface: #211839;
+  --line: #352a55;
+  --fg: #ece6f7;
+  --muted: #a397c2;
+  --gold: #ffb627;
+  --gold-2: #ff7a1a;
+  --amethyst: #a35cff;
+  --amethyst-soft: #2d1d52;
+  --code-bg: #1d1533;
+  --ok: #7ee08f;
+  --warn: #ffcf5a;
+  /* Barre latérale : toujours sombre, quel que soit le thème */
+  --side-bg: #0d0918;
+  --side-fg: #dcd4ee;
+  --side-muted: #8a7fab;
+  --side-line: #2a2045;
+  --font-display: "Bungee", "Impact", "Arial Black", sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body); }
-a { color: var(--accent); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f1fb; --bg-2: #ece5f7; --surface: #ffffff; --line: #ddd2ee; --fg: #1d1430; --muted: #64587f;
+    --gold: #b86a00; --gold-2: #c2410c; --amethyst: #7a35d6; --amethyst-soft: #ede1ff; --code-bg: #efe8f9;
+    --ok: #1f7a3a; --warn: #93600a; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f1fb; --bg-2: #ece5f7; --surface: #ffffff; --line: #ddd2ee; --fg: #1d1430; --muted: #64587f;
+  --gold: #b86a00; --gold-2: #c2410c; --amethyst: #7a35d6; --amethyst-soft: #ede1ff; --code-bg: #efe8f9;
+  --ok: #1f7a3a; --warn: #93600a; color-scheme: light;
+}
 
-.shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.65 var(--font-body);
+  background-image: radial-gradient(1200px 500px at 85% -10%, color-mix(in srgb, var(--amethyst) 14%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+a { color: var(--amethyst); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--gold); color: #120d1f; }
+
+.shell { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }
+
+/* ---------- Barre latérale ---------- */
 nav.side {
-  background: var(--panel); border-right: 1px solid var(--line);
-  padding-block: 28px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
+  background-color: var(--side-bg); color: var(--side-fg);
+  /* barreaux de cage de spawner, très discrets */
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(163,92,255,.06) 31px 33px),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(163,92,255,.06) 31px 33px);
+  border-right: 1px solid var(--side-line);
+  padding-block: 26px 32px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: 20px;
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
 }
-.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
-.brand svg { flex: none; }
-.ver { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); margin-top: 2px; }
-.group { margin-top: 24px; }
-.group h4 { font-family: var(--font-display); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
-.group a { display: block; color: var(--fg); text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: .93rem; }
-.group a:hover { background: var(--line); }
-.group a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-word { font-family: var(--font-display); line-height: .95; font-size: 1.28rem; letter-spacing: .01em; }
+.brand-word .s { color: #cfc8dc; display: block; text-shadow: 0 2px 0 #3b3150; }
+.brand-word .r {
+  display: block; background: linear-gradient(180deg, #ffd25a, #ff9a1f 60%, #e06a00);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 #5a2a00) drop-shadow(0 0 10px rgba(255,170,40,.35));
+}
+.brand svg { flex: none; filter: drop-shadow(0 0 8px rgba(255,170,40,.45)); }
+.ver { font-family: var(--font-mono); font-size: .72rem; color: var(--side-muted); margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.ver span { border: 1px solid var(--side-line); border-radius: 4px; padding: 1px 6px; background: rgba(255,255,255,.02); }
 
+.group { margin-top: 26px; }
+.group h4 {
+  font-family: var(--font-display); font-weight: 400; font-size: .7rem; letter-spacing: .14em;
+  color: #c79bff; margin: 0 0 6px; padding-left: 12px;
+}
+.group a {
+  display: block; color: var(--side-fg); text-decoration: none; padding: 6px 12px; border-radius: 6px;
+  font-size: .94rem; border-left: 3px solid transparent; transition: background .15s, color .15s;
+}
+.group a:hover { background: rgba(163,92,255,.12); color: #fff; }
+.group a[aria-current="page"] {
+  background: linear-gradient(90deg, rgba(255,182,39,.16), rgba(163,92,255,.08));
+  border-left-color: #ffb627; color: #ffe2a3; font-weight: 600;
+}
+
+/* ---------- Contenu ---------- */
 main {
-  padding-block: 48px 80px;
+  padding-block: 44px 80px;
   padding-left: max(16px, 5vw); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-article { max-width: 760px; }
-.eyebrow { font-family: var(--font-display); font-size: .75rem; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); font-weight: 600; }
-h1 { font-family: var(--font-display); font-size: 2.2rem; line-height: 1.15; margin: 6px 0 18px; text-wrap: balance; }
-h2 { font-family: var(--font-display); font-size: 1.3rem; margin: 36px 0 10px; text-wrap: balance; }
+article { max-width: 800px; }
+.eyebrow {
+  font-family: var(--font-display); font-size: .74rem; letter-spacing: .16em; color: var(--amethyst);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.eyebrow::before { content: ""; width: 10px; height: 10px; background: var(--gold); box-shadow: 0 0 10px var(--gold); transform: rotate(45deg); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 2.4rem; line-height: 1.1; margin: 10px 0 18px; text-wrap: balance; letter-spacing: .01em; }
+h2 {
+  font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; letter-spacing: .03em;
+  margin: 40px 0 12px; text-wrap: balance; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.lead { font-size: 1.12rem; color: var(--muted); }
 p, li { max-width: 68ch; }
-code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
-pre code { background: none; padding: 0; }
-.table-wrap { overflow-x: auto; margin: 12px 0; }
-table { border-collapse: collapse; width: 100%; font-size: .92rem; }
-th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-family: var(--font-display); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.note { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--panel); padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
-.note.warn { border-left-color: var(--warn); }
-.pill { display: inline-block; font-family: var(--font-mono); font-size: .75rem; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; }
-.pill.ok { color: var(--ok); } .pill.wip { color: var(--warn); }
-.check { list-style: none; padding-left: 0; }
-.check li::before { content: "☐ "; color: var(--muted); }
-.check li.done::before { content: "☑ "; color: var(--ok); }
-.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 56px; border-top: 1px solid var(--line); padding-top: 18px; flex-wrap: wrap; }
-.pager a { text-decoration: none; font-weight: 500; }
+strong { color: var(--fg); }
+code { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); padding: 16px 18px; border-radius: 10px; overflow-x: auto; font-size: .85rem; line-height: 1.55; }
+pre code { background: none; border: 0; padding: 0; }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-display); font-weight: 400; font-size: .7rem; letter-spacing: .12em; color: var(--gold); background: var(--bg-2); }
+td.empty { color: var(--muted); font-style: italic; }
+
+/* Encadrés façon infobulle d'objet Minecraft */
+.tooltip {
+  position: relative; margin: 20px 0; padding: 12px 16px; border-radius: 4px;
+  background: #160b26; color: #f0eaff;
+  border: 2px solid #100818;
+  box-shadow: inset 0 0 0 2px #4a1d9a, inset 0 0 0 3px #2a0f5c;
+}
+.tooltip .t-title { display: block; font-weight: 700; color: #ffcf5a; margin-bottom: 2px; }
+.tooltip.warn .t-title { color: #ff9a4a; }
+.tooltip p { margin: 0; color: #cbbef0; }
+
+.pill { display: inline-block; font-family: var(--font-mono); font-size: .72rem; padding: 2px 9px; border-radius: 99px; border: 1px solid currentColor; letter-spacing: .02em; vertical-align: middle; }
+.pill.ok { color: var(--ok); } .pill.wip { color: var(--warn); } .pill.todo { color: var(--muted); }
+
+/* ---------- Accueil ---------- */
+.hero {
+  position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 30px;
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 20px 60px -20px color-mix(in srgb, var(--amethyst) 60%, transparent), 0 0 40px -10px color-mix(in srgb, var(--gold) 40%, transparent);
+  aspect-ratio: 1500 / 844; max-width: 100%; background: #1a1030;
+}
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tile .k { font-family: var(--font-display); font-size: .66rem; letter-spacing: .14em; color: var(--muted); }
+.tile .v { font-family: var(--font-display); font-size: 1.45rem; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .d { font-size: .85rem; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.card {
+  display: block; text-decoration: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px 18px; transition: border-color .15s, transform .15s;
+}
+.card:hover { border-color: var(--amethyst); transform: translateY(-2px); }
+.card b { font-family: var(--font-display); font-weight: 400; font-size: .95rem; letter-spacing: .02em; display: block; color: var(--fg); }
+.card span { color: var(--muted); font-size: .9rem; }
+
+/* ---------- Roadmap : barre d'expérience ---------- */
+.xp { margin: 8px 0 4px; }
+.xp-bar {
+  height: 14px; border-radius: 3px; background: #1a1124; border: 2px solid #0b0712; position: relative; overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #0b0712 calc(10% - 2px) 10%);
+}
+.xp-fill {
+  position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #ffe08a, #ffb627 55%, #d97800);
+  box-shadow: 0 0 12px rgba(255,182,39,.6);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+}
+.xp-label { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.check { list-style: none; padding-left: 0; display: grid; gap: 6px; }
+.check li { display: flex; gap: 10px; align-items: baseline; }
+.check li::before { content: ""; flex: none; width: 12px; height: 12px; border: 2px solid var(--muted); border-radius: 2px; transform: translateY(1px); }
+.check li.done::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 60%, transparent); }
+.check li.done { color: var(--muted); }
+
+.tree { font-family: var(--font-mono); }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 60px; flex-wrap: wrap; }
+.pager a {
+  text-decoration: none; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+  padding: 10px 16px; border-radius: 10px; transition: border-color .15s;
+}
+.pager a:hover { border-color: var(--gold); }
+.pager a small { display: block; font-family: var(--font-display); font-weight: 400; font-size: .62rem; letter-spacing: .14em; color: var(--muted); }
+#next { margin-left: auto; text-align: right; }
 footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
 
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
-  nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 16px; }
-  main { padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); }
-  h1 { font-size: 1.8rem; }
+  nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--side-line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+  main { padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+  h1 { font-size: 1.85rem; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .group a { transition: none; }
+  .card:hover { transform: none; }
 }
 </style>
 
 <div class="shell">
   <nav class="side" aria-label="Documentation">
-    <div class="brand">
-      <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 1v14M10.5 1v14M1 5.5h14M1 10.5h14" stroke="currentColor" stroke-width="1"/><circle cx="8" cy="8" r="1.8" fill="var(--accent)"/></svg>
-      Spawner Rush
-    </div>
-    <div class="ver">v0.1.0-SNAPSHOT · Paper 1.21.11</div>
+    <a class="brand" href="#accueil" aria-label="Spawner Rush, accueil">
+      <svg width="38" height="38" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="0" width="16" height="16" fill="#2a2238"/>
+        <rect x="1" y="1" width="14" height="14" fill="#ff9a1f"/>
+        <rect x="3" y="3" width="10" height="10" fill="#ffd25a"/>
+        <rect x="6" y="6" width="4" height="4" fill="#fff3c4"/>
+        <g fill="#2a2238">
+          <rect x="5" y="0" width="1" height="16"/><rect x="10" y="0" width="1" height="16"/>
+          <rect x="0" y="5" width="16" height="1"/><rect x="0" y="10" width="16" height="1"/>
+        </g>
+        <g fill="#4b3f5e"><rect x="0" y="0" width="16" height="1"/><rect x="0" y="0" width="1" height="16"/></g>
+      </svg>
+      <span class="brand-word"><span class="s">SPAWNER</span><span class="r">RUSH</span></span>
+    </a>
+    <div class="ver"><span>v0.1.0-SNAPSHOT</span><span>Paper 1.21.11</span><span>Java 21</span></div>
     <div class="groups">
-      <div class="group"><h4>Start</h4>
-        <a href="#intro">Introduction</a>
-        <a href="#requirements">Requirements</a>
+      <div class="group"><h4>DÉMARRER</h4>
+        <a href="#accueil">Accueil</a>
+        <a href="#prerequis">Prérequis</a>
         <a href="#installation">Installation</a>
       </div>
-      <div class="group"><h4>Plugins</h4>
-        <a href="#plugins">Overview</a>
+      <div class="group"><h4>PLUGINS</h4>
+        <a href="#plugins">Vue d'ensemble</a>
         <a href="#core">SpawnerRush-Core</a>
       </div>
-      <div class="group"><h4>Game</h4>
-        <a href="#mechanics">Mechanics</a>
-        <a href="#economy">Economy</a>
+      <div class="group"><h4>JEU</h4>
+        <a href="#mecaniques">Mécaniques</a>
+        <a href="#economie">Économie</a>
       </div>
-      <div class="group"><h4>Development</h4>
+      <div class="group"><h4>DÉVELOPPEMENT</h4>
         <a href="#architecture">Architecture</a>
-        <a href="#standards">Documentation standards</a>
+        <a href="#regles">Règles de documentation</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#changelog">Changelog</a>
       </div>
@@ -120,185 +251,205 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
   <main>
     <article>
 
-<section id="intro" data-title="Introduction">
-  <div class="eyebrow">Start</div>
-  <h1>Spawner Rush documentation</h1>
-  <p>Spawner Rush is a Minecraft server powered by a suite of independent Paper plugins. Each plugin ships as its own JAR.</p>
-  <div class="note">The project is in its setup phase. Gameplay features will be documented here as they are developed.</div>
-  <h2>What you will find here</h2>
-  <ul>
-    <li><strong>Start</strong>: requirements and installation of the plugins.</li>
-    <li><strong>Plugins</strong>: commands, permissions and configuration of each plugin.</li>
-    <li><strong>Game</strong>: how the mechanics and the economy work in game.</li>
-    <li><strong>Development</strong>: architecture, documentation standards, roadmap and changelog.</li>
-  </ul>
-  <h2>Source</h2>
-  <p>Code and Markdown sources: <a href="https://github.com/Lysty01/SpawnerRush" target="_blank" rel="noopener">github.com/Lysty01/SpawnerRush</a>. This site is generated from the <code>docs/</code> folder.</p>
+<section id="accueil" data-title="Accueil">
+  <div class="hero">
+    <img src="key-art.webp" alt="Logo Spawner Rush : un spawner doré couronné entre deux cristaux d'améthyste, devant un château au coucher du soleil" width="1500" height="844">
+    <canvas id="embers" aria-hidden="true"></canvas>
+  </div>
+  <div class="eyebrow">DOCUMENTATION</div>
+  <h1>Bienvenue sur Spawner Rush</h1>
+  <p class="lead">La documentation interne du serveur : tous les plugins, leurs commandes, permissions et configurations, les mécaniques de jeu et l'économie.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">PLUGINS</div><div class="v">1</div><div class="d">Core, squelette</div></div>
+    <div class="tile"><div class="k">PHASE</div><div class="v">0 / 3</div><div class="d">Initialisation terminée</div></div>
+    <div class="tile"><div class="k">VERSION</div><div class="v">0.1.0</div><div class="d">Snapshot, non publiée</div></div>
+  </div>
+
+  <div class="tooltip"><span class="t-title">Phase d'initialisation</span><p>Aucune mécanique de jeu n'est encore développée. Chaque fonctionnalité sera documentée ici au fur et à mesure.</p></div>
+
+  <h2>Par où commencer</h2>
+  <div class="cards">
+    <a class="card" href="#installation"><b>Installer les plugins</b><span>Prérequis, ordre d'installation, compilation.</span></a>
+    <a class="card" href="#plugins"><b>Les plugins</b><span>Commandes, permissions et configuration de chacun.</span></a>
+    <a class="card" href="#roadmap"><b>Roadmap</b><span>Ce qui est fait et ce qui arrive.</span></a>
+    <a class="card" href="#architecture"><b>Architecture</b><span>Organisation du projet et des modules.</span></a>
+  </div>
+  <p style="margin-top:24px">Code source : <a href="https://github.com/Lysty01/SpawnerRush" target="_blank" rel="noopener">github.com/Lysty01/SpawnerRush</a></p>
 </section>
 
-<section id="requirements" data-title="Requirements">
-  <div class="eyebrow">Start</div>
-  <h1>Requirements</h1>
+<section id="prerequis" data-title="Prérequis">
+  <div class="eyebrow">DÉMARRER</div>
+  <h1>Prérequis</h1>
+  <p class="lead">Ce qu'il faut sur le serveur avant d'installer les plugins Spawner Rush.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Software</th><th>Version</th><th>Role</th></tr></thead>
+    <thead><tr><th>Logiciel</th><th>Version</th><th>Rôle</th></tr></thead>
     <tbody>
-      <tr><td>Paper</td><td><code>1.21.11</code></td><td>Server software</td></tr>
-      <tr><td>Java</td><td><code>21</code></td><td>Runtime</td></tr>
-      <tr><td>MariaDB</td><td><code>10.6+</code></td><td>Database</td></tr>
-      <tr><td>LuckPerms</td><td>latest</td><td>Permissions</td></tr>
-      <tr><td>Vault</td><td>latest</td><td>Economy</td></tr>
-      <tr><td>PlaceholderAPI</td><td>latest</td><td>Placeholders</td></tr>
-      <tr><td>Oraxen</td><td>latest</td><td>Custom items, resource pack</td></tr>
+      <tr><td>Paper</td><td><code>1.21.11</code></td><td>Serveur</td></tr>
+      <tr><td>Java</td><td><code>21</code></td><td>Environnement d'exécution</td></tr>
+      <tr><td>MariaDB</td><td><code>10.6+</code></td><td>Base de données</td></tr>
+      <tr><td>LuckPerms</td><td>dernière</td><td>Permissions</td></tr>
+      <tr><td>Vault</td><td>dernière</td><td>Économie</td></tr>
+      <tr><td>PlaceholderAPI</td><td>dernière</td><td>Placeholders</td></tr>
+      <tr><td>Oraxen</td><td>dernière</td><td>Objets personnalisés, pack de ressources</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section id="installation" data-title="Installation">
-  <div class="eyebrow">Start</div>
+  <div class="eyebrow">DÉMARRER</div>
   <h1>Installation</h1>
   <ol>
-    <li>Download the plugin JARs from the latest GitHub Actions build (artifact <code>spawnerrush-plugins</code>) or release.</li>
-    <li>Install the dependencies listed in <a href="#requirements">Requirements</a>.</li>
-    <li>Copy <code>SpawnerRush-Core</code> first, then the other SpawnerRush plugins, into <code>plugins/</code>.</li>
-    <li>Start the server once to generate the configuration files.</li>
-    <li>Configure each plugin (see its page under Plugins) and restart.</li>
+    <li>Télécharger les JARs depuis le dernier build GitHub Actions (artefact <code>spawnerrush-plugins</code>) ou depuis une release.</li>
+    <li>Installer les dépendances listées dans les <a href="#prerequis">prérequis</a>.</li>
+    <li>Copier <code>SpawnerRush-Core</code> en premier, puis les autres plugins Spawner Rush, dans <code>plugins/</code>.</li>
+    <li>Démarrer le serveur une fois pour générer les fichiers de configuration.</li>
+    <li>Configurer chaque plugin (voir sa page dans Plugins) puis redémarrer.</li>
   </ol>
-  <h2>Build from source</h2>
+  <h2>Compiler depuis les sources</h2>
 <pre><code>./gradlew build
 # → &lt;module&gt;/build/libs/&lt;module&gt;-&lt;version&gt;.jar</code></pre>
 </section>
 
 <section id="plugins" data-title="Plugins">
-  <div class="eyebrow">Plugins</div>
-  <h1>Plugins overview</h1>
-  <p>Spawner Rush is split into independent plugins. One Gradle module produces one plugin JAR.</p>
+  <div class="eyebrow">PLUGINS</div>
+  <h1>Vue d'ensemble</h1>
+  <p class="lead">Spawner Rush est découpé en plugins indépendants. Un module Gradle produit un JAR.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Plugin</th><th>Module</th><th>Purpose</th><th>Status</th></tr></thead>
+    <thead><tr><th>Plugin</th><th>Module</th><th>Rôle</th><th>État</th></tr></thead>
     <tbody>
-      <tr><td><a href="#core">SpawnerRush-Core</a></td><td><code>spawnerrush-core</code></td><td>Shared foundation</td><td><span class="pill wip">skeleton</span></td></tr>
+      <tr><td><a href="#core">SpawnerRush-Core</a></td><td><code>spawnerrush-core</code></td><td>Socle commun</td><td><span class="pill wip">squelette</span></td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section id="core" data-title="SpawnerRush-Core">
-  <div class="eyebrow">Plugins</div>
+  <div class="eyebrow">PLUGINS</div>
   <h1>SpawnerRush-Core</h1>
-  <p>Shared foundation used by the other SpawnerRush plugins: database, configuration, integrations.</p>
-  <div class="note warn">Skeleton only. No features yet.</div>
-  <h2>Commands</h2>
-  <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th>Permission</th></tr></thead>
-    <tbody><tr><td>—</td><td>None yet</td><td>—</td></tr></tbody></table></div>
+  <p class="lead">Socle commun aux autres plugins : base de données, configuration, intégrations.</p>
+  <div class="tooltip warn"><span class="t-title">Squelette</span><p>Le plugin démarre et s'arrête, sans aucune fonctionnalité pour l'instant.</p></div>
+  <h2>Commandes</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody><tr><td class="empty" colspan="3">Aucune commande pour l'instant</td></tr></tbody></table></div>
   <h2>Permissions</h2>
-  <div class="table-wrap"><table><thead><tr><th>Node</th><th>Default</th><th>Description</th></tr></thead>
-    <tbody><tr><td>—</td><td>—</td><td>None yet</td></tr></tbody></table></div>
+  <div class="table-wrap"><table><thead><tr><th>Nœud</th><th>Par défaut</th><th>Description</th></tr></thead>
+    <tbody><tr><td class="empty" colspan="3">Aucune permission pour l'instant</td></tr></tbody></table></div>
   <h2>Configuration</h2>
-  <p>No configuration file yet.</p>
-  <h2>Dependencies</h2>
-  <p>Soft dependencies: LuckPerms, PlaceholderAPI, Vault, Oraxen.</p>
+  <p>Pas encore de fichier de configuration.</p>
+  <h2>Dépendances</h2>
+  <p>Dépendances optionnelles (<code>softdepend</code>) : LuckPerms, PlaceholderAPI, Vault, Oraxen.</p>
 </section>
 
-<section id="mechanics" data-title="Mechanics">
-  <div class="eyebrow">Game</div>
-  <h1>Mechanics</h1>
-  <p>Gameplay mechanics will be documented here as they are developed.</p>
+<section id="mecaniques" data-title="Mécaniques">
+  <div class="eyebrow">JEU</div>
+  <h1>Mécaniques</h1>
+  <div class="tooltip"><span class="t-title">À venir</span><p>Les mécaniques de jeu seront décrites ici dès leur développement.</p></div>
 </section>
 
-<section id="economy" data-title="Economy">
-  <div class="eyebrow">Game</div>
-  <h1>Economy</h1>
-  <p>The economy is Vault-based. Prices, rewards and money sinks will be documented here.</p>
+<section id="economie" data-title="Économie">
+  <div class="eyebrow">JEU</div>
+  <h1>Économie</h1>
+  <p class="lead">L'économie repose sur Vault.</p>
+  <div class="tooltip"><span class="t-title">À venir</span><p>Prix, récompenses et sources de dépense seront documentés ici.</p></div>
 </section>
 
 <section id="architecture" data-title="Architecture">
-  <div class="eyebrow">Development</div>
+  <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Architecture</h1>
   <ul>
-    <li><strong>One Gradle module = one plugin = one JAR.</strong> No monolithic plugin.</li>
-    <li><code>spawnerrush-core</code> holds shared services. Other plugins declare <code>depend: [SpawnerRush-Core]</code> when they need them.</li>
-    <li>Build: Gradle wrapper (Kotlin DSL), Java 21, Paper 1.21.11 API.</li>
-    <li>Storage: MariaDB.</li>
-    <li>Integrations: LuckPerms, Vault, PlaceholderAPI, Oraxen.</li>
-    <li>Graphic resources live in <code>assets/</code> and come only from the validated art direction.</li>
+    <li><strong>Un module Gradle = un plugin = un JAR.</strong> Aucun plugin monolithique.</li>
+    <li><code>spawnerrush-core</code> regroupe les services communs. Les autres plugins déclarent <code>depend: [SpawnerRush-Core]</code> s'ils en ont besoin.</li>
+    <li>Build : wrapper Gradle (Kotlin DSL), Java 21, API Paper 1.21.11.</li>
+    <li>Stockage : MariaDB.</li>
+    <li>Intégrations : LuckPerms, Vault, PlaceholderAPI, Oraxen.</li>
+    <li>Les ressources graphiques sont dans <code>assets/</code> et viennent uniquement de la direction artistique validée.</li>
   </ul>
-<pre><code>SpawnerRush/
-├── spawnerrush-core/    shared foundation
-├── assets/              graphic resources (art direction)
-├── docs/                documentation sources (Markdown)
-├── site/                this documentation site
-└── .github/workflows/   CI: build + tests</code></pre>
+  <h2>Arborescence</h2>
+<pre class="tree"><code>SpawnerRush/
+├── spawnerrush-core/    socle commun
+├── assets/              ressources graphiques (DA)
+├── docs/                sources Markdown de la doc
+├── site/                ce site de documentation
+└── .github/workflows/   CI : compilation + tests</code></pre>
 </section>
 
-<section id="standards" data-title="Documentation standards">
-  <div class="eyebrow">Development</div>
-  <h1>Documentation standards</h1>
-  <p>A feature is not done until it is documented.</p>
+<section id="regles" data-title="Règles de documentation">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Règles de documentation</h1>
+  <p class="lead">Une fonctionnalité n'est terminée que lorsqu'elle est documentée.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Topic</th><th>What to document</th></tr></thead>
+    <thead><tr><th>Sujet</th><th>À documenter</th></tr></thead>
     <tbody>
-      <tr><td>Commands</td><td>Syntax, description, permission</td></tr>
-      <tr><td>Permissions</td><td>Node, default value, description</td></tr>
-      <tr><td>Configuration</td><td>Every key, type, default value</td></tr>
-      <tr><td>Mechanics</td><td>How it works in game</td></tr>
-      <tr><td>Economy</td><td>Prices, rewards, money sinks</td></tr>
-      <tr><td>Changes</td><td>Entry in the changelog</td></tr>
+      <tr><td>Commandes</td><td>Syntaxe, description, permission</td></tr>
+      <tr><td>Permissions</td><td>Nœud, valeur par défaut, description</td></tr>
+      <tr><td>Configuration</td><td>Chaque clé, son type, sa valeur par défaut</td></tr>
+      <tr><td>Mécaniques</td><td>Fonctionnement en jeu</td></tr>
+      <tr><td>Économie</td><td>Prix, récompenses, sources de dépense</td></tr>
+      <tr><td>Modifications</td><td>Entrée dans le changelog</td></tr>
     </tbody>
   </table></div>
-  <p>Each plugin page follows the same layout: Commands, Permissions, Configuration, Dependencies.</p>
+  <p>Chaque page de plugin suit le même plan : Commandes, Permissions, Configuration, Dépendances.</p>
 </section>
 
 <section id="roadmap" data-title="Roadmap">
-  <div class="eyebrow">Development</div>
+  <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Roadmap</h1>
-  <h2>Phase 0: project setup <span class="pill ok">done</span></h2>
+  <div class="xp" role="img" aria-label="Avancement global : 6 tâches sur 14">
+    <div class="xp-bar"><div class="xp-fill" style="width:43%"></div></div>
+    <div class="xp-label">Avancement global · 6 / 14 tâches</div>
+  </div>
+
+  <h2>Phase 0 · Initialisation <span class="pill ok">terminée</span></h2>
   <ul class="check">
-    <li class="done">GitHub repository</li>
-    <li class="done">Gradle multi-module structure</li>
+    <li class="done">Dépôt GitHub</li>
+    <li class="done">Structure Gradle multimodule</li>
     <li class="done">README, CHANGELOG, ROADMAP</li>
-    <li class="done">Private documentation site</li>
-    <li class="done">CI (build + tests)</li>
-    <li class="done">Folders for graphic resources</li>
+    <li class="done">Site de documentation privé</li>
+    <li class="done">CI (compilation + tests)</li>
+    <li class="done">Dossiers pour les ressources graphiques</li>
   </ul>
-  <h2>Phase 1: foundation (<code>spawnerrush-core</code>)</h2>
+  <h2>Phase 1 · Socle (<code>spawnerrush-core</code>) <span class="pill todo">à faire</span></h2>
   <ul class="check">
-    <li>Configuration and messages loading</li>
-    <li>MariaDB connection pool</li>
-    <li>Integration hooks: LuckPerms, PlaceholderAPI, Vault, Oraxen</li>
-    <li>Local test server setup</li>
+    <li>Chargement de la configuration et des messages</li>
+    <li>Pool de connexions MariaDB</li>
+    <li>Intégrations : LuckPerms, PlaceholderAPI, Vault, Oraxen</li>
+    <li>Serveur de test local</li>
   </ul>
-  <h2>Phase 2: gameplay plugins</h2>
-  <p>To be defined with the founder. Each gameplay feature becomes its own plugin module, fully documented here.</p>
-  <h2>Phase 3: art integration</h2>
+  <h2>Phase 2 · Plugins de gameplay <span class="pill todo">à définir</span></h2>
+  <p>À définir avec le fondateur. Chaque fonctionnalité de jeu devient son propre plugin, entièrement documenté ici.</p>
+  <h2>Phase 3 · Intégration graphique <span class="pill todo">à faire</span></h2>
   <ul class="check">
-    <li>Oraxen items and resource pack from validated assets</li>
-    <li>Interfaces built strictly from validated mockups</li>
+    <li>Objets Oraxen et pack de ressources à partir des ressources validées</li>
+    <li>Interfaces construites uniquement à partir des maquettes validées</li>
   </ul>
 </section>
 
 <section id="changelog" data-title="Changelog">
-  <div class="eyebrow">Development</div>
+  <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Changelog</h1>
-  <h2>Unreleased</h2>
+  <h2>Non publié <span class="pill wip">0.1.0-SNAPSHOT</span></h2>
   <ul>
-    <li>Gradle multi-module project (Java 21, Paper 1.21.11 API, Gradle wrapper).</li>
-    <li><code>spawnerrush-core</code> module: empty plugin skeleton, no gameplay.</li>
-    <li>GitHub Actions CI: build, tests, plugin JARs uploaded as artifacts.</li>
-    <li>Documentation sources in <code>docs/</code> and this private documentation site.</li>
-    <li><code>assets/</code> folder structure for upcoming graphic resources.</li>
-    <li>README, CHANGELOG, ROADMAP, CONTRIBUTING, pull request template.</li>
+    <li>Projet Gradle multimodule (Java 21, API Paper 1.21.11, wrapper Gradle).</li>
+    <li>Module <code>spawnerrush-core</code> : squelette de plugin vide, sans gameplay.</li>
+    <li>CI GitHub Actions : compilation, tests, JARs disponibles en artefacts.</li>
+    <li>Sources de la documentation dans <code>docs/</code> et site de documentation privé.</li>
+    <li>Dossiers <code>assets/</code> pour les futures ressources graphiques, key art ajouté.</li>
+    <li>README, CHANGELOG, ROADMAP, CONTRIBUTING, modèle de pull request.</li>
   </ul>
 </section>
 
       <div class="pager"><a id="prev" href="#"></a><a id="next" href="#"></a></div>
-      <footer>Spawner Rush · internal documentation</footer>
+      <footer>Spawner Rush · documentation interne</footer>
     </article>
   </main>
 </div>
 
 <script>
 (function () {
+  /* ---- Navigation par ancre ---- */
   var sections = Array.prototype.slice.call(document.querySelectorAll("article section"));
   var ids = sections.map(function (s) { return s.id; });
-  var links = document.querySelectorAll("nav.side a");
+  var links = document.querySelectorAll("nav.side .group a");
   var prev = document.getElementById("prev"), next = document.getElementById("next");
   function show() {
     var id = (location.hash || "").slice(1);
@@ -308,14 +459,47 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    var i = ids.indexOf(id);
-    var p = sections[i - 1], n = sections[i + 1];
+    var i = ids.indexOf(id), p = sections[i - 1], n = sections[i + 1];
     prev.hidden = !p; next.hidden = !n;
-    if (p) { prev.href = "#" + p.id; prev.textContent = "← " + p.dataset.title; }
-    if (n) { next.href = "#" + n.id; next.textContent = n.dataset.title + " →"; }
+    if (p) { prev.href = "#" + p.id; prev.innerHTML = "<small>PRÉCÉDENT</small>← " + p.dataset.title; }
+    if (n) { next.href = "#" + n.id; next.innerHTML = "<small>SUIVANT</small>" + n.dataset.title + " →"; }
     window.scrollTo(0, 0);
+    embers.active = id === "accueil";
   }
+
+  /* ---- Braises qui montent du spawner (accueil) ---- */
+  var embers = { active: false };
+  var cv = document.getElementById("embers"), ctx = cv.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var parts = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size() {
+    var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function spawn() {
+    // origine : autour du spawner central du logo
+    return { x: W * (0.42 + Math.random() * 0.16), y: H * (0.2 + Math.random() * 0.2),
+      vx: (Math.random() - .5) * .35, vy: -(.25 + Math.random() * .6), life: 0, max: 80 + Math.random() * 120,
+      s: 1.5 + Math.random() * 2.5, hue: Math.random() < .7 ? 40 : 275 };
+  }
+  function frame() {
+    if (embers.active && W) {
+      ctx.clearRect(0, 0, W, H);
+      while (parts.length < 46) parts.push(spawn());
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i]; p.life++; p.x += p.vx + Math.sin(p.life / 14) * .15; p.y += p.vy;
+        var a = 1 - p.life / p.max;
+        if (a <= 0 || p.y < -10) { parts.splice(i, 1); continue; }
+        ctx.fillStyle = p.hue === 40 ? "rgba(255," + (170 + (p.s * 20 | 0)) + ",60," + (a * .9) + ")" : "rgba(190,120,255," + (a * .8) + ")";
+        ctx.shadowColor = p.hue === 40 ? "rgba(255,160,40,.9)" : "rgba(170,90,255,.9)"; ctx.shadowBlur = 8;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); // braises carrées, façon pixel
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", size);
   window.addEventListener("hashchange", show);
   show();
+  if (!reduce) { size(); requestAnimationFrame(frame); }
 })();
 </script>
