@@ -260,4 +260,33 @@ class EconomyServiceTest {
         eco.refreshTop();
         assertEquals(List.of("Bob", "Alice"), eco.top().stream().map(a -> a.name()).toList(), "zero balances are hidden");
     }
+
+    @Test
+    void depositUpToIsCappedLoggedAndRolledBackWithCaller() throws SQLException {
+        eco.ensureAccount(alice, "Alice");
+        eco.set(alice, bd("999990"), "t", null);
+
+        EconomyService.PendingDeposit pending = db.inTransaction(c ->
+                eco.depositUpTo(c, alice, bd("25.009"), TransactionType.SPAWNER_CLAIM, "Alice", "spawner test"));
+        pending.afterCommit().run();
+        assertEquals(Status.SUCCESS, pending.result().status());
+        assertEquals(bd("10.00"), pending.deposited(), "capped by max balance");
+        assertEquals(bd("1000000.00"), balanceOf(alice));
+        assertEquals(TransactionType.SPAWNER_CLAIM, eco.history(alice, 1, 0).get(0).type());
+
+        EconomyService.PendingDeposit full = db.inTransaction(c ->
+                eco.depositUpTo(c, alice, bd("5"), TransactionType.SPAWNER_CLAIM, "Alice", null));
+        assertEquals(Status.BALANCE_LIMIT, full.result().status());
+        assertEquals(bd("0.00"), full.deposited());
+
+        // si la transaction de l'appelant échoue, le dépôt est annulé
+        eco.set(alice, bd("0"), "t", null);
+        assertThrows(SQLException.class, () -> db.inTransaction(c -> {
+            eco.depositUpTo(c, alice, bd("50"), TransactionType.COLLECTOR_CLAIM, "Alice", null);
+            throw new SQLException("caller failure");
+        }));
+        assertEquals(bd("0.00"), balanceOf(alice));
+        assertEquals(Status.NO_ACCOUNT, db.inTransaction(c ->
+                eco.depositUpTo(c, bob, bd("5"), TransactionType.SPAWNER_CLAIM, "x", null)).result().status());
+    }
 }

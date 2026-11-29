@@ -260,6 +260,52 @@ public final class EconomyService {
         }));
     }
 
+    // ------------------------------------------------------------------ API pour les autres plugins
+
+    /**
+     * Dépôt réalisé dans la transaction d'un autre plugin.
+     *
+     * @param deposited   montant réellement crédité (peut être inférieur au montant demandé)
+     * @param afterCommit à exécuter par l'appelant après le commit (mise à jour du cache)
+     */
+    public record PendingDeposit(Result result, BigDecimal deposited, Runnable afterCommit) {
+    }
+
+    /**
+     * Crédite jusqu'à {@code amount} dans la transaction ouverte {@code connection}, sans dépasser le solde maximum.
+     * Le compte est verrouillé jusqu'au commit de l'appelant, et l'opération est enregistrée dans l'historique.
+     * L'appelant valide (ou annule) la transaction, puis exécute {@link PendingDeposit#afterCommit()}.
+     */
+    public PendingDeposit depositUpTo(Connection connection, UUID target, BigDecimal amount, TransactionType type,
+                                      String actor, String reason) throws SQLException {
+        Runnable nothing = () -> { };
+        BigDecimal value = amount == null ? null : Money.normalize(amount);
+        if (value == null || value.signum() <= 0) {
+            return new PendingDeposit(Result.of(Status.INVALID_AMOUNT), BigDecimal.ZERO.setScale(Money.SCALE), nothing);
+        }
+        BigDecimal balance;
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT balance FROM sr_eco_accounts WHERE uuid = ? FOR UPDATE")) {
+            ps.setString(1, target.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return new PendingDeposit(Result.of(Status.NO_ACCOUNT), BigDecimal.ZERO.setScale(Money.SCALE), nothing);
+                }
+                balance = rs.getBigDecimal(1);
+            }
+        }
+        BigDecimal room = settings.maxBalance().subtract(balance);
+        if (room.signum() <= 0) {
+            return new PendingDeposit(new Result(Status.BALANCE_LIMIT, balance, null), BigDecimal.ZERO.setScale(Money.SCALE), nothing);
+        }
+        BigDecimal deposited = value.min(room);
+        BigDecimal newBalance = balance.add(deposited);
+        updateBalance(connection, target, newBalance);
+        long id = log(connection, type, null, target, deposited, null, newBalance, actor, reason);
+        return new PendingDeposit(new Result(Status.SUCCESS, newBalance, null), deposited,
+                () -> remember(target, newBalance, id));
+    }
+
     // ------------------------------------------------------------------ lecture
 
     /** Classement depuis la base (meilleurs soldes d'abord). */

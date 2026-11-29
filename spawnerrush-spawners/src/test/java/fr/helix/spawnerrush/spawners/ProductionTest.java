@@ -1,0 +1,110 @@
+package fr.helix.spawnerrush.spawners;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import fr.helix.spawnerrush.spawners.model.Rarity;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.logging.Logger;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+/** Calculs de production, de niveaux et de drop, et lecture de la configuration par défaut. */
+class ProductionTest {
+
+    static YamlConfiguration defaultConfig() {
+        try (var in = ProductionTest.class.getClassLoader().getResourceAsStream("config.yml")) {
+            return YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static SpawnersSettings defaults() {
+        return SpawnersSettings.from(defaultConfig(), Logger.getLogger("test"));
+    }
+
+    private static BigDecimal bd(String v) {
+        return new BigDecimal(v);
+    }
+
+    @Test
+    void productionFollowsElapsedTime() {
+        assertEquals(bd("5.000000"), Production.produced(bd("5"), 0, 60_000));
+        assertEquals(bd("7.500000"), Production.produced(bd("5"), 0, 90_000));
+        assertEquals(bd("21600.000000"), Production.produced(bd("5"), 0, 3L * 24 * 3600 * 1000), "3 days offline");
+        assertEquals(bd("0.000000"), Production.produced(bd("5"), 60_000, 0), "clock going back produces nothing");
+    }
+
+    @Test
+    void levelsMultiplyProductionByOneAndAHalf() {
+        SpawnersSettings s = defaults();
+        assertEquals(bd("5.000000"), s.perMinute("ZOMBIE", Rarity.COMMON, 1));
+        assertEquals(bd("7.500000"), s.perMinute("ZOMBIE", Rarity.COMMON, 2));
+        assertEquals(bd("11.250000"), s.perMinute("ZOMBIE", Rarity.COMMON, 3));
+        assertEquals(bd("16.875000"), s.perMinute("ZOMBIE", Rarity.COMMON, 4));
+    }
+
+    @Test
+    void lootingIncreasesDropChanceRelatively() {
+        assertEquals(0, bd("2").compareTo(Production.dropChance(bd("2"), 0, bd("0.25"))));
+        assertEquals(0, bd("2.5").compareTo(Production.dropChance(bd("2"), 1, bd("0.25"))));
+        assertEquals(0, bd("3.5").compareTo(Production.dropChance(bd("2"), 3, bd("0.25"))));
+        assertEquals(0, bd("100").compareTo(Production.dropChance(bd("90"), 3, bd("0.25"))), "capped at 100 %");
+        assertTrue(Production.rolls(bd("2"), 0.019));
+        assertFalse(Production.rolls(bd("2"), 0.02));
+    }
+
+    @Test
+    void claimableKeepsFractionsOfCents() {
+        assertEquals(bd("16.87"), Production.claimable(bd("16.875000")));
+        assertEquals(bd("1000.000000"), Production.capped(bd("999"), bd("5"), bd("1000")), "technical cap");
+    }
+
+    @Test
+    void defaultConfigMatchesTheBrief() {
+        SpawnersSettings s = defaults();
+        String[][] expected = {
+                {"COMMON", "2.0", "5"}, {"UNCOMMON", "1.0", "10"}, {"RARE", "0.5", "25"},
+                {"EPIC", "0.25", "50"}, {"LEGENDARY", "0.1", "100"}, {"MYTHIC", "0.01", "250"}};
+        for (String[] row : expected) {
+            SpawnersSettings.RaritySettings r = s.rarity(Rarity.valueOf(row[0]));
+            assertEquals(0, bd(row[1]).compareTo(r.dropChance()), row[0]);
+            assertEquals(0, bd(row[2]).compareTo(r.productionPerMinute()), row[0]);
+        }
+        assertEquals(0, bd("2.0").compareTo(s.dropChance("ZOMBIE")));
+        assertNull(s.dropChance("VILLAGER"), "unlisted mobs never drop");
+        assertNotNull(s.mob("ENDER_DRAGON"));
+        assertTrue(s.isBoss("ENDER_DRAGON"));
+        assertFalse(s.bossesEnabled() || s.raidEnabled() || s.trialSpawnerEnabled(), "special cases disabled by default");
+        assertTrue(s.allowedSpawnReasons().contains("NATURAL"));
+        assertFalse(s.allowedSpawnReasons().contains("SPAWNER"));
+        assertFalse(s.allowedSpawnReasons().contains("SPAWNER_EGG"));
+        assertFalse(s.allowedSpawnReasons().contains("BREEDING"));
+        assertFalse(s.allowedSpawnReasons().contains("COMMAND"));
+        assertEquals(10, s.ownerProtectionSeconds());
+    }
+
+    @Test
+    void perMobOverridesWin() {
+        YamlConfiguration yml = defaultConfig();
+        yml.set("mobs.ZOMBIE.drop-chance", 7.5);
+        yml.set("mobs.ZOMBIE.production-per-minute", 8);
+        SpawnersSettings s = SpawnersSettings.from(yml, Logger.getLogger("test"));
+        assertEquals(0, bd("7.5").compareTo(s.dropChance("ZOMBIE")));
+        assertEquals(bd("12.000000"), s.perMinute("ZOMBIE", Rarity.COMMON, 2));
+        assertEquals(bd("5.000000"), s.perMinute("SKELETON", Rarity.COMMON, 1));
+    }
+
+    @Test
+    void configuredMobsAreRealEntityTypes() {
+        for (String mob : defaults().mobs().keySet()) {
+            org.bukkit.entity.EntityType.valueOf(mob);
+        }
+    }
+}

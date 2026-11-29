@@ -15,5 +15,9 @@ public enum TransactionType {
     /** /eco take */
     ADMIN_TAKE,
     /** /eco set et /eco reset */
-    ADMIN_SET
+    ADMIN_SET,
+    /** Argent récupéré sur un spawner (SR-Spawners). */
+    SPAWNER_CLAIM,
+    /** Argent récupéré sur un collecteur (SR-Spawners). */
+    COLLECTOR_CLAIM
 }

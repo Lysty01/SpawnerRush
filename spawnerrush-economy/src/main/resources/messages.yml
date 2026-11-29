@@ -50,3 +50,5 @@ history-types:
   ADMIN_GIVE: "Admin give"
   ADMIN_TAKE: "Admin take"
   ADMIN_SET: "Admin set"
+  SPAWNER_CLAIM: "Spawner claim"
+  COLLECTOR_CLAIM: "Collector claim"
