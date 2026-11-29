@@ -13,11 +13,21 @@
 SpawnerRush/
 ├── spawnerrush-core/       SR-Core : configuration, pool MariaDB, services
 ├── spawnerrush-economy/    SR-Economy : comptes, transactions, Vault, PlaceholderAPI
+├── spawnerrush-spawners/   SR-Spawners : spawners, fusion, vol, collecteurs
 ├── assets/                 ressources graphiques (direction artistique validée)
 ├── docs/                   sources Markdown de la documentation (français)
 ├── site/                   site documentaire privé
 └── .github/workflows/      CI : compilation + tests avec MariaDB
 ```
+
+## Dépendances entre plugins
+
+```
+SR-Spawners ──▶ SR-Economy ──▶ SR-Core
+     └────────────────────────▶ SR-Core
+```
+
+Aucune dépendance circulaire. Les services sont échangés par le ServicesManager de Bukkit (`Database`, `EconomyService`, `SpawnerAccessPolicy`).
 
 ## Pile technique
 
@@ -35,6 +45,9 @@ SpawnerRush/
 
 - Package racine : `fr.helix.spawnerrush.<module>`.
 - Tables : `sr_<module>_<nom>`. Migrations versionnées via `SchemaMigrator`.
+- Objets uniques (spawners, collecteurs) : UUID stocké dans le PersistentDataContainer de l'objet et du bloc ; la base fait foi.
+- Production : calculée à partir d'horodatages persistants, jamais par une tâche périodique.
+- Tests base de données : exécutés un module après l'autre (verrou Gradle `testDatabaseLock`), car ils partagent `spawnerrush_test`.
 - Code et commentaires : commentaires en français, identifiants en anglais.
 - Textes en jeu en anglais, dans `messages.yml`, modifiables par le serveur.
 - Aucune interface graphique sans maquette validée fournie par la direction artistique.

@@ -79,6 +79,9 @@ public final class Menus implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND || event.getClickedBlock() == null) {
             return;
         }
+        if (event.useInteractedBlock() == org.bukkit.event.Event.Result.DENY) {
+            return; // un plugin de protection (claims, WorldGuard…) a déjà refusé l'interaction
+        }
         Block block = event.getClickedBlock();
         Optional<UUID> spawnerId = items().blockSpawnerId(block);
         Optional<UUID> collectorId = items().blockCollectorId(block);

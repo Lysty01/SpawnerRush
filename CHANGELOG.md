@@ -3,6 +3,38 @@
 Toutes les modifications notables du projet sont listées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.0] — Non publiée
+
+Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; tests en jeu à faire (voir le [rapport de développement](docs/validation/phase-2.md)).
+
+### Ajouté — SR-Spawners (nouveau plugin)
+- Obtention de spawners en tuant des mobs apparus naturellement : chance par mob ou par rareté, bonus Looting relatif (+25 % par niveau), protection de 10 s pour le tueur, exclusion des mobs de spawners, d'œufs, de reproduction, de commandes, etc.
+- Boss, raids et Trial Spawners isolés et désactivés par défaut.
+- Six raretés configurables (Common à Mythic), valeurs provisoires du cahier des charges, surcharges par mob.
+- Production d'argent uniquement, ×1,5 par niveau, calculée à partir d'horodatages persistants : hors ligne et chunks déchargés compris, sans tâche de fond ni chargement de chunk.
+- Menu fonctionnel temporaire du spawner (type, rareté, niveau, production horaire, argent, collecteur) et récupération sécurisée vers SR-Economy.
+- Fusion de deux spawners de même type et niveau en table de craft, argent additionné, sécurisée contre les shift-clics et les opérations concurrentes.
+- Casse à la pioche et vol : type, rareté, niveau et argent conservés, pas de production sous forme d'objet.
+- Collecteurs : un par chunk, raccordement automatique des spawners du propriétaire, collecte hors ligne, stockage virtuel, récupérables et volables.
+- Commandes `/srspawner give|inspect|list|history|reload` et `/srcollector give|inspect|list|history`, une permission par sous-commande.
+- Journal de toutes les opérations (`sr_spawner_events`) et outils de diagnostic.
+- Point d'intégration `SpawnerAccessPolicy` pour le futur SR-Factions.
+
+### Ajouté — SR-Economy
+- API `depositUpTo` : crédit d'un joueur dans la transaction d'un autre plugin, plafonné et historisé.
+- `EconomyService` publié dans le ServicesManager.
+- Types de transaction `SPAWNER_CLAIM` et `COLLECTOR_CLAIM`.
+
+### Ajouté — SR-Core
+- `Messages.rawList` et `Messages.parse` pour les textes sur plusieurs lignes.
+
+### Modifié
+- Les tests base de données des différents modules ne s'exécutent plus en parallèle (ils partagent la même base de test).
+
+### Tests
+- 57 tests automatisés contre MariaDB, dont 30 pour SR-Spawners : concurrence (récupérations, poses, fusions), duplication, vol, collecteurs, limites, redémarrage, coupure MariaDB.
+- Démarrage vérifié sur Paper 1.21.11 avec LuckPerms, Vault et PlaceholderAPI.
+
 ## [0.2.0] — Non publiée
 
 Phase 1 : socle et économie. **Validée par le fondateur le 2026-11-29** (13/13 tests manuels, voir le [rapport de validation](docs/validation/phase-1.md)).

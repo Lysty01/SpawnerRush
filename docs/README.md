@@ -14,6 +14,7 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 - [Vue d'ensemble](plugins/README.md)
 - [SR-Core](plugins/core.md)
 - [SR-Economy](plugins/economy.md)
+- [SR-Spawners](plugins/spawners.md)
 
 ### Jeu
 - [Mécaniques](jeu/mecaniques.md)
@@ -28,6 +29,7 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 
 ### Validation
 - [Phase 1 : SR-Core et SR-Economy](validation/phase-1.md)
+- [Phase 2 : SR-Spawners (rapport de développement)](validation/phase-2.md)
 
 ## Langues
 - Documentation : **français**.

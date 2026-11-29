@@ -4,7 +4,7 @@
 
 Suite de plugins Paper indépendants pour le serveur Minecraft **Spawner Rush**.
 
-> État : **phase 1, socle et économie**. Voir la [ROADMAP](ROADMAP.md).
+> État : **phase 2, spawners et collecteurs (en test)**. Voir la [ROADMAP](ROADMAP.md).
 
 ## Plugins
 
@@ -12,6 +12,7 @@ Suite de plugins Paper indépendants pour le serveur Minecraft **Spawner Rush**.
 |--------|--------|------|
 | SR-Core (`SpawnerRush-Core`) | `spawnerrush-core` | Configuration, pool MariaDB partagé, services communs. Aucun gameplay. |
 | SR-Economy (`SpawnerRush-Economy`) | `spawnerrush-economy` | Comptes, soldes MariaDB, `/balance` `/pay` `/baltop` `/eco`, Vault, PlaceholderAPI. |
+| SR-Spawners (`SpawnerRush-Spawners`) | `spawnerrush-spawners` | Spawners producteurs d'argent, fusion, vol, collecteurs automatiques, `/srspawner` `/srcollector`. |
 
 Un module Gradle = un plugin = un JAR. Aucun plugin monolithique.
 
@@ -34,6 +35,7 @@ Un module Gradle = un plugin = un JAR. Aucun plugin monolithique.
 SpawnerRush/
 ├── spawnerrush-core/       SR-Core
 ├── spawnerrush-economy/    SR-Economy
+├── spawnerrush-spawners/   SR-Spawners
 ├── assets/                 ressources graphiques (direction artistique)
 ├── docs/                   documentation Markdown (français)
 ├── site/                   site documentaire privé
