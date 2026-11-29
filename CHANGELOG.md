@@ -30,6 +30,12 @@ Phase 1 : socle et économie.
 - Toute la documentation passe en français (README, CHANGELOG, ROADMAP, `docs/`, site documentaire).
 - La CI démarre un conteneur MariaDB 11.4 et échoue si un test base de données est ignoré.
 
+### Ajouté — Outillage
+- Serveur de développement local documenté (`docs/developpement/serveur-dev.md`) : Paper 1.21.11, MariaDB, LuckPerms, Vault, PlaceholderAPI, scripts de démarrage, sauvegarde et déploiement.
+
+### Corrigé
+- Gradle ne réutilise plus un résultat de tests en cache obtenu sans base de données : l'URL de la base de test fait partie des entrées de la tâche `test`.
+
 ### Tests
 - 26 tests automatisés : transactions, persistance après redémarrage, 50 retraits simultanés, 400 transferts simultanés, montants invalides, permissions déclarées.
 - Test sur un vrai serveur Paper 1.21.11 avec Vault 1.7.3 et PlaceholderAPI 2.11.6 : chargement, commandes, Vault, placeholders, redémarrage, base injoignable.

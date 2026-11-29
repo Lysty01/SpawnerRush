@@ -47,6 +47,8 @@ subprojects {
     tasks.named<Test>("test") {
         useJUnitPlatform()
         // Les tests base de données utilisent SR_TEST_DB_URL / SR_TEST_DB_USER / SR_TEST_DB_PASSWORD.
+        // L'URL fait partie des entrées : un résultat en cache obtenu sans base n'est jamais réutilisé avec une base.
+        inputs.property("testDatabaseUrl", System.getenv("SR_TEST_DB_URL") ?: "none")
         testLogging { events("passed", "skipped", "failed") }
     }
 

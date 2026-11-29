@@ -249,6 +249,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       <div class="group"><h4>DÉVELOPPEMENT</h4>
         <a href="#architecture">Architecture</a>
         <a href="#regles">Règles de documentation</a>
+        <a href="#serveur-dev">Serveur de dev</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#changelog">Changelog</a>
       </div>
@@ -603,6 +604,53 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     </tbody>
   </table></div>
   <p>À chaque fonctionnalité : page du plugin dans <code>docs/</code>, CHANGELOG, ROADMAP, ce site, puis Pull Request.</p>
+</section>
+
+<section id="serveur-dev" data-title="Serveur de dev">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Serveur de développement</h1>
+  <p class="lead">Serveur Paper local utilisé pendant tout le développement. Il tourne uniquement sur le PC de développement et n'est pas exposé sur Internet.</p>
+  <div class="meta"><span>localhost:25565</span><span>Spawner Rush DEV</span><span>Online Mode</span><span>Whitelist</span><span>2–6 Go</span></div>
+
+  <h2>Se connecter</h2>
+  <ol>
+    <li>Double-cliquer sur <code>start.bat</code> dans <code>Helix DEV\SpawnerRush-Dev</code>.</li>
+    <li>Attendre <code>Done (…)! For help, type "help"</code>.</li>
+    <li>Minecraft Java 1.21.11 → Multijoueur → serveur <code>localhost</code>.</li>
+  </ol>
+  <p>Arrêt : taper <code>stop</code> dans la console. MariaDB reste démarrée (<code>tools\db-stop.bat</code> pour l'arrêter).</p>
+
+  <h2>Composants</h2>
+  <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Version</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Java</td><td>Temurin 21</td><td>Adoptium</td></tr>
+      <tr><td>Paper</td><td>1.21.11 build 132</td><td>PaperMC</td></tr>
+      <tr><td>MariaDB</td><td>11.4.14 (portable)</td><td>mariadb.org</td></tr>
+      <tr><td>LuckPerms</td><td>5.5.93</td><td>luckperms.net</td></tr>
+      <tr><td>Vault</td><td>1.7.3</td><td>GitHub MilkBowl</td></tr>
+      <tr><td>PlaceholderAPI</td><td>2.12.3</td><td>Hangar</td></tr>
+      <tr><td>Oraxen</td><td>non installé</td><td>Plugin payant, licence à acheter</td></tr>
+    </tbody></table></div>
+
+  <h2>Scripts</h2>
+  <div class="table-wrap"><table><thead><tr><th>Script</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>start.bat</code></td><td>Démarre MariaDB si besoin, puis le serveur.</td></tr>
+      <tr><td><code>backup.bat</code></td><td>Sauvegarde la base (SQL) et les mondes, plugins et configurations (zip) dans <code>backups\&lt;date&gt;\</code>.</td></tr>
+      <tr><td><code>update-plugins.bat</code></td><td>Serveur arrêté : compile la branche actuelle du dépôt, lance les tests, puis déploie les JARs. Rien n'est déployé si un test échoue.</td></tr>
+      <tr><td><code>tools\db-start.bat</code>, <code>tools\db-stop.bat</code></td><td>Démarre / arrête MariaDB seule.</td></tr>
+    </tbody></table></div>
+
+  <h2>Profils de permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Profil</th><th>Groupe</th><th>Droits</th></tr></thead>
+    <tbody>
+      <tr><td>Administrateur</td><td><code>admin</code></td><td><code>*</code></td></tr>
+      <tr><td>Joueur standard</td><td><code>default</code></td><td>/balance, /balance &lt;joueur&gt;, /pay, /baltop</td></tr>
+    </tbody></table></div>
+<pre><code># Passer en joueur standard, puis revenir administrateur (console)
+lp user &lt;pseudo&gt; parent remove admin
+lp user &lt;pseudo&gt; parent add admin</code></pre>
+  <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>Mondes, logs, identifiants MariaDB et données joueurs restent dans SpawnerRush-Dev. Les identifiants sont dans <code>.local\credentials.txt</code>.</p></div>
 </section>
 
 <section id="roadmap" data-title="Roadmap">

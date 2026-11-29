@@ -22,6 +22,7 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 ### Développement
 - [Architecture](developpement/architecture.md)
 - [Règles de documentation](developpement/regles-documentation.md)
+- [Serveur de développement local](developpement/serveur-dev.md)
 - [Roadmap](../ROADMAP.md)
 - [Changelog](../CHANGELOG.md)
 
