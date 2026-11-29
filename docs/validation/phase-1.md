@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-11-29 |
 | Version | 0.2.0-SNAPSHOT |
-| Pull Request | [#1](https://github.com/Lysty01/SpawnerRush/pull/1), commit `55d3965` |
+| Pull Request | [#1](https://github.com/Lysty01/SpawnerRush/pull/1), code validé au commit `fcd1920` (contenu identique à celui testé) |
 | Environnement | Serveur de développement local : Paper 1.21.11 (build 132), Java 21, MariaDB 11.4.14, LuckPerms 5.5.93, Vault 1.7.3, PlaceholderAPI 2.12.3 |
 | Testeurs | Fondateur, avec deux vrais comptes Minecraft : compte A (administrateur via LuckPerms, non op) et compte B (joueur standard) |
 | Verdict | **Validée** : 12 tests manuels sur 12 réussis, aucun bug constaté |
@@ -13,7 +13,7 @@
 
 | Test | Résultat |
 |------|----------|
-| CI GitHub Actions, MariaDB 11.4 (run 46280692662) | ✅ 26 réussis, 0 ignoré, 0 échec |
+| CI GitHub Actions, MariaDB 11.4 | ✅ 26 réussis, 0 ignoré, 0 échec |
 | Mêmes 26 tests contre la MariaDB du serveur de dev (`update-plugins.bat`) | ✅ |
 | Démarrage du serveur : 5 plugins actifs, aucune erreur dans la console | ✅ |
 | Fournisseur Vault (`/vault-info` → `Economy: SpawnerRush-Economy`) | ✅ |
