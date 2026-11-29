@@ -1,6 +1,0 @@
-# GitBook <-> GitHub sync configuration
-root: ./docs/
-
-structure:
-  readme: README.md
-  summary: SUMMARY.md

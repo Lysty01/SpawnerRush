@@ -1,0 +1,7 @@
+# Space-level config. Paths are relative to this directory (./docs),
+# which is mapped in gitbook-docs.yaml.
+root: ./
+
+structure:
+  readme: README.md
+  summary: SUMMARY.md
