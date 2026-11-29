@@ -275,7 +275,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
     <div class="tile"><div class="k">VERSION</div><div class="v">0.2.0</div><div class="d">Validée en jeu, PR prête</div></div>
   </div>
 
-  <div class="tooltip"><span class="t-title">Phase 1 validée</span><p>SR-Core et SR-Economy ont passé 12 tests manuels sur 12 en jeu. La PR #1 attend la décision de fusion du fondateur. La phase 2 n'est pas commencée.</p></div>
+  <div class="tooltip"><span class="t-title">Phase 1 validée</span><p>SR-Core et SR-Economy ont passé 13 tests manuels sur 13 en jeu. La PR #1 attend la décision de fusion du fondateur. La phase 2 n'est pas commencée.</p></div>
 
   <h2>Par où commencer</h2>
   <div class="cards">
@@ -658,10 +658,10 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Validation phase 1</h1>
   <div class="meta"><span>2026-11-29</span><span>0.2.0-SNAPSHOT</span><span>PR #1 · fcd1920</span><span>Paper 1.21.11</span></div>
-  <p class="lead">Phase 1 validée par le fondateur : 12 tests manuels sur 12 réussis avec deux vrais comptes Minecraft, aucun bug constaté.</p>
+  <p class="lead">Phase 1 validée par le fondateur : 13 tests manuels sur 13 réussis avec deux vrais comptes Minecraft, aucun bug constaté.</p>
 
   <div class="tiles">
-    <div class="tile"><div class="k">TESTS MANUELS</div><div class="v">12 / 12</div><div class="d">En jeu, deux vrais comptes</div></div>
+    <div class="tile"><div class="k">TESTS MANUELS</div><div class="v">13 / 13</div><div class="d">En jeu, deux vrais comptes</div></div>
     <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">26 / 26</div><div class="d">CI et serveur de dev, MariaDB</div></div>
     <div class="tile"><div class="k">MASSE MONÉTAIRE</div><div class="v">7 500 $</div><div class="d">Attendu 7 500 $, conforme</div></div>
   </div>
@@ -681,6 +681,7 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
       <tr><td>M10</td><td>Persistance après redémarrage</td><td><span class="pill ok">réussi</span></td></tr>
       <tr><td>M11</td><td>Paiement de 5 000 $ entre deux joueurs, notifications, masse conservée, classement à jour</td><td><span class="pill ok">réussi</span></td></tr>
       <tr><td>M12</td><td>Refus des paiements négatifs, supérieurs au solde et à soi-même</td><td><span class="pill ok">réussi</span></td></tr>
+      <tr><td>M13</td><td>Placeholders dans un scoreboard temporaire (formaté, brut, abrégé, rang, top 3), Lunar Client 1.21.11</td><td><span class="pill ok">réussi</span></td></tr>
     </tbody></table></div>
 
   <h2>Contrôle des données</h2>
@@ -699,7 +700,8 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <tbody>
       <tr><td>TAB 6.2.1 chargé sur Paper 1.21.11</td><td><span class="pill ok">sans erreur</span></td></tr>
       <tr><td>Placeholders résolus avec les données réelles</td><td><span class="pill ok">réussi</span></td></tr>
-      <tr><td>Affichage en jeu et mise à jour en direct</td><td><span class="pill wip">à vérifier</span></td></tr>
+      <tr><td>Affichage en jeu (Lunar Client 1.21.11)</td><td><span class="pill ok">validé</span></td></tr>
+      <tr><td>Retrait de TAB du serveur de dev</td><td><span class="pill ok">fait</span></td></tr>
     </tbody></table></div>
 
   <h2>Conclusion</h2>
@@ -739,7 +741,7 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <li class="done">SR-Economy : une permission par commande</li>
     <li class="done">SR-Economy : solde initial configurable (0)</li>
     <li class="done">SR-Economy : anti-solde négatif et anti-duplication</li>
-    <li class="done">Validation en jeu par le fondateur (12/12)</li>
+    <li class="done">Validation en jeu par le fondateur (13/13)</li>
   </ul>
   <h2>Phase 2 · Plugins de gameplay <span class="pill todo">à définir</span></h2>
   <ul class="check">
@@ -757,7 +759,7 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Changelog</h1>
   <h2>0.2.0 · Socle et économie <span class="pill ok">validée</span></h2>
-  <p>Validée par le fondateur le 2026-11-29 : 12/12 tests manuels, voir <a href="#validation">Validation phase 1</a>. En attente de fusion de la PR #1.</p>
+  <p>Validée par le fondateur le 2026-11-29 : 13/13 tests manuels, voir <a href="#validation">Validation phase 1</a>. En attente de fusion de la PR #1.</p>
   <p><strong>SR-Core</strong></p>
   <ul>
     <li>Pool MariaDB partagé (HikariCP), publié comme service <code>Database</code>.</li>

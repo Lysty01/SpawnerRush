@@ -28,7 +28,7 @@ Document vivant. Les éléments terminés passent dans le [CHANGELOG](CHANGELOG.
 - [x] Une permission par commande
 - [x] Solde initial configurable (0 par défaut)
 - [x] Protection contre les soldes négatifs et la duplication d'argent
-- [x] Validation en jeu par le fondateur (12/12, [rapport](docs/validation/phase-1.md))
+- [x] Validation en jeu par le fondateur (13/13, [rapport](docs/validation/phase-1.md))
 - [ ] Fusion de la PR #1 (décision du fondateur)
 
 ## Phase 2 — Plugins de gameplay

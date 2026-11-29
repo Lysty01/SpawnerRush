@@ -7,7 +7,7 @@
 | Pull Request | [#1](https://github.com/Lysty01/SpawnerRush/pull/1), code validé au commit `fcd1920` (contenu identique à celui testé) |
 | Environnement | Serveur de développement local : Paper 1.21.11 (build 132), Java 21, MariaDB 11.4.14, LuckPerms 5.5.93, Vault 1.7.3, PlaceholderAPI 2.12.3 |
 | Testeurs | Fondateur, avec deux vrais comptes Minecraft : compte A (administrateur via LuckPerms, non op) et compte B (joueur standard) |
-| Verdict | **Validée** : 12 tests manuels sur 12 réussis, aucun bug constaté |
+| Verdict | **Validée** : 13 tests manuels sur 13 réussis, aucun bug constaté |
 
 ## 1. Tests automatisés
 
@@ -38,6 +38,7 @@
 | M10 | Persistance des soldes après redémarrage | ✅ |
 | M11 | Paiement de 5 000 $ entre deux joueurs : notifications des deux côtés, masse monétaire conservée, classement mis à jour | ✅ |
 | M12 | Refus des paiements négatifs, supérieurs au solde et à soi-même | ✅ |
+| M13 | Placeholders dans un scoreboard temporaire (solde formaté, brut, abrégé, rang, top 3), sur Lunar Client 1.21.11 | ✅ |
 
 ## 3. Contrôle des données
 
@@ -63,7 +64,8 @@ Scoreboard provisoire, uniquement sur le serveur de développement, pour vérifi
 | Lignes affichées | `%sreco_balance%`, `%sreco_balance_raw%`, `%sreco_balance_short%`, `%sreco_rank%`, `%sreco_top_1..3_name%` / `_balance%` |
 | Chargement de TAB sur Paper 1.21.11 | ✅ sans erreur (support natif 1.21.11) |
 | Résolution des placeholders par PlaceholderAPI | ✅ données réelles |
-| Affichage en jeu et mise à jour en direct | ⏳ à vérifier par le fondateur |
+| Affichage en jeu (Lunar Client 1.21.11) : solde formaté, brut, abrégé, rang et top 3 corrects | ✅ validé par le fondateur |
+| Retrait de TAB et du scoreboard du serveur de dev après le test | ✅ fichiers supprimés, TAB ne se charge plus au prochain démarrage |
 
 ## 5. Points connus (non bloquants)
 
