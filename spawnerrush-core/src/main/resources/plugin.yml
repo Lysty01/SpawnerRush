@@ -1,0 +1,7 @@
+name: SpawnerRush-Core
+version: '${version}'
+main: fr.helix.spawnerrush.core.SpawnerRushCore
+api-version: '1.21.11'
+description: Shared foundation for the SpawnerRush plugins.
+authors: [Helix]
+softdepend: [LuckPerms, PlaceholderAPI, Vault, Oraxen]
