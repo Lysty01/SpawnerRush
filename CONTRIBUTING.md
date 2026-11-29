@@ -10,7 +10,7 @@
 2. Add `include("spawnerrush-<name>")` to `settings.gradle.kts`.
 3. Use `version: '${version}'` in `plugin.yml` (filled in by Gradle).
 4. Add `depend: [SpawnerRush-Core]` if it uses shared services.
-5. Create its documentation page in `docs/plugins/` and link it in `docs/SUMMARY.md`.
+5. Create its documentation page in `docs/plugins/`; it is then added to the documentation site (`site/`).
 
 ## Documentation is mandatory
 Every feature must document, in `docs/` (English):

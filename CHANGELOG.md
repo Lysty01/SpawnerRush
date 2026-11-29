@@ -9,6 +9,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - Gradle multi-module project (Java 21, Paper 1.21.11 API, Gradle wrapper).
 - `spawnerrush-core` module: empty plugin skeleton, no gameplay.
 - GitHub Actions CI: build, tests, plugin JARs uploaded as artifacts.
-- GitBook documentation skeleton in `docs/` (English).
+- Documentation sources in `docs/` (English) and a private documentation site (`site/`).
 - `assets/` folder structure for upcoming graphic resources.
 - README, CHANGELOG, ROADMAP, CONTRIBUTING, pull request template.

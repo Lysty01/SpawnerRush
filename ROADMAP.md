@@ -6,7 +6,7 @@ Living document. Items move to the [CHANGELOG](CHANGELOG.md) once shipped.
 - [x] GitHub repository
 - [x] Gradle multi-module structure
 - [x] README, CHANGELOG, ROADMAP
-- [x] GitBook documentation skeleton (English) + GitHub sync
+- [x] Private documentation site (English)
 - [x] CI (build + tests)
 - [x] Folders for graphic resources
 
@@ -18,7 +18,7 @@ Living document. Items move to the [CHANGELOG](CHANGELOG.md) once shipped.
 
 ## Phase 2 — Gameplay plugins
 To be defined with the founder. Each gameplay feature becomes its own plugin module,
-with its commands, permissions, configuration, mechanics and economy documented in GitBook.
+with its commands, permissions, configuration, mechanics and economy documented on the documentation site.
 
 ## Phase 3 — Art integration
 - [ ] Oraxen items and resource pack from validated assets

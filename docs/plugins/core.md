@@ -2,9 +2,8 @@
 
 Shared foundation used by the other SpawnerRush plugins (database, configuration, integrations).
 
-{% hint style="warning" %}
-Skeleton only. No features yet.
-{% endhint %}
+> **Note**
+> Skeleton only. No features yet.
 
 ## Commands
 

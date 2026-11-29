@@ -27,7 +27,8 @@ One Gradle module = one plugin = one JAR. There is no monolithic plugin.
 SpawnerRush/
 ├── spawnerrush-core/    # Shared foundation (database, config, integrations)
 ├── assets/              # Graphic resources delivered by the art direction
-├── docs/                # GitBook documentation (English), synced with GitHub
+├── docs/                # Documentation sources (Markdown, English)
+├── site/                Private documentation site (generated from docs/)
 └── .github/workflows/   # CI: build + tests
 ```
 
@@ -48,7 +49,8 @@ CI artifacts are also available on every GitHub Actions run.
 
 ## Documentation
 
-- GitBook (English): source in [`docs/`](docs/README.md)
+- Private documentation site: https://claude.ai/artifact/VTtT7UTUkG8c2X4ckJUqNB (access on invitation)
+- Markdown sources: [`docs/`](docs/README.md)
 - [CHANGELOG](CHANGELOG.md)
 - [ROADMAP](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
@@ -57,6 +59,6 @@ CI artifacts are also available on every GitHub Actions run.
 
 | Role                                         | Owner     |
 |----------------------------------------------|-----------|
-| Development, integration, tests, GitHub, GitBook | Claude    |
+| Development, integration, tests, GitHub, documentation | Claude |
 | Art direction, UI/UX, mockups, graphics      | ChatGPT   |
 | Validation and in-game testing               | Founder   |
