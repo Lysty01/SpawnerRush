@@ -242,6 +242,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
         <a href="#core">SR-Core</a>
         <a href="#economy">SR-Economy</a>
         <a href="#spawners">SR-Spawners</a>
+        <a href="#webapi">SR-WebAPI</a>
       </div>
       <div class="group"><h4>JEU</h4>
         <a href="#mecaniques">Mécaniques</a>
@@ -348,6 +349,7 @@ FLUSH PRIVILEGES;</code></pre>
       <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill ok">validé</span></td></tr>
       <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill ok">validé</span></td></tr>
       <tr><td><a href="#spawners">SR-Spawners</a></td><td>Spawners producteurs d'argent, fusion, vol, collecteurs</td><td>SR-Core, SR-Economy</td><td><span class="pill wip">en test</span></td></tr>
+      <tr><td><a href="#webapi">SR-WebAPI</a></td><td>API HTTP en lecture seule pour le site web</td><td>SR-Core</td><td><span class="pill wip">en développement</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -596,6 +598,58 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
 
   <h2>Intégration SR-Factions</h2>
   <p>L'interface <code>SpawnerAccessPolicy</code> décide qui peut récupérer l'argent, casser ou poser. SR-Factions pourra enregistrer sa propre politique sans modifier SR-Spawners.</p>
+</section>
+
+<section id="webapi" data-title="SR-WebAPI">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-WebAPI</h1>
+  <div class="meta"><span>SpawnerRush-WebAPI</span><span>branche feature/webapi</span><span>depend: SR-Core</span><span>en développement</span></div>
+  <p class="lead">API HTTP en lecture seule pour le site web : classement, fiches joueurs, chiffres du serveur. Aucune écriture en base.</p>
+  <div class="tooltip"><span class="t-title">Développé dans un chat dédié</span><p>Même dépôt, branche et dossier de travail séparés (Spawner Rush-webapi). Les deux chats se coordonnent pour tout changement de données. Le site public lui-même est dans Helix DEV\Spawner Rush-Web, hors dépôt.</p></div>
+
+  <h2>Données publiées</h2>
+  <div class="table-wrap"><table><thead><tr><th>Publié</th><th>Jamais publié</th></tr></thead>
+    <tbody>
+      <tr><td>Pseudo, UUID, solde, rang, première connexion</td><td>Historique des transactions</td></tr>
+      <tr><td>Spawners par rareté (posés / en objet), niveau max</td><td>Positions des spawners et collecteurs</td></tr>
+      <tr><td>Nombre de collecteurs posés</td><td>Identifiants des objets, argent stocké</td></tr>
+      <tr><td>Joueur en ligne ou non</td><td>Adresse IP, données de connexion</td></tr>
+    </tbody></table></div>
+
+  <h2>Routes (GET, JSON)</h2>
+  <div class="table-wrap"><table><thead><tr><th>Route</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api</code></td><td>Liste des routes</td></tr>
+      <tr><td><code>/api/status</code></td><td>Nom, version, joueurs en ligne, comptes, argent total, spawners et collecteurs posés</td></tr>
+      <tr><td><code>/api/baltop?page=1&amp;size=10</code></td><td>Classement (comptes à 0 exclus)</td></tr>
+      <tr><td><code>/api/player/{pseudo}</code></td><td>Fiche joueur : solde, rang, spawners, collecteurs, statut</td></tr>
+      <tr><td><code>/api/search?q={début}</code></td><td>Jusqu'à 8 pseudos (2 caractères minimum)</td></tr>
+    </tbody></table></div>
+  <p>Montants envoyés en texte à 2 décimales. Erreurs : 400 (paramètre ou pseudo invalide), 404, 405, 429 (limite, en-tête <code>Retry-After</code>), 503 (base injoignable, sans détail technique).</p>
+
+  <h2>Commandes et permission</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/srwebapi status</code></td><td>Adresse, requêtes, requêtes bloquées, cache</td><td><code>spawnerrush.webapi.admin</code> (op)</td></tr>
+      <tr><td><code>/srwebapi reload</code></td><td>Recharge la configuration et redémarre le serveur HTTP</td><td><code>spawnerrush.webapi.admin</code> (op)</td></tr>
+    </tbody></table></div>
+
+  <h2>Configuration</h2>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>server.host</code> / <code>server.port</code></td><td><code>0.0.0.0</code> / <code>8765</code></td><td>Adresse et port d'écoute</td></tr>
+      <tr><td><code>server.threads</code></td><td><code>2</code></td><td>Threads HTTP (1 à 16)</td></tr>
+      <tr><td><code>cors.allowed-origins</code></td><td><code>["*"]</code></td><td>Sites autorisés à appeler l'API</td></tr>
+      <tr><td><code>cache-seconds</code></td><td><code>15</code></td><td>Réutilisation des réponses</td></tr>
+      <tr><td><code>rate-limit.requests-per-minute</code></td><td><code>120</code></td><td>Limite par IP</td></tr>
+      <tr><td><code>rate-limit.trust-proxy-headers</code></td><td><code>false</code></td><td>À activer uniquement derrière un proxy</td></tr>
+      <tr><td><code>expose.balance</code> / <code>.spawners</code> / <code>.online-status</code></td><td><code>true</code></td><td>Masquer une catégorie de données</td></tr>
+      <tr><td><code>baltop.max-page-size</code></td><td><code>50</code></td><td>Taille max d'une page de classement</td></tr>
+    </tbody></table></div>
+  <div class="tooltip warn"><span class="t-title">Mise en ligne</span><p>Un site en https ne peut pas appeler une API en http : en production, l'API doit passer par un proxy HTTPS (Caddy, nginx, Cloudflare Tunnel), avec server.host 127.0.0.1, trust-proxy-headers true et cors limité à l'adresse du site.</p></div>
+
+  <h2>Contrat de données</h2>
+  <p>L'API lit en lecture seule <code>sr_eco_accounts</code> (uuid, name, balance, created_at, updated_at), <code>sr_spawners</code> (rarity, state, level, owner_uuid) et <code>sr_collectors</code> (owner_uuid, state). Ces colonnes ne sont ni renommées ni supprimées sans prévenir l'équipe du site. Détail : <code>docs/developpement/contrat-donnees.md</code>.</p>
 </section>
 
 <section id="mecaniques" data-title="Mécaniques">
