@@ -31,6 +31,20 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 - SR-Spawners : `spawner.disabled-worlds` (par défaut `[spawn]`) interdit la pose de spawners et de collecteurs.
 - Documentation : `docs/developpement/monde-spawn.md`.
 
+### Ajouté — SR-Spawn (nouveau plugin)
+- Commande `/spawn` pour tous : téléportation au spawn officiel après 5 secondes, annulée par un déplacement ou des dégâts. `/spawn <joueur>` et `/spawn reload` pour les administrateurs.
+- Retour au spawn à la reconnexion si le monde enregistré a été supprimé ou régénéré, ou si la position est dangereuse.
+- Sauvetage du vide : un joueur qui tombe sous l'île du spawn est ramené au point de spawn avant de mourir.
+- Point d'intégration `SpawnTeleportGuard` pour interdire `/spawn` en combat (futur Combat Tag).
+
+### Corrigé — tests manuels du spawn
+- Message « Missing message: disabled-world » à la pose d'un spawner ou d'un collecteur au spawn. Cause : un `messages.yml` créé par une version précédente, et une lecture qui ignorait les valeurs du JAR. Deux messages distincts : « You cannot place spawners in this world. » et « You cannot place collectors in this world. ».
+- Les nouvelles clés de message sont désormais ajoutées automatiquement aux `messages.yml` existants, sans écraser les personnalisations (SR-Core, tous les plugins).
+- Perte d'inventaire en passant par le spawn. Cause : la mort dans le vide autour de l'île, et non une séparation des données par monde (les données des joueurs sont communes à tous les mondes). Correction : sauvetage du vide (SR-Spawn) et `keep_inventory` au spawn uniquement.
+- Les joueurs pouvaient casser fleurs et cultures et ouvrir les trappes. Protection intégrale du spawn par WorldGuard : 25 drapeaux supplémentaires (interactions, piétinement, liquides, cultures, explosions…) et une liste noire (trappes, poudre d'os, seaux, briquet).
+- Contournement des protections du spawn réservé à une permission dédiée (`worldguard.region.bypass.spawn`, groupe LuckPerms `spawn-builder`) : la permission `*` et le statut d'opérateur ne suffisent plus.
+- Réapparition au spawn officiel en l'absence de lit ou d'ancre valide (Multiverse-Core `respawn-world`).
+
 ### Ajouté — SR-Core
 - `Messages.rawList` et `Messages.parse` pour les textes sur plusieurs lignes.
 
@@ -38,6 +52,7 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 - Les tests base de données des différents modules ne s'exécutent plus en parallèle (ils partagent la même base de test).
 
 ### Tests
+- 68 tests automatisés (57 + 11 de régression : clés de messages des 4 plugins, fusion des messages, SR-Spawn).
 - 57 tests automatisés contre MariaDB, dont 30 pour SR-Spawners : concurrence (récupérations, poses, fusions), duplication, vol, collecteurs, limites, redémarrage, coupure MariaDB.
 - Démarrage vérifié sur Paper 1.21.11 avec LuckPerms, Vault et PlaceholderAPI.
 

@@ -38,58 +38,109 @@ Fichiers **exclus** : le monde 26.2 n'a pas été copié. Aucun fichier client (
 
 ## 4. Configuration du monde `spawn`
 
-### Multiverse (`plugins/Multiverse-Core/worlds.yml`)
+### Multiverse (`plugins/Multiverse-Core/worlds.yml` et `config.yml`)
 
 | Réglage | Valeur |
 |---------|--------|
 | Point d'apparition | **0.5, 83, 0.5** (sol en verre orange, sous l'abri central : position de l'auteur lors de l'export) |
 | Alias | `Spawn` |
-| Mode de jeu | Aventure (impossible de casser ou poser des blocs, même sans WorldGuard) |
+| Mode de jeu | **Aventure** au spawn, **Survie** dans `world`, `world_nether`, `world_the_end` (`enforce-gamemode: true`) |
 | Difficulté | Paisible |
 | PvP | Désactivé |
-| Faim | Désactivée |
+| Faim | Ne diminue pas au spawn (la valeur est conservée) |
 | Apparition des mobs (toutes catégories) | Désactivée |
-
-`plugins/Multiverse-Core/config.yml` : `first-spawn-override: true` et `first-spawn-location: spawn`. Un **nouveau joueur** arrive au spawn. Les joueurs existants reviennent là où ils se sont déconnectés (`enable-join-destination: false`, modifiable).
+| Première connexion | `first-spawn-override: true`, `first-spawn-location: spawn` |
+| Reconnexion | Dernière position conservée (`enable-join-destination: false`) |
+| Réapparition après une mort | Lit ou ancre valide, sinon spawn officiel (`respawn-world: spawn` sur les trois mondes de survie) |
 
 ### Règles de jeu du monde `spawn`
 
 | Règle (noms 1.21.11) | Valeur | But |
 |----------------------|--------|-----|
+| `keep_inventory` | **true** | Aucune perte d'objets en cas de mort au spawn (au spawn seulement) |
 | `spawn_mobs` | false | Aucune apparition naturelle |
 | `mob_griefing` | false | Aucune destruction par les mobs |
-| `random_tick_speed` | 0 | Constructions figées : feuilles, cultures, glace, herbe |
+| `random_tick_speed` | 0 | Décor figé : feuilles, cultures, glace, herbe |
 | `fire_spread_radius_around_player` | 0 | Pas de propagation du feu |
 | `spawn_patrols`, `spawn_wandering_traders`, `spawn_phantoms`, `raids` | false | Aucun événement de mobs |
 | `advance_weather` | false | Météo fixe |
 
-### WorldGuard (région `__global__` du monde `spawn`)
+### WorldGuard — drapeaux de la région `__global__` du monde `spawn`
 
-| Catégorie | Drapeaux |
-|-----------|----------|
-| Combat | `pvp deny` |
-| Construction / destruction | `build deny`, `block-break deny`, `block-place deny`, `chest-access deny`, `item-frame-rotation deny`, `vehicle-destroy deny`, `entity-item-frame-destroy deny`, `entity-painting-destroy deny` |
-| Interactions autorisées | `use allow` (portes, boutons, leviers), `interact allow`, `enderpearl allow` |
-| Explosions | `tnt deny`, `creeper-explosion deny`, `other-explosion deny`, `ghast-fireball deny`, `enderdragon-block-damage deny`, `wither-damage deny`, `ravager-grief deny` |
-| Mobs | `mob-spawning deny` |
-| Feu et météo | `fire-spread deny`, `lava-fire deny`, `lighter deny`, `lightning deny` |
-| Préservation du décor | `leaf-decay`, `ice-melt`, `snow-melt`, `ice-form`, `snow-fall`, `vine-growth`, `grass-growth`, `mycelium-spread`, `crop-growth`, `coral-fade` : `deny` |
+| Catégorie | Drapeaux (tous à `deny` sauf mention) |
+|-----------|----------------------------------------|
+| Blocs | `build`, `block-break`, `block-place` (pose et destruction de tous les blocs, fleurs, herbes et cultures, récolte comprise) |
+| Interactions avec le décor | `use` (portes, trappes, portillons, boutons, leviers, plaques), `interact` (tout bloc utilisable), `chest-access` (coffres, tonneaux), `use-anvil`, `use-dripleaf`, `respawn-anchors` |
+| Terres agricoles | `block-trampling` (piétinement), `soil-dry`, `moisture-change`, `crop-growth` |
+| Entités du décor | `item-frame-rotation`, `entity-item-frame-destroy`, `entity-painting-destroy`, `vehicle-place`, `vehicle-destroy`, `ride`, `damage-animals` |
+| Liquides | `water-flow`, `lava-flow` |
+| Feu | `fire-spread`, `lava-fire`, `lighter`, `lightning` |
+| Explosions | `tnt`, `creeper-explosion`, `other-explosion`, `ghast-fireball`, `enderdragon-block-damage`, `wither-damage`, `ravager-grief`, `wind-charge-burst`, `breeze-charge-explosion`, `firework-damage`, `potion-splash` |
+| Évolution du décor | `leaf-decay`, `ice-melt`, `ice-form`, `snow-melt`, `snow-fall`, `frosted-ice-form`, `frosted-ice-melt`, `vine-growth`, `grass-growth`, `mushroom-growth`, `mycelium-spread`, `coral-fade`, `copper-fade`, `sculk-growth`, `rock-growth`, `enderman-grief`, `snowman-trails` |
+| Mobs et combat | `mob-spawning`, `pvp` |
+| Autorisé | `enderpearl` (`allow`) |
 
-Les administrateurs (groupe LuckPerms `admin`, permission `*`) contournent WorldGuard et le mode aventure : ils peuvent modifier le spawn.
+### WorldGuard — liste noire du monde `spawn` (`plugins/WorldGuard/worlds/spawn/blacklist.txt`)
+
+| Objets | Événement | Message |
+|--------|-----------|---------|
+| Les 21 types de trappes (bois, fer, cuivre) | `on-interact` (ouvrir ou fermer) | `You cannot use trapdoors here.` |
+| Poudre d'os, seaux (eau, lave, neige poudreuse, vide, poissons, axolotl, têtard), briquet, boule de feu | `on-use` | `You cannot use this item here.` |
+
+La liste noire double les drapeaux pour les objets les plus sensibles, avec un message clair.
+
+**Conservé :** les interactions avec les entités PNJ (WorldGuard ignore les PNJ de Citizens et des plugins compatibles), les menus des plugins (ouverts par commande ou par PNJ) et les portails (traverser un portail n'est pas une interaction avec un bloc).
+
+### Permission de contournement dédiée
+
+| Élément | Réglage LuckPerms |
+|---------|-------------------|
+| Permission | `worldguard.region.bypass.spawn` (contourne les drapeaux et la liste noire du monde `spawn`) |
+| Groupe `default` | `worldguard.region.bypass.spawn = false`, explicite : ni la permission `*` du groupe `admin`, ni le statut d'opérateur ne suffisent |
+| Groupe `spawn-builder` (poids 200) | `worldguard.region.bypass.spawn = true` |
+| Donner l'accès | `lp user <pseudo> parent add spawn-builder` |
+| Retirer l'accès | `lp user <pseudo> parent remove spawn-builder` |
+
+Vérifié : `lp group admin permission check worldguard.region.bypass.spawn` → **false** ; même commande sur `spawn-builder` → **true**.
 
 ### SR-Spawners
 
-`config.yml` → `spawner.disabled-worlds: [spawn]` : la pose de spawners et de collecteurs y est refusée pour **tout le monde**, administrateurs compris, avec le message « Spawners and collectors can't be placed in this world. ». Cette règle s'applique avant la politique d'accès (et donc avant SR-Factions plus tard).
+`config.yml` → `spawner.disabled-worlds: [spawn]` : la pose de spawners et de collecteurs y est refusée pour **tout le monde**, administrateurs compris, avec un message propre à chaque objet :
+- `You cannot place spawners in this world.`
+- `You cannot place collectors in this world.`
+
+Les deux messages portent le préfixe SR. Cette règle passe avant la politique d'accès, donc avant SR-Factions plus tard.
 
 ## 5. Rejoindre le spawn
 
-| Qui | Comment |
-|-----|---------|
-| Nouveau joueur | Automatique à la première connexion |
-| Joueur standard | `/mvtp spawn` (permission `multiverse.teleport.self.w.spawn` donnée au groupe `default`) |
-| Administrateur | `/mvtp spawn`, ou `/mvtp <joueur> spawn` pour un autre joueur |
+| Situation | Comportement |
+|-----------|--------------|
+| Première connexion | Arrivée automatique au spawn officiel (Multiverse-Core) |
+| Reconnexion | Dernière position conservée |
+| Monde de la dernière position supprimé ou régénéré, ou position dangereuse | Envoi au spawn, avec un message (SR-Spawn) |
+| Mort avec un lit ou une ancre valide | Réapparition au lit ou à l'ancre |
+| Mort sans point de réapparition valide | Réapparition au spawn officiel (Multiverse-Core) |
+| Chute sous l'île du spawn | Retour au point de spawn avant toute mort (SR-Spawn) |
+| `/spawn` | Téléportation après 5 s, annulée par un déplacement ou des dégâts (SR-Spawn, [détails](../plugins/spawn.md)) |
+| Combat (futur Combat Tag) | `/spawn` refusé, via le point d'intégration `SpawnTeleportGuard` |
 
-## 6. Changements de saison
+## 6. Données partagées entre les mondes
+
+**Cause du problème constaté pendant les tests** : il n'y a **aucune** séparation des données par monde. Paper garde une seule fiche par joueur (`world/playerdata/<uuid>.dat`), partagée par tous les mondes, et aucun plugin d'inventaire par monde n'est installé.
+
+L'inventaire a disparu parce que le joueur est **tombé dans le vide autour de l'île du spawn**. Journal du serveur, 18:39:09 : « fell out of the world ». Sa fiche précédente (18:34) contenait 1 spawner et 1 collecteur, sa fiche suivante (18:39) un inventaire vide et une position de mort dans `spawn`. Les objets tombés dans le vide sont détruits par le jeu.
+
+**Corrections :**
+- **SR-Spawn** ramène au spawn tout joueur qui tombe sous l'île, avant la mort.
+- **`keep_inventory`** est activé uniquement dans le monde `spawn`.
+
+**Données partagées par tous les mondes**, actuels et futurs (Resource World compris), sans aucun réglage : inventaire, armure, seconde main, Ender Chest, expérience et niveaux, points de vie, faim et saturation, effets de potion. Seul le mode de jeu change automatiquement (Multiverse-Core).
+
+**Règle :** n'installer aucun plugin d'inventaire par monde (par exemple Multiverse-Inventories), qui recréerait le problème.
+
+**Sauvegardes avant intervention :** `backups\playerdata-2026-11-30_18-45-avant-correction\` et `backups\2026-11-30_18-45-45\` (sauvegarde complète, serveur arrêté).
+
+## 7. Changements de saison
 
 Le monde `spawn` est **permanent** :
 
@@ -98,7 +149,7 @@ Le monde `spawn` est **permanent** :
 - Une copie d'origine intacte est conservée hors du serveur : `SpawnerRush-Dev\backups\spawn-original\spawn-skyrald-v2-1.21.11.zip`.
 - Procédure de saison (à formaliser plus tard) : arrêter le serveur, sauvegarder, ne supprimer que les dossiers des mondes de survie, ne jamais toucher `spawn/`, `plugins/Multiverse-Core/worlds.yml` (bloc `minecraft:spawn`) ni `plugins/WorldGuard/worlds/spawn/`.
 
-## 7. Restaurer le spawn d'origine
+## 8. Restaurer le spawn d'origine
 
 1. Arrêter le serveur.
 2. Supprimer `server\spawn`.

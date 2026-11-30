@@ -242,6 +242,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
         <a href="#core">SR-Core</a>
         <a href="#economy">SR-Economy</a>
         <a href="#spawners">SR-Spawners</a>
+        <a href="#srspawn">SR-Spawn</a>
         <a href="#webapi">SR-WebAPI</a>
       </div>
       <div class="group"><h4>JEU</h4>
@@ -349,6 +350,7 @@ FLUSH PRIVILEGES;</code></pre>
       <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill ok">validé</span></td></tr>
       <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill ok">validé</span></td></tr>
       <tr><td><a href="#spawners">SR-Spawners</a></td><td>Spawners producteurs d'argent, fusion, vol, collecteurs</td><td>SR-Core, SR-Economy</td><td><span class="pill wip">en test</span></td></tr>
+      <tr><td><a href="#srspawn">SR-Spawn</a></td><td>/spawn avec délai, retour sécurisé au spawn officiel</td><td>SR-Core</td><td><span class="pill wip">en test</span></td></tr>
       <tr><td><a href="#webapi">SR-WebAPI</a></td><td>API HTTP en lecture seule pour le site web</td><td>SR-Core</td><td><span class="pill wip">en développement</span></td></tr>
     </tbody>
   </table></div>
@@ -600,6 +602,45 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
   <p>L'interface <code>SpawnerAccessPolicy</code> décide qui peut récupérer l'argent, casser ou poser. SR-Factions pourra enregistrer sa propre politique sans modifier SR-Spawners.</p>
 </section>
 
+<section id="srspawn" data-title="SR-Spawn">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-Spawn</h1>
+  <div class="meta"><span>SpawnerRush-Spawn</span><span>0.3.0</span><span>depend: SR-Core</span><span>softdepend: Multiverse-Core</span></div>
+  <p class="lead">Commande /spawn et retour sécurisé au spawn officiel. Complète Multiverse-Core sans le remplacer.</p>
+
+  <h2>Pourquoi un plugin</h2>
+  <div class="table-wrap"><table><thead><tr><th>Besoin</th><th>Couvert par</th></tr></thead>
+    <tbody>
+      <tr><td>Première connexion au spawn</td><td>Multiverse-Core (first-spawn-override)</td></tr>
+      <tr><td>Reconnexion à la dernière position</td><td>Paper</td></tr>
+      <tr><td>Réapparition : lit ou ancre, sinon spawn</td><td>Multiverse-Core (respawn-world)</td></tr>
+      <tr><td>Aventure au spawn, survie ailleurs</td><td>Multiverse-Core (gamemode par monde)</td></tr>
+      <tr><td>/spawn vers un autre monde avec délai annulable</td><td><strong>SR-Spawn</strong> (absent de Multiverse 5)</td></tr>
+      <tr><td>Retour au spawn si la position n'est plus valide</td><td><strong>SR-Spawn</strong></td></tr>
+      <tr><td>Aucune mort dans le vide autour de l'île</td><td><strong>SR-Spawn</strong></td></tr>
+    </tbody></table></div>
+
+  <h2>Commandes et permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/spawn</code></td><td>Téléportation après 5 s, annulée si le joueur change de bloc ou subit des dégâts</td><td><code>spawnerrush.spawn.use</code> (tous)</td></tr>
+      <tr><td><code>/spawn &lt;joueur&gt;</code></td><td>Envoie immédiatement un joueur au spawn</td><td><code>spawnerrush.spawn.others</code> (op)</td></tr>
+      <tr><td><code>/spawn reload</code></td><td>Recharge la configuration</td><td><code>spawnerrush.spawn.others</code> (op)</td></tr>
+      <tr><td>—</td><td>/spawn sans délai</td><td><code>spawnerrush.spawn.bypass-delay</code> (op)</td></tr>
+    </tbody></table></div>
+
+  <h2>Configuration</h2>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>spawn-world</code></td><td><code>spawn</code></td><td>Monde du spawn ; point réglé avec /mvsetspawn</td></tr>
+      <tr><td><code>teleport-delay-seconds</code></td><td><code>5</code></td><td>Délai de /spawn</td></tr>
+      <tr><td><code>cancel-on-move</code> / <code>cancel-on-damage</code></td><td><code>true</code></td><td>Annulation pendant le délai</td></tr>
+      <tr><td><code>void-rescue.enabled</code> / <code>below-y</code></td><td><code>true</code> / <code>-64</code></td><td>Retour au spawn sous cette hauteur (monde spawn)</td></tr>
+      <tr><td><code>join.fix-invalid-location</code></td><td><code>true</code></td><td>Monde supprimé ou régénéré, position dangereuse : envoi au spawn</td></tr>
+    </tbody></table></div>
+  <div class="tooltip"><span class="t-title">Combat Tag</span><p>Point d'intégration SpawnTeleportGuard : le futur Combat Tag pourra refuser /spawn en combat (vérifié au lancement et juste avant la téléportation). Message blocked-combat déjà prévu.</p></div>
+</section>
+
 <section id="webapi" data-title="SR-WebAPI">
   <div class="eyebrow">PLUGINS</div>
   <h1>SR-WebAPI</h1>
@@ -637,17 +678,29 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
   <h2>Configuration</h2>
   <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
     <tbody>
-      <tr><td><code>server.host</code> / <code>server.port</code></td><td><code>0.0.0.0</code> / <code>8765</code></td><td>Adresse et port d'écoute</td></tr>
+      <tr><td><code>server.host</code> / <code>server.port</code></td><td><code>127.0.0.1</code> / <code>8765</code></td><td>Écoute locale par défaut ; 0.0.0.0 est signalé dans la console</td></tr>
       <tr><td><code>server.threads</code></td><td><code>2</code></td><td>Threads HTTP (1 à 16)</td></tr>
-      <tr><td><code>cors.allowed-origins</code></td><td><code>["*"]</code></td><td>Sites autorisés à appeler l'API</td></tr>
+      <tr><td><code>cors.allowed-origins</code></td><td><code>localhost:5173</code></td><td>Adresses exactes des sites autorisés ; liste vide = aucun ; "*" signalé</td></tr>
       <tr><td><code>cache-seconds</code></td><td><code>15</code></td><td>Réutilisation des réponses</td></tr>
       <tr><td><code>rate-limit.requests-per-minute</code></td><td><code>120</code></td><td>Limite par IP</td></tr>
-      <tr><td><code>rate-limit.trust-proxy-headers</code></td><td><code>false</code></td><td>À activer uniquement derrière un proxy</td></tr>
+      <tr><td><code>rate-limit.trust-proxy-headers</code></td><td><code>false</code></td><td>X-Forwarded-For lu seulement depuis les proxys de confiance (valeur la plus à droite)</td></tr>
+      <tr><td><code>rate-limit.trusted-proxies</code></td><td><code>127.0.0.1</code>, <code>::1</code></td><td>Proxys de confiance</td></tr>
       <tr><td><code>expose.balance</code> / <code>.spawners</code> / <code>.online-status</code></td><td><code>true</code></td><td>Masquer une catégorie de données</td></tr>
       <tr><td><code>baltop.max-page-size</code></td><td><code>50</code></td><td>Taille max d'une page de classement</td></tr>
     </tbody></table></div>
   <div class="tooltip warn"><span class="t-title">Mise en ligne</span><p>Un site en https ne peut pas appeler une API en http : en production, l'API doit passer par un proxy HTTPS (Caddy, nginx, Cloudflare Tunnel), avec server.host 127.0.0.1, trust-proxy-headers true et cors limité à l'adresse du site.</p></div>
 
+  <h2>Sécurité</h2>
+  <div class="table-wrap"><table><thead><tr><th>Risque</th><th>Protection</th></tr></thead>
+    <tbody>
+      <tr><td>Écriture en base</td><td>Chaque requête s'exécute dans une transaction MariaDB READ ONLY (écritures refusées par la base), toujours annulée ; la connexion revient au pool dans son état d'origine</td></tr>
+      <tr><td>Écriture par HTTP</td><td>Seuls GET et OPTIONS ; les autres méthodes → 405</td></tr>
+      <tr><td>Injection SQL</td><td>Requêtes préparées, pseudo validé, caractères spéciaux échappés dans la recherche</td></tr>
+      <tr><td>Localisation des bases</td><td>Aucune position, aucun identifiant d'objet, aucun argent stocké lu</td></tr>
+      <tr><td>Abus</td><td>Limite par IP, cache, regroupement des requêtes identiques, 2 threads, délai SQL de 5 s</td></tr>
+      <tr><td>Fuite technique</td><td>Erreurs génériques, en-têtes nosniff, no-referrer, CSP default-src 'none'</td></tr>
+    </tbody></table></div>
+  <p>Mise en ligne : l'API reste sur 127.0.0.1, publiée par un proxy HTTPS (Caddy ou nginx, exemples dans <code>spawnerrush-webapi/deploy/</code>) ou un tunnel HTTPS. Le port 8765 n'est jamais ouvert. Protocole de tests réels : <code>docs/validation/webapi.md</code>.</p>
   <h2>Contrat de données</h2>
   <p>L'API lit en lecture seule <code>sr_eco_accounts</code> (uuid, name, balance, created_at, updated_at), <code>sr_spawners</code> (rarity, state, level, owner_uuid) et <code>sr_collectors</code> (owner_uuid, state). Ces colonnes ne sont ni renommées ni supprimées sans prévenir l'équipe du site. Détail : <code>docs/developpement/contrat-donnees.md</code>.</p>
 </section>
@@ -858,18 +911,27 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
   <p>Monde indépendant <code>spawn</code>, permanent : il n'est <strong>jamais</strong> réinitialisé aux changements de saison. Seuls <code>world</code>, <code>world_nether</code> et <code>world_the_end</code> peuvent l'être.</p>
   <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Détail</th></tr></thead>
     <tbody>
-      <tr><td>Source</td><td>Schéma <code>Skyrald26+.schem</code> (DataVersion 4671 = 1.21.11). La map d'origine, en Minecraft 26.2, ne peut pas être chargée en 1.21.11.</td></tr>
-      <tr><td>Construction</td><td>1001 × 370 × 1001 blocs, 14 530 blocs à données, collés en (0, 83, 0) à leurs hauteurs d'origine. Aucune entité dans la map d'origine.</td></tr>
+      <tr><td>Source</td><td>Schéma <code>Skyrald26+.schem</code> (DataVersion 4671 = 1.21.11) ; la map d'origine (Minecraft 26.2) ne peut pas être chargée en 1.21.11</td></tr>
+      <tr><td>Construction</td><td>1001 × 370 × 1001 blocs, 14 530 blocs à données, collés en (0, 83, 0) à leurs hauteurs d'origine</td></tr>
       <tr><td>Exclus</td><td>Voxy, XaeroMap, icône, réglages Essential, données des anciens joueurs</td></tr>
-      <tr><td>Point d'apparition</td><td><code>0.5, 83, 0.5</code> ; nouveaux joueurs envoyés au spawn à la première connexion</td></tr>
-      <tr><td>Règles du monde</td><td>Aventure, paisible, PvP et faim désactivés, aucune apparition de mobs, décor figé (<code>random_tick_speed 0</code>)</td></tr>
-      <tr><td>WorldGuard</td><td>Construction, destruction, coffres, explosions, mobs, feu et évolution du décor interdits ; portes et boutons utilisables</td></tr>
-      <tr><td>SR-Spawners</td><td><code>spawner.disabled-worlds: [spawn]</code> : aucun spawner ni collecteur, pour personne</td></tr>
+      <tr><td>Point d'apparition</td><td><code>0.5, 83, 0.5</code></td></tr>
+      <tr><td>Arrivée</td><td>Nouveau joueur : spawn automatique. Reconnexion : dernière position. Mort sans lit ni ancre : spawn. Chute de l'île : retour au spawn.</td></tr>
+      <tr><td>Mode de jeu</td><td>Aventure au spawn, survie dans les mondes de survie</td></tr>
+      <tr><td>Règles du monde</td><td>Paisible, PvP et faim désactivés, aucun mob, décor figé, <code>keep_inventory</code> au spawn uniquement</td></tr>
+      <tr><td>WorldGuard</td><td>Une soixantaine de drapeaux : blocs, fleurs, cultures, récolte, piétinement, portes, trappes, portillons, boutons, leviers, coffres, tonneaux, cadres, tableaux, porte-armures, liquides, feu, explosions, évolution du décor</td></tr>
+      <tr><td>Liste noire</td><td>Trappes ; poudre d'os, seaux, briquet, boule de feu</td></tr>
+      <tr><td>Conservé</td><td>PNJ, menus des plugins, portails</td></tr>
+      <tr><td>Contournement</td><td>Uniquement <code>worldguard.region.bypass.spawn</code>, via le groupe LuckPerms <code>spawn-builder</code> (ni <code>*</code> ni opérateur ne suffisent)</td></tr>
+      <tr><td>SR-Spawners</td><td>Aucun spawner ni collecteur au spawn, pour personne</td></tr>
       <tr><td>Copie d'origine</td><td><code>backups\spawn-original\spawn-skyrald-v2-1.21.11.zip</code></td></tr>
     </tbody></table></div>
 <pre><code># Rejoindre le spawn
-/mvtp spawn            (joueurs : permission multiverse.teleport.self.w.spawn)
-/mvtp &lt;pseudo&gt; spawn   (administrateurs)</code></pre>
+/spawn                                      (tous, 5 s sans bouger)
+# Autoriser un administrateur à modifier le spawn
+lp user &lt;pseudo&gt; parent add spawn-builder
+lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
+  <h2>Données partagées entre les mondes</h2>
+  <p>Paper garde une seule fiche par joueur, partagée par tous les mondes : inventaire, armure, seconde main, Ender Chest, XP, vie, faim et saturation, effets de potion. Seul le mode de jeu change. La perte d'inventaire constatée en test venait d'une <strong>chute dans le vide</strong> autour de l'île (journal : « fell out of the world »), corrigée par le sauvetage du vide et <code>keep_inventory</code> au spawn. Ne jamais installer de plugin d'inventaire par monde.</p>
   <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>La map n'est pas publiée dans le dépôt public. Ses sources restent dans Helix DEV\Assets\Spawn.</p></div>
 </section>
 
@@ -1049,6 +1111,8 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <li>Collecteurs : un par chunk, raccordement automatique, collecte hors ligne, volables.</li>
     <li><code>/srspawner</code> et <code>/srcollector</code>, journal et diagnostic, point d'intégration SR-Factions.</li>
   </ul>
+  <p><strong>SR-Spawn</strong> (nouveau plugin) : /spawn avec délai annulable, retour au spawn si la position n'est plus valide, sauvetage du vide, point d'intégration Combat Tag.</p>
+  <p><strong>Correctifs du spawn</strong> : messages de pose interdite (spawners, collecteurs), ajout automatique des nouvelles clés de messages, protection intégrale par WorldGuard, permission de contournement dédiée, réapparition au spawn, keep_inventory au spawn.</p>
   <p><strong>SR-Economy</strong> : API <code>depositUpTo</code>, service publié, types SPAWNER_CLAIM et COLLECTOR_CLAIM.</p>
   <p><strong>Projet</strong> : 57 tests automatisés, tests base de données exécutés un module après l'autre.</p>
   <h2>0.2.0 · Socle et économie <span class="pill ok">validée</span></h2>

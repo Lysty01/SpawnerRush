@@ -14,6 +14,7 @@ SpawnerRush/
 ├── spawnerrush-core/       SR-Core : configuration, pool MariaDB, services
 ├── spawnerrush-economy/    SR-Economy : comptes, transactions, Vault, PlaceholderAPI
 ├── spawnerrush-spawners/   SR-Spawners : spawners, fusion, vol, collecteurs
+├── spawnerrush-spawn/      SR-Spawn : /spawn, retour sécurisé au spawn officiel
 ├── assets/                 ressources graphiques (direction artistique validée)
 ├── docs/                   sources Markdown de la documentation (français)
 ├── site/                   site documentaire privé
@@ -25,6 +26,7 @@ SpawnerRush/
 ```
 SR-Spawners ──▶ SR-Economy ──▶ SR-Core
      └────────────────────────▶ SR-Core
+SR-Spawn ──────────────────────▶ SR-Core
 ```
 
 Aucune dépendance circulaire. Les services sont échangés par le ServicesManager de Bukkit (`Database`, `EconomyService`, `SpawnerAccessPolicy`).

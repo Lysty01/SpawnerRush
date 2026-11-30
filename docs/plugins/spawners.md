@@ -82,7 +82,7 @@ Les identifiants complets (UUID) s'obtiennent avec `inspect`, ou depuis les 8 pr
 | `special.trial-spawner.enabled` | booléen | `false` | Mobs des Trial Spawners |
 | `spawner.require-pickaxe` | booléen | `true` | Pioche obligatoire pour casser un spawner ou un collecteur |
 | `spawner.claim-access` | `OWNER` / `ANYONE` | `OWNER` | Qui peut récupérer l'argent d'un objet posé |
-| `spawner.disabled-worlds` | liste | `[spawn]` | Mondes où la pose de spawners et de collecteurs est interdite à tous (administrateurs compris) |
+| `spawner.disabled-worlds` | liste | `[spawn]` | Mondes où la pose de spawners et de collecteurs est interdite à tous (administrateurs compris). Messages : `disabled-world-spawner` (« You cannot place spawners in this world. ») et `disabled-world-collector` (« You cannot place collectors in this world. ») |
 | `collector.block` | matériau | `BEACON` | Bloc temporaire du collecteur (doit avoir une entité de bloc) |
 | `collector.link-mode` | `SAME_OWNER` / `ANY` | `SAME_OWNER` | Spawners reliés automatiquement : ceux du propriétaire du collecteur, ou tous |
 | `items.protect-dropped` | booléen | `true` | Spawners et collecteurs au sol indestructibles et sans disparition |

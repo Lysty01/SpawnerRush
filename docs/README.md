@@ -15,6 +15,7 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 - [SR-Core](plugins/core.md)
 - [SR-Economy](plugins/economy.md)
 - [SR-Spawners](plugins/spawners.md)
+- [SR-Spawn](plugins/spawn.md)
 
 ### Jeu
 - [Mécaniques](jeu/mecaniques.md)

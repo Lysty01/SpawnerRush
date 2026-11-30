@@ -111,3 +111,52 @@ Prérequis : arrêter le serveur (`stop`), relancer `start.bat`, vérifier dans 
 - Prix du collecteur en boutique, recette de craft et collecteur offert aux factions : à valider.
 - Interfaces finales : en attente des maquettes et ressources de la direction artistique (architecture 54 cases et Oraxen prévue).
 - Cas limite connu : si le serveur s'arrête pendant les quelques millisecondes entre la validation en base d'une casse et la remise de l'objet, l'objet n'est pas remis. Il n'y a jamais de duplication : la base indique le spawner « en objet », et le bloc resté en place est retiré sans rien lâcher au prochain coup de pioche. Le journal (`/srspawner history <id>`) permet à un administrateur de le recréer avec `/srspawner give`.
+
+## 7. Spawn officiel et correctifs (2026-11-30)
+
+### Tests manuels du spawn (fondateur)
+
+| # | Test | Résultat |
+|---|------|----------|
+| SP1–SP7 | Rejoindre le spawn, construction intacte, protections, PvP, spawner interdit, mobs, retour en survie | ✅ 7/7 pour les protections principales |
+
+Problèmes relevés puis corrigés :
+
+| Problème | Cause exacte | Correction |
+|----------|--------------|------------|
+| « Missing message: disabled-world » | `messages.yml` créé par une version précédente ; la lecture n'utilisait pas les valeurs du JAR | Lecture corrigée, ajout automatique des nouvelles clés, deux messages distincts (spawners, collecteurs) |
+| Trappes, fleurs, cultures modifiables | Drapeaux `use`/`interact` autorisés, piétinement et objets non couverts | 25 drapeaux WorldGuard supplémentaires et une liste noire (trappes, poudre d'os, seaux, briquet) |
+| Inventaire perdu entre le spawn et la survie | Mort dans le vide autour de l'île (journal : « fell out of the world ») ; aucune séparation des données par monde | Sauvetage du vide (SR-Spawn) et `keep_inventory` au spawn |
+| Contournement par `*` ou opérateur | Aucune permission dédiée | `worldguard.region.bypass.spawn`, uniquement via le groupe `spawn-builder` |
+
+### Vérifications automatiques (serveur de dev, serveur réel)
+
+| Vérification | Résultat |
+|--------------|----------|
+| 68 tests automatisés, dont 11 de régression (clés de messages des 4 plugins, fusion des messages, SR-Spawn) | ✅ |
+| Démarrage : 10 plugins, aucune erreur | ✅ |
+| « Added 2 new key(s) to messages.yml (existing values kept) » pour SR-Economy et SR-Spawners | ✅ |
+| Drapeaux WorldGuard appliqués sur `__global__` du monde `spawn` | ✅ |
+| `keep_inventory` : true au spawn, inchangé dans `world` | ✅ |
+| `respawn-world: spawn` sur `world`, `world_nether`, `world_the_end` | ✅ |
+| `worldguard.region.bypass.spawn` : false pour `default` et `admin`, true pour `spawn-builder` | ✅ |
+| Sauvegarde complète avant intervention, fiches joueurs sauvegardées à part | ✅ |
+
+### Nouveaux tests en jeu à faire
+
+Compte standard = sans opérateur, sans `spawn-builder` (`deop <pseudo>` et vérifier `lp user <pseudo> info`).
+
+| # | Test | Étapes | Attendu |
+|---|------|--------|---------|
+| SP8 | Nouveau joueur | Arrêter le serveur, mettre de côté `world\playerdata\<uuid>.dat` d'un compte, redémarrer, se connecter | Arrivée directe au spawn (0.5, 83, 0.5), en aventure |
+| SP9 | Reconnexion | Se déconnecter dans `world`, se reconnecter | Même position, en survie |
+| SP10 | `/spawn` | Taper `/spawn` et attendre 5 s | Téléportation au spawn, « Welcome to the spawn! » |
+| SP11 | Annulation | `/spawn` puis bouger, ou recevoir des dégâts | « Teleport cancelled » |
+| SP12 | Réapparition | Mourir dans `world` sans lit | Réapparition au spawn |
+| SP13 | Réapparition au lit | Dormir dans un lit dans `world`, mourir | Réapparition au lit |
+| SP14 | Chute dans le vide | Sauter de l'île du spawn | Retour au point de spawn, inventaire intact |
+| SP15 | Protection intégrale (compte standard) | Casser une fleur, récolter, piétiner une terre labourée, poudre d'os, seau, briquet, ouvrir porte, trappe, portillon, coffre, tonneau, bouton, levier, cadre, tableau, porte-armure | Tout est refusé |
+| SP16 | Contournement | `lp user <pseudo> parent add spawn-builder`, modifier un bloc, puis `parent remove` | Autorisé avec le groupe, refusé sans |
+| SP17 | Données partagées | Inventaire, armure, seconde main, Ender Chest, XP, vie, faim, effet de potion ; aller-retour spawn ↔ world ↔ nether | Tout est identique ; aventure au spawn, survie ailleurs |
+| SP18 | Persistance | Se déconnecter, redémarrer le serveur, revenir | Données identiques |
+| SP19 | Messages | Poser un spawner puis un collecteur au spawn | « You cannot place spawners / collectors in this world. » avec le préfixe SR |
