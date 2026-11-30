@@ -27,7 +27,9 @@ public final class MessageKeys {
     private static final Pattern KEY = Pattern.compile("\"([a-z][a-z0-9]*(?:[.\\-][a-z0-9]+)*)\"");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\b(?:value|v)\\(\\s*\"[^\"]*\"");
     private static final Pattern FIRST_ARG =
-            Pattern.compile("\\.(?:get|raw|rawList|lines)\\(\\s*\"([a-z][a-z0-9.\\-]*[a-z0-9])\"\\s*[,)]");
+            // Uniquement les lectures de messages : messages.get(...)/messages().get(...), raw, rawList, lines.
+            // Les map.get("uuid") ou query.get("page") ne sont pas des clés de message.
+            Pattern.compile("(?:messages(?:\\(\\))?\\.(?:get|raw|rawList)|\\.(?:raw|rawList|lines))\\(\\s*\"([a-z][a-z0-9.\\-]*[a-z0-9])\"\\s*[,)]");
     private static final Pattern KEY_VARIABLE = Pattern.compile("\\bkey\\s*=\\s*\"([a-z][a-z0-9.\\-]*[a-z0-9])\"\\s*;");
     private static final Pattern MENU_OR_ITEM = Pattern.compile("\"((?:menu|item)\\.[a-z0-9.\\-]+)\"");
 
