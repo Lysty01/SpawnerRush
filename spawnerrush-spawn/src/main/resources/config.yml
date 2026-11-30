@@ -1,0 +1,23 @@
+# SpawnerRush Spawn
+# The spawn location itself is the spawn point of the spawn world, set with Multiverse-Core (/mvsetspawn).
+# First join and respawn after death are handled by Multiverse-Core (first-spawn-override, respawn-world).
+
+# Name of the official spawn world.
+spawn-world: spawn
+
+# Delay before /spawn teleports the player (seconds). 0 = instant.
+teleport-delay-seconds: 5
+# The teleport is cancelled if the player moves to another block or takes damage during the delay.
+cancel-on-move: true
+cancel-on-damage: true
+
+# The spawn is an island above the void: players falling below this height in the spawn world are
+# brought back to the spawn point before dying, so no item is ever lost in the void.
+void-rescue:
+  enabled: true
+  below-y: -64
+
+join:
+  # Send returning players to the spawn when their saved position is no longer valid:
+  # world removed or regenerated (new season), or unsafe position (inside blocks, lava, out of the world).
+  fix-invalid-location: true

@@ -81,7 +81,7 @@ public final class BlockListener implements Listener {
         }
         if (plugin.settings().placementDisabled(block.getWorld().getName())) {
             event.setCancelled(true); // monde protégé (spawn…) : interdit pour tout le monde
-            plugin.messages().send(player, "disabled-world");
+            plugin.messages().send(player, collector ? "disabled-world-collector" : "disabled-world-spawner");
             return;
         }
         if (!plugin.policy().mayPlace(player, pos, collector)) {

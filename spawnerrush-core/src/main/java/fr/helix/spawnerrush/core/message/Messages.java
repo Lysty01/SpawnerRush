@@ -19,15 +19,17 @@ public final class Messages {
     private final ConfigFile file;
 
     public Messages(JavaPlugin plugin) {
-        this.file = new ConfigFile(plugin, "messages.yml");
+        this.file = new ConfigFile(plugin, "messages.yml", true); // nouvelles clés ajoutées automatiquement
     }
 
     public void reload() {
         file.reload();
     }
 
+    /** Texte du message : fichier du serveur, sinon valeur du JAR, sinon un avertissement visible. */
     public String raw(String key) {
-        return file.get().getString(key, "<red>Missing message: " + key);
+        String value = file.get().getString(key); // sans valeur par défaut explicite : consulte les valeurs du JAR
+        return value != null ? value : "<red>Missing message: " + key;
     }
 
     /** Message sur plusieurs lignes (liste YAML), par exemple la description d'un objet. */
