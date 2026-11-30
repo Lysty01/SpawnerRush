@@ -24,7 +24,17 @@ Mondes, logs, identifiants MariaDB et données joueurs restent dans ce dossier e
 | LuckPerms | 5.5.93 | luckperms.net |
 | Vault | 1.7.3 | GitHub MilkBowl |
 | PlaceholderAPI | 2.12.3 | Hangar |
+| Multiverse-Core | 5.8.2 | Modrinth (équipe Multiverse) |
+| FastAsyncWorldEdit | 2.16.3 | Modrinth (IntellectualSites) |
+| WorldGuard | 7.0.17 | Modrinth (EngineHub) |
 | Oraxen | non installé | Plugin payant : licence à acheter par le fondateur |
+
+## Mondes
+
+| Monde | Rôle | Réinitialisé à chaque saison |
+|-------|------|------------------------------|
+| `spawn` | Spawn officiel Skyrald v2, protégé ([détails](monde-spawn.md)) | **Jamais** |
+| `world`, `world_nether`, `world_the_end` | Survie | Oui (procédure à définir) |
 
 ## Réglages
 

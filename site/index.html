@@ -567,6 +567,7 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td><code>special.bosses</code> / <code>.raid</code> / <code>.trial-spawner</code></td><td>désactivés</td><td>Cas particuliers isolés</td></tr>
       <tr><td><code>spawner.require-pickaxe</code></td><td><code>true</code></td><td>Pioche obligatoire pour casser</td></tr>
       <tr><td><code>spawner.claim-access</code></td><td><code>OWNER</code></td><td>OWNER ou ANYONE</td></tr>
+      <tr><td><code>spawner.disabled-worlds</code></td><td><code>[spawn]</code></td><td>Mondes où la pose est interdite à tous</td></tr>
       <tr><td><code>collector.block</code></td><td><code>BEACON</code></td><td>Bloc temporaire du collecteur</td></tr>
       <tr><td><code>collector.link-mode</code></td><td><code>SAME_OWNER</code></td><td>SAME_OWNER ou ANY</td></tr>
       <tr><td><code>items.protect-dropped</code></td><td><code>true</code></td><td>Objets au sol indestructibles et permanents</td></tr>
@@ -774,6 +775,9 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td>LuckPerms</td><td>5.5.93</td><td>luckperms.net</td></tr>
       <tr><td>Vault</td><td>1.7.3</td><td>GitHub MilkBowl</td></tr>
       <tr><td>PlaceholderAPI</td><td>2.12.3</td><td>Hangar</td></tr>
+      <tr><td>Multiverse-Core</td><td>5.8.2</td><td>Modrinth (équipe Multiverse)</td></tr>
+      <tr><td>FastAsyncWorldEdit</td><td>2.16.3</td><td>Modrinth (IntellectualSites)</td></tr>
+      <tr><td>WorldGuard</td><td>7.0.17</td><td>Modrinth (EngineHub)</td></tr>
       <tr><td>Oraxen</td><td>non installé</td><td>Plugin payant, licence à acheter</td></tr>
     </tbody></table></div>
 
@@ -796,6 +800,23 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
 lp user &lt;pseudo&gt; parent remove admin
 lp user &lt;pseudo&gt; parent add admin</code></pre>
   <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>Mondes, logs, identifiants MariaDB et données joueurs restent dans SpawnerRush-Dev. Les identifiants sont dans <code>.local\credentials.txt</code>.</p></div>
+  <h2>Monde spawn officiel (Skyrald v2)</h2>
+  <p>Monde indépendant <code>spawn</code>, permanent : il n'est <strong>jamais</strong> réinitialisé aux changements de saison. Seuls <code>world</code>, <code>world_nether</code> et <code>world_the_end</code> peuvent l'être.</p>
+  <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Détail</th></tr></thead>
+    <tbody>
+      <tr><td>Source</td><td>Schéma <code>Skyrald26+.schem</code> (DataVersion 4671 = 1.21.11). La map d'origine, en Minecraft 26.2, ne peut pas être chargée en 1.21.11.</td></tr>
+      <tr><td>Construction</td><td>1001 × 370 × 1001 blocs, 14 530 blocs à données, collés en (0, 83, 0) à leurs hauteurs d'origine. Aucune entité dans la map d'origine.</td></tr>
+      <tr><td>Exclus</td><td>Voxy, XaeroMap, icône, réglages Essential, données des anciens joueurs</td></tr>
+      <tr><td>Point d'apparition</td><td><code>0.5, 83, 0.5</code> ; nouveaux joueurs envoyés au spawn à la première connexion</td></tr>
+      <tr><td>Règles du monde</td><td>Aventure, paisible, PvP et faim désactivés, aucune apparition de mobs, décor figé (<code>random_tick_speed 0</code>)</td></tr>
+      <tr><td>WorldGuard</td><td>Construction, destruction, coffres, explosions, mobs, feu et évolution du décor interdits ; portes et boutons utilisables</td></tr>
+      <tr><td>SR-Spawners</td><td><code>spawner.disabled-worlds: [spawn]</code> : aucun spawner ni collecteur, pour personne</td></tr>
+      <tr><td>Copie d'origine</td><td><code>backups\spawn-original\spawn-skyrald-v2-1.21.11.zip</code></td></tr>
+    </tbody></table></div>
+<pre><code># Rejoindre le spawn
+/mvtp spawn            (joueurs : permission multiverse.teleport.self.w.spawn)
+/mvtp &lt;pseudo&gt; spawn   (administrateurs)</code></pre>
+  <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>La map n'est pas publiée dans le dépôt public. Ses sources restent dans Helix DEV\Assets\Spawn.</p></div>
 </section>
 
 <section id="validation" data-title="Validation phase 1">

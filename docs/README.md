@@ -24,6 +24,7 @@ Le site documentaire privé reprend ces pages avec la direction artistique du pr
 - [Architecture](developpement/architecture.md)
 - [Règles de documentation](developpement/regles-documentation.md)
 - [Serveur de développement local](developpement/serveur-dev.md)
+- [Monde spawn officiel](developpement/monde-spawn.md)
 - [Roadmap](../ROADMAP.md)
 - [Changelog](../CHANGELOG.md)
 

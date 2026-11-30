@@ -111,6 +111,8 @@ spawner:
   # Who can claim the money of a placed spawner or collector: OWNER (the player who placed it) or ANYONE.
   # Players with spawnerrush.spawners.bypass.access can always claim. Future SR-Factions can replace this rule.
   claim-access: OWNER
+  # Worlds where spawners and collectors can never be placed (by anyone, admins included).
+  disabled-worlds: [spawn]
 
 collector:
   # Block used for collectors (must be a block with a tile entity, e.g. BEACON). Temporary until the final design.

@@ -43,6 +43,7 @@ public final class SpawnersSettings {
     private final boolean raidEnabled;
     private final boolean trialSpawnerEnabled;
     private final boolean requirePickaxe;
+    private final Set<String> disabledWorlds;
     private final ClaimAccess claimAccess;
     private final LinkMode linkMode;
     private final String collectorMaterial;
@@ -53,7 +54,7 @@ public final class SpawnersSettings {
     private SpawnersSettings(Map<Rarity, RaritySettings> rarities, Map<String, MobSettings> mobs, BigDecimal levelMultiplier,
                              BigDecimal lootingBonusPerLevel, int ownerProtectionSeconds, boolean allowCreativeKills,
                              Set<String> allowedSpawnReasons, boolean bossesEnabled, Set<String> bosses, boolean raidEnabled,
-                             boolean trialSpawnerEnabled, boolean requirePickaxe, ClaimAccess claimAccess, LinkMode linkMode,
+                             boolean trialSpawnerEnabled, boolean requirePickaxe, Set<String> disabledWorlds, ClaimAccess claimAccess, LinkMode linkMode,
                              String collectorMaterial, boolean protectDroppedItems, int maxLevel, BigDecimal maxStored) {
         this.rarities = rarities;
         this.mobs = mobs;
@@ -67,6 +68,7 @@ public final class SpawnersSettings {
         this.raidEnabled = raidEnabled;
         this.trialSpawnerEnabled = trialSpawnerEnabled;
         this.requirePickaxe = requirePickaxe;
+        this.disabledWorlds = disabledWorlds;
         this.claimAccess = claimAccess;
         this.linkMode = linkMode;
         this.collectorMaterial = collectorMaterial;
@@ -123,6 +125,7 @@ public final class SpawnersSettings {
                 c.getBoolean("special.raid.enabled", false),
                 c.getBoolean("special.trial-spawner.enabled", false),
                 c.getBoolean("spawner.require-pickaxe", true),
+                Set.copyOf(c.getStringList("spawner.disabled-worlds")),
                 access, linkMode,
                 c.getString("collector.block", "BEACON").toUpperCase(Locale.ROOT),
                 c.getBoolean("items.protect-dropped", true),
@@ -209,6 +212,11 @@ public final class SpawnersSettings {
 
     public boolean requirePickaxe() {
         return requirePickaxe;
+    }
+
+    /** Mondes où la pose de spawners et de collecteurs est interdite (noms exacts, sensibles à la casse). */
+    public boolean placementDisabled(String world) {
+        return disabledWorlds.contains(world);
     }
 
     public ClaimAccess claimAccess() {

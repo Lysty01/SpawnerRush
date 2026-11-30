@@ -79,6 +79,11 @@ public final class BlockListener implements Listener {
             plugin.messages().send(player, "no-permission");
             return;
         }
+        if (plugin.settings().placementDisabled(block.getWorld().getName())) {
+            event.setCancelled(true); // monde protégé (spawn…) : interdit pour tout le monde
+            plugin.messages().send(player, "disabled-world");
+            return;
+        }
         if (!plugin.policy().mayPlace(player, pos, collector)) {
             event.setCancelled(true);
             plugin.messages().send(player, "cannot-place-here");

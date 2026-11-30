@@ -88,6 +88,8 @@ class ProductionTest {
         assertFalse(s.allowedSpawnReasons().contains("BREEDING"));
         assertFalse(s.allowedSpawnReasons().contains("COMMAND"));
         assertEquals(10, s.ownerProtectionSeconds());
+        assertTrue(s.placementDisabled("spawn"), "no spawners in the spawn world");
+        assertFalse(s.placementDisabled("world"));
     }
 
     @Test

@@ -25,6 +25,12 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 - `EconomyService` publié dans le ServicesManager.
 - Types de transaction `SPAWNER_CLAIM` et `COLLECTOR_CLAIM`.
 
+### Ajouté — Monde spawn (serveur de dev)
+- Spawn officiel Skyrald v2 importé comme monde indépendant `spawn` (Multiverse-Core 5.8.2), reconstruit à partir du schéma 1.21.11 car la map d'origine est en Minecraft 26.2.
+- Protections WorldGuard 7.0.17 : PvP, construction, destruction, explosions, apparition des mobs, feu et évolution du décor désactivés.
+- SR-Spawners : `spawner.disabled-worlds` (par défaut `[spawn]`) interdit la pose de spawners et de collecteurs.
+- Documentation : `docs/developpement/monde-spawn.md`.
+
 ### Ajouté — SR-Core
 - `Messages.rawList` et `Messages.parse` pour les textes sur plusieurs lignes.
 
