@@ -3,7 +3,7 @@ package fr.helix.spawnerrush.spawners;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Calculs de production et de drop, sans état ni Bukkit (testables seuls). */
+/** Calculs de production et règles de drop, sans état ni Bukkit (testables seuls). */
 public final class Production {
 
     /** Précision interne de l'argent stocké dans les spawners et collecteurs. */
@@ -36,21 +36,13 @@ public final class Production {
     }
 
     /**
-     * Chance de drop finale (%) : base × (1 + bonus × niveau de Looting), plafonnée à 100 %.
-     * Exemple : 2 % avec Looting III et un bonus de 0,25 → 2 × 1,75 = 3,5 %.
-     */
-    public static BigDecimal dropChance(BigDecimal basePercent, int lootingLevel, BigDecimal bonusPerLevel) {
-        BigDecimal factor = BigDecimal.ONE.add(bonusPerLevel.multiply(BigDecimal.valueOf(Math.max(0, lootingLevel))));
-        return basePercent.multiply(factor).min(BigDecimal.valueOf(100));
-    }
-
-    /**
-     * Un mob tué peut-il donner un spawner ? Le mob doit être configuré, puis :
+     * Un mob tué donne-t-il un spawner ? Si oui, il en donne exactement un (100 %, décision définitive du 2026-12-02).
+     * Le mob doit être configuré, puis :
      * boss → {@code special.bosses.enabled} ; raid → {@code special.raid.enabled} ;
      * Trial Spawner → {@code special.trial-spawner.enabled} ; sinon la raison d'apparition doit être autorisée.
      */
     public static boolean eligible(SpawnersSettings settings, String mobType, String spawnReason) {
-        if (settings.dropChance(mobType) == null) {
+        if (!settings.dropsSpawner(mobType)) {
             return false;
         }
         if (settings.isBoss(mobType)) {
@@ -61,10 +53,5 @@ public final class Production {
             case "TRIAL_SPAWNER" -> settings.trialSpawnerEnabled();
             default -> settings.allowedSpawnReasons().contains(spawnReason);
         };
-    }
-
-    /** Tirage : {@code roll} est un nombre aléatoire dans [0, 1). */
-    public static boolean rolls(BigDecimal chancePercent, double roll) {
-        return BigDecimal.valueOf(roll * 100).compareTo(chancePercent) < 0;
     }
 }

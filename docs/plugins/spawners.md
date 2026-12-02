@@ -55,24 +55,26 @@ Les identifiants complets (UUID) s'obtiennent avec `inspect`, ou depuis les 8 pr
 
 ### Raretés (provisoire)
 
-| Rareté | Clé | Drop de base | Production / minute (niveau 1) | Couleur |
-|--------|-----|-------------:|-------------------------------:|---------|
-| Common | `rarities.COMMON` | 2 % | 5 $ | gris |
-| Uncommon | `rarities.UNCOMMON` | 1 % | 10 $ | vert |
-| Rare | `rarities.RARE` | 0,5 % | 25 $ | cyan |
-| Epic | `rarities.EPIC` | 0,25 % | 50 $ | violet |
-| Legendary | `rarities.LEGENDARY` | 0,1 % | 100 $ | or |
-| Mythic | `rarities.MYTHIC` | 0,01 % | 250 $ | rouge |
+Règle de drop **définitive** : chaque mob éligible tué par un joueur donne exactement un spawner de son type (100 %), quelle que soit sa rareté. Looting n'a aucun effet. Les valeurs de production restent provisoires (équilibrage économique en cours de révision).
+
+| Rareté | Clé | Production / minute (niveau 1) | Couleur |
+|--------|-----|-------------------------------:|---------|
+| Common | `rarities.COMMON` | 5 $ | gris |
+| Uncommon | `rarities.UNCOMMON` | 10 $ | vert |
+| Rare | `rarities.RARE` | 25 $ | cyan |
+| Epic | `rarities.EPIC` | 50 $ | violet |
+| Legendary | `rarities.LEGENDARY` | 100 $ | or |
+| Mythic | `rarities.MYTHIC` | 250 $ | rouge |
 
 ### Autres clés
+
+Anciennes clés supprimées le 2026-12-02 : `drop-chance` (raretés et mobs) et `drops.looting-bonus-per-level`. Si elles restent dans un ancien `config.yml`, elles sont ignorées et un avertissement est écrit dans la console au démarrage.
 
 | Clé | Type | Défaut | Description |
 |-----|------|--------|-------------|
 | `level-multiplier` | décimal | `1.5` | Production multipliée à chaque niveau (niv. 2 = ×1,5 ; niv. 3 = ×2,25…) |
-| `mobs.<TYPE>.rarity` | rareté | — | Obligatoire. Un mob absent de la liste ne donne jamais de spawner. |
-| `mobs.<TYPE>.drop-chance` | % | rareté | Surcharge facultative de la chance de drop |
+| `mobs.<TYPE>.rarity` | rareté | — | Obligatoire. Un mob listé donne un spawner à chaque kill éligible (100 %) ; un mob absent n'en donne jamais. |
 | `mobs.<TYPE>.production-per-minute` | décimal | rareté | Surcharge facultative de la production |
-| `drops.looting-bonus-per-level` | décimal | `0.25` | Bonus relatif par niveau de Looting : chance × (1 + 0,25 × niveau) |
 | `drops.owner-protection-seconds` | entier | `10` | Durée pendant laquelle seul le tueur peut ramasser le spawner |
 | `drops.allow-creative-kills` | booléen | `false` | Les kills en créatif donnent-ils des spawners ? |
 | `drops.allowed-spawn-reasons` | liste | `NATURAL, CHUNK_GEN, PATROL, JOCKEY` | Raisons d'apparition qui autorisent un drop |

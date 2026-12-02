@@ -547,24 +547,24 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     </tbody></table></div>
 
   <h2>Raretés (provisoire)</h2>
-  <div class="table-wrap"><table><thead><tr><th>Rareté</th><th>Drop de base</th><th>Production niveau 1</th><th>Niveau 2</th><th>Niveau 3</th></tr></thead>
+  <p>Drop <strong>définitif</strong> : chaque mob éligible tué donne exactement un spawner de son type (100 %), quelle que soit sa rareté, sans effet de Looting. Les valeurs de production sont provisoires : l'équilibrage économique est en cours de révision.</p>
+  <div class="table-wrap"><table><thead><tr><th>Rareté</th><th>Production niveau 1</th><th>Niveau 2</th><th>Niveau 3</th></tr></thead>
     <tbody>
-      <tr><td>Common</td><td>2 %</td><td>5 $/min · 300 $/h</td><td>7,50 $/min</td><td>11,25 $/min</td></tr>
-      <tr><td>Uncommon</td><td>1 %</td><td>10 $/min · 600 $/h</td><td>15 $/min</td><td>22,50 $/min</td></tr>
-      <tr><td>Rare</td><td>0,5 %</td><td>25 $/min · 1 500 $/h</td><td>37,50 $/min</td><td>56,25 $/min</td></tr>
-      <tr><td>Epic</td><td>0,25 %</td><td>50 $/min · 3 000 $/h</td><td>75 $/min</td><td>112,50 $/min</td></tr>
-      <tr><td>Legendary</td><td>0,1 %</td><td>100 $/min · 6 000 $/h</td><td>150 $/min</td><td>225 $/min</td></tr>
-      <tr><td>Mythic</td><td>0,01 %</td><td>250 $/min · 15 000 $/h</td><td>375 $/min</td><td>562,50 $/min</td></tr>
+      <tr><td>Common</td><td>5 $/min · 300 $/h</td><td>7,50 $/min</td><td>11,25 $/min</td></tr>
+      <tr><td>Uncommon</td><td>10 $/min · 600 $/h</td><td>15 $/min</td><td>22,50 $/min</td></tr>
+      <tr><td>Rare</td><td>25 $/min · 1 500 $/h</td><td>37,50 $/min</td><td>56,25 $/min</td></tr>
+      <tr><td>Epic</td><td>50 $/min · 3 000 $/h</td><td>75 $/min</td><td>112,50 $/min</td></tr>
+      <tr><td>Legendary</td><td>100 $/min · 6 000 $/h</td><td>150 $/min</td><td>225 $/min</td></tr>
+      <tr><td>Mythic</td><td>250 $/min · 15 000 $/h</td><td>375 $/min</td><td>562,50 $/min</td></tr>
     </tbody></table></div>
 
   <h2>Configuration</h2>
   <p><code>plugins/SpawnerRush-Spawners/config.yml</code></p>
   <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
     <tbody>
-      <tr><td><code>rarities.&lt;RARETÉ&gt;</code></td><td>voir tableau</td><td>drop-chance (%), production-per-minute, color</td></tr>
+      <tr><td><code>rarities.&lt;RARETÉ&gt;</code></td><td>voir tableau</td><td>production-per-minute, color</td></tr>
       <tr><td><code>level-multiplier</code></td><td><code>1.5</code></td><td>Multiplicateur de production par niveau</td></tr>
-      <tr><td><code>mobs.&lt;TYPE&gt;</code></td><td>57 mobs</td><td>rarity obligatoire ; drop-chance et production-per-minute facultatifs. Un mob absent ne donne rien.</td></tr>
-      <tr><td><code>drops.looting-bonus-per-level</code></td><td><code>0.25</code></td><td>Chance × (1 + 0,25 × niveau de Looting)</td></tr>
+      <tr><td><code>mobs.&lt;TYPE&gt;</code></td><td>57 mobs</td><td>rarity obligatoire ; production-per-minute facultatif. Un mob listé donne un spawner à chaque kill éligible ; un mob absent ne donne rien.</td></tr>
       <tr><td><code>drops.owner-protection-seconds</code></td><td><code>10</code></td><td>Seul le tueur peut ramasser pendant ce délai</td></tr>
       <tr><td><code>drops.allow-creative-kills</code></td><td><code>false</code></td><td>Kills en créatif</td></tr>
       <tr><td><code>drops.allowed-spawn-reasons</code></td><td>NATURAL, CHUNK_GEN, PATROL, JOCKEY</td><td>Raisons d'apparition autorisées</td></tr>
@@ -733,7 +733,7 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
   <ol>
     <li>Un joueur tue un mob listé dans la configuration, apparu naturellement. Mobs de spawners, d'œufs, de reproduction, de commandes, golems construits, divisions de slime : aucun drop.</li>
     <li>Boss, raids et Trial Spawners : cas isolés, désactivés par défaut.</li>
-    <li>Chance = chance du mob × (1 + 0,25 × niveau de Looting). Exemple : 2 % avec Looting III → 3,5 %.</li>
+    <li>Chaque kill éligible donne exactement un spawner du type du mob (100 %), quelle que soit sa rareté. Looting n'a aucun effet.</li>
     <li>Le spawner tombe au sol. Pendant 10 secondes, seul le tueur peut le ramasser (ni joueur, ni mob, ni entonnoir).</li>
   </ol>
   <h2>Spawners : production</h2>
@@ -1019,7 +1019,7 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
     <tbody>
       <tr><td>S1–S7</td><td>Obtention admin, pose, menu, production, récupération, double clic, hors ligne</td></tr>
       <tr><td>S8–S11</td><td>Casse, pioche obligatoire, pas de production en objet, vol entre deux joueurs</td></tr>
-      <tr><td>S12–S15</td><td>Drop naturel, protection 10 s, exclusions, Looting</td></tr>
+      <tr><td>S12–S15</td><td>Drop naturel à 100 %, protection 10 s, exclusions, sans effet de Looting</td></tr>
       <tr><td>S16–S18</td><td>Fusion, fusion refusée, shift-clic</td></tr>
       <tr><td>S19–S24</td><td>Collecteur : pose, un par chunk, raccordement, collecte, autre joueur, vol</td></tr>
       <tr><td>S25–S29</td><td>Persistance, permissions, diagnostic, explosion, coupure MariaDB</td></tr>
@@ -1074,7 +1074,7 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
   <h2>Phase 2 · SR-Spawners &amp; Collectors <span class="pill wip">en test</span></h2>
   <ul class="check">
     <li class="done">Module indépendant spawnerrush-spawners</li>
-    <li class="done">Drop naturel, exclusions, Looting, protection 10 s</li>
+    <li class="done">Drop naturel à 100 %, exclusions, protection 10 s</li>
     <li class="done">Boss, raids, Trial Spawners isolés</li>
     <li class="done">Six raretés configurables</li>
     <li class="done">Production par horodatages (hors ligne, chunks déchargés)</li>
@@ -1105,7 +1105,7 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
   <h2>0.3.0 · Spawners et collecteurs <span class="pill wip">en test</span></h2>
   <p><strong>SR-Spawners</strong> (nouveau plugin)</p>
   <ul>
-    <li>Drop de spawners sur les mobs naturels, Looting, protection de 10 s, boss / raids / Trial Spawners isolés.</li>
+    <li>Drop de spawners sur les mobs naturels (100 % par kill éligible, sans Looting), protection de 10 s, boss / raids / Trial Spawners isolés.</li>
     <li>Six raretés configurables, production d'argent ×1,5 par niveau, calculée par horodatages.</li>
     <li>Menu temporaire et récupération sécurisée ; fusion en table de craft ; casse et vol.</li>
     <li>Collecteurs : un par chunk, raccordement automatique, collecte hors ligne, volables.</li>

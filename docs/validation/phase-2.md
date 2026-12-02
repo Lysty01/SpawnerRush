@@ -13,7 +13,7 @@
 | Élément | Détail |
 |---------|--------|
 | Nouveau module | `spawnerrush-spawners` (plugin `SpawnerRush-Spawners`), dépend de SR-Core et SR-Economy, sans dépendance circulaire |
-| Obtention | Drop sur les mobs apparus naturellement, chance par mob ou par rareté, bonus Looting relatif de 25 % par niveau, protection de 10 s pour le tueur, boss, raids et Trial Spawners isolés et désactivés |
+| Obtention | Drop sur les mobs apparus naturellement : exactement un spawner par kill éligible (100 %, règle définitive du 2026-12-02, sans bonus Looting), protection de 10 s pour le tueur, boss, raids et Trial Spawners isolés et désactivés |
 | Raretés | 6 raretés, valeurs du cahier des charges, toutes dans `config.yml` (surcharges possibles par mob) |
 | Production | Argent uniquement, ×1,5 par niveau, calculée à partir d'horodatages en base (hors ligne et chunks déchargés compris), aucune tâche de fond, aucun chunk chargé |
 | Menus | Spawner et collecteur : **menus fonctionnels temporaires**, 54 cases, emplacements configurables |
@@ -53,7 +53,7 @@
 |--------|------:|-----------------------|
 | SR-Core | 6 | Pool, transactions, migrations |
 | SR-Economy | 21 | Phase 1 + nouvelle API `depositUpTo` (plafond, historique, annulation avec l'appelant) |
-| SR-Spawners | 30 | Production (en ligne, hors ligne, 3 jours), niveaux, Looting, exclusions de drop, cas spéciaux, placement unique, position occupée, casse et vol, fusion (règles, conservation, concurrence), collecteurs (raccordement, SAME_OWNER, un par chunk, collecte, vol du collecteur, casse d'un spawner relié), limites techniques, redémarrage, coupure MariaDB, rechargement, journal, permissions |
+| SR-Spawners | 30 | Production (en ligne, hors ligne, 3 jours), niveaux, drop à 100 % sans Looting, exclusions de drop, cas spéciaux, placement unique, position occupée, casse et vol, fusion (règles, conservation, concurrence), collecteurs (raccordement, SAME_OWNER, un par chunk, collecte, vol du collecteur, casse d'un spawner relié), limites techniques, redémarrage, coupure MariaDB, rechargement, journal, permissions |
 
 Régression phase 1 : tous les tests de la phase 1 passent toujours.
 
@@ -85,10 +85,10 @@ Prérequis : arrêter le serveur (`stop`), relancer `start.bat`, vérifier dans 
 | S9 | Sans pioche | Casser à la main | Refusé : « You need a pickaxe » |
 | S10 | Pas de production en objet | Garder l'objet 3 min, le reposer | Argent identique à celui de la casse |
 | S11 | Vol | B casse le spawner de A, le repose, ouvre le menu | B est propriétaire ; B récupère l'argent ; A ne peut plus le récupérer |
-| S12 | Drop naturel | Tuer des mobs naturels (ex. `/srspawner give` pour tester ailleurs, ou monter temporairement `mobs.ZOMBIE.drop-chance: 100` puis `/srspawner reload`) | Un spawner tombe ; message « A Zombie Spawner dropped! » |
+| S12 | Drop naturel | Tuer plusieurs mobs naturels de raretés différentes (ex. zombie, araignée, enderman) | Chaque kill donne exactement un spawner du type du mob ; message « A Zombie Spawner dropped! » |
 | S13 | Protection 10 s | B tente de ramasser le spawner tombé du kill de A | Impossible pendant 10 s, puis possible |
-| S14 | Exclusions | Avec 100 % : tuer un zombie d'œuf (`spawn egg`), un mob de spawner vanilla, un animal issu de reproduction | Aucun spawner |
-| S15 | Looting | Comparer sans Looting et avec Looting III sur une chance réduite | Plus de drops avec Looting (aléatoire) |
+| S14 | Exclusions | Tuer un zombie d'œuf (`spawn egg`), un mob de spawner vanilla, un animal issu de reproduction | Aucun spawner |
+| S15 | Sans Looting | Tuer un mob naturel avec une épée Looting III | Exactement un spawner, comme sans Looting |
 | S16 | Fusion | `/srspawner give A zombie 1 2`, poser les 2 dans une table de craft | Aperçu « Zombie Spawner (level 2) » ; en le prenant : un spawner niveau 2, 450 $/h, argent additionné |
 | S17 | Fusion refusée | Zombie niveau 1 + Squelette niveau 1 ; ou niveau 1 + niveau 2 | Aucun résultat |
 | S18 | Fusion shift-clic | Refaire S16 en shift-clic | Un seul spawner niveau 2, grille vide |
@@ -133,7 +133,7 @@ Problèmes relevés puis corrigés :
 
 | Vérification | Résultat |
 |--------------|----------|
-| 68 tests automatisés, dont 11 de régression (clés de messages des 4 plugins, fusion des messages, SR-Spawn) | ✅ |
+| 70 tests automatisés, dont 13 de régression (clés de messages des 4 plugins, fusion des messages, SR-Spawn, drop à 100 % et anciennes clés de drop) | ✅ |
 | Démarrage : 10 plugins, aucune erreur | ✅ |
 | « Added 2 new key(s) to messages.yml (existing values kept) » pour SR-Economy et SR-Spawners | ✅ |
 | Drapeaux WorldGuard appliqués sur `__global__` du monde `spawn` | ✅ |

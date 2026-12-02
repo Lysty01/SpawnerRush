@@ -3,12 +3,15 @@ package fr.helix.spawnerrush.spawners;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import fr.helix.spawnerrush.spawners.model.Rarity;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
 import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -50,14 +53,58 @@ class ProductionTest {
         assertEquals(bd("16.875000"), s.perMinute("ZOMBIE", Rarity.COMMON, 4));
     }
 
+    /** Règle définitive (2026-12-02) : chaque mob éligible donne un spawner, quelle que soit sa rareté. */
     @Test
-    void lootingIncreasesDropChanceRelatively() {
-        assertEquals(0, bd("2").compareTo(Production.dropChance(bd("2"), 0, bd("0.25"))));
-        assertEquals(0, bd("2.5").compareTo(Production.dropChance(bd("2"), 1, bd("0.25"))));
-        assertEquals(0, bd("3.5").compareTo(Production.dropChance(bd("2"), 3, bd("0.25"))));
-        assertEquals(0, bd("100").compareTo(Production.dropChance(bd("90"), 3, bd("0.25"))), "capped at 100 %");
-        assertTrue(Production.rolls(bd("2"), 0.019));
-        assertFalse(Production.rolls(bd("2"), 0.02));
+    void everyConfiguredNaturalMobAlwaysDropsItsSpawner() {
+        SpawnersSettings s = defaults();
+        assertFalse(s.mobs().isEmpty());
+        for (String mob : s.mobs().keySet()) {
+            assertTrue(s.dropsSpawner(mob), mob);
+            if (!s.isBoss(mob)) {
+                assertTrue(Production.eligible(s, mob, "NATURAL"), mob + " must always drop when natural");
+            }
+        }
+        for (Rarity rarity : Rarity.values()) {
+            assertNotNull(s.rarity(rarity), "rarity kept for production and color: " + rarity);
+        }
+    }
+
+    /** Anciennes clés (drop-chance, looting-bonus-per-level) : ignorées, sans effet, avec un avertissement. */
+    @Test
+    void obsoleteDropKeysAreIgnoredWithAWarning() {
+        YamlConfiguration yml = defaultConfig();
+        yml.set("rarities.COMMON.drop-chance", 2.0);
+        yml.set("mobs.ZOMBIE.drop-chance", 0.0);
+        yml.set("drops.looting-bonus-per-level", 0.25);
+        List<String> warnings = new ArrayList<>();
+        Logger logger = Logger.getLogger("obsolete-keys-test");
+        logger.setUseParentHandlers(false);
+        logger.addHandler(new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                warnings.add(record.getMessage());
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        });
+        SpawnersSettings s = SpawnersSettings.from(yml, logger);
+        assertTrue(s.dropsSpawner("ZOMBIE"), "a drop-chance of 0 no longer prevents the drop");
+        assertTrue(Production.eligible(s, "ZOMBIE", "NATURAL"));
+        assertTrue(warnings.stream().anyMatch(w -> w.contains("no longer used")), "warning: " + warnings);
+        assertEquals(bd("5.000000"), s.perMinute("ZOMBIE", Rarity.COMMON, 1), "production unchanged");
+    }
+
+    /** Les valeurs de production et le multiplicateur de fusion ne changent pas (équilibrage en cours de révision). */
+    @Test
+    void productionValuesAreUnchanged() {
+        SpawnersSettings s = defaults();
+        assertEquals(0, bd("1.5").compareTo(s.levelMultiplier()));
     }
 
     @Test
@@ -70,15 +117,14 @@ class ProductionTest {
     void defaultConfigMatchesTheBrief() {
         SpawnersSettings s = defaults();
         String[][] expected = {
-                {"COMMON", "2.0", "5"}, {"UNCOMMON", "1.0", "10"}, {"RARE", "0.5", "25"},
-                {"EPIC", "0.25", "50"}, {"LEGENDARY", "0.1", "100"}, {"MYTHIC", "0.01", "250"}};
+                {"COMMON", "5"}, {"UNCOMMON", "10"}, {"RARE", "25"},
+                {"EPIC", "50"}, {"LEGENDARY", "100"}, {"MYTHIC", "250"}};
         for (String[] row : expected) {
             SpawnersSettings.RaritySettings r = s.rarity(Rarity.valueOf(row[0]));
-            assertEquals(0, bd(row[1]).compareTo(r.dropChance()), row[0]);
-            assertEquals(0, bd(row[2]).compareTo(r.productionPerMinute()), row[0]);
+            assertEquals(0, bd(row[1]).compareTo(r.productionPerMinute()), row[0]);
         }
-        assertEquals(0, bd("2.0").compareTo(s.dropChance("ZOMBIE")));
-        assertNull(s.dropChance("VILLAGER"), "unlisted mobs never drop");
+        assertTrue(s.dropsSpawner("ZOMBIE"));
+        assertFalse(s.dropsSpawner("VILLAGER"), "unlisted mobs never drop");
         assertNotNull(s.mob("ENDER_DRAGON"));
         assertTrue(s.isBoss("ENDER_DRAGON"));
         assertFalse(s.bossesEnabled() || s.raidEnabled() || s.trialSpawnerEnabled(), "special cases disabled by default");
@@ -95,10 +141,8 @@ class ProductionTest {
     @Test
     void perMobOverridesWin() {
         YamlConfiguration yml = defaultConfig();
-        yml.set("mobs.ZOMBIE.drop-chance", 7.5);
         yml.set("mobs.ZOMBIE.production-per-minute", 8);
         SpawnersSettings s = SpawnersSettings.from(yml, Logger.getLogger("test"));
-        assertEquals(0, bd("7.5").compareTo(s.dropChance("ZOMBIE")));
         assertEquals(bd("12.000000"), s.perMinute("ZOMBIE", Rarity.COMMON, 2));
         assertEquals(bd("5.000000"), s.perMinute("SKELETON", Rarity.COMMON, 1));
     }

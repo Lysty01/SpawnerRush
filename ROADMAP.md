@@ -33,7 +33,8 @@ Document vivant. Les éléments terminés passent dans le [CHANGELOG](CHANGELOG.
 
 ## Phase 2 — SR-Spawners & Collectors (en test)
 - [x] Module indépendant `spawnerrush-spawners`
-- [x] Obtention par drop naturel, exclusions, Looting, protection de 10 s
+- [x] Obtention par drop naturel (100 % par kill éligible, sans Looting), exclusions, protection de 10 s
+- [ ] Révision complète de l'équilibrage économique (production par rareté, multiplicateur de fusion)
 - [x] Boss, raids et Trial Spawners isolés et configurables
 - [x] Six raretés configurables (valeurs provisoires)
 - [x] Production d'argent par horodatages (hors ligne, chunks déchargés)

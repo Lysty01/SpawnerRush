@@ -41,16 +41,16 @@
 
 ## Spawners et collecteurs
 
-L'argent produit par les spawners est une **nouvelle source d'argent**. Les valeurs sont provisoires et seront équilibrées pendant les tests.
+L'argent produit par les spawners est une **nouvelle source d'argent**. Chaque mob naturel éligible tué donne exactement un spawner de son type (100 %, quelle que soit sa rareté, sans effet de Looting). Les valeurs de production ci-dessous sont **provisoires** : l'équilibrage économique est en cours de révision complète.
 
-| Rareté | Drop de base | Production niveau 1 | Niveau 2 | Niveau 3 |
-|--------|-------------:|--------------------:|---------:|---------:|
-| Common | 2 % | 5 $/min (300 $/h) | 7,50 $/min | 11,25 $/min |
-| Uncommon | 1 % | 10 $/min (600 $/h) | 15 $/min | 22,50 $/min |
-| Rare | 0,5 % | 25 $/min (1 500 $/h) | 37,50 $/min | 56,25 $/min |
-| Epic | 0,25 % | 50 $/min (3 000 $/h) | 75 $/min | 112,50 $/min |
-| Legendary | 0,1 % | 100 $/min (6 000 $/h) | 150 $/min | 225 $/min |
-| Mythic | 0,01 % | 250 $/min (15 000 $/h) | 375 $/min | 562,50 $/min |
+| Rareté | Production niveau 1 | Niveau 2 | Niveau 3 |
+|--------|--------------------:|---------:|---------:|
+| Common | 5 $/min (300 $/h) | 7,50 $/min | 11,25 $/min |
+| Uncommon | 10 $/min (600 $/h) | 15 $/min | 22,50 $/min |
+| Rare | 25 $/min (1 500 $/h) | 37,50 $/min | 56,25 $/min |
+| Epic | 50 $/min (3 000 $/h) | 75 $/min | 112,50 $/min |
+| Legendary | 100 $/min (6 000 $/h) | 150 $/min | 225 $/min |
+| Mythic | 250 $/min (15 000 $/h) | 375 $/min | 562,50 $/min |
 
 | Risque | Protection |
 |--------|------------|

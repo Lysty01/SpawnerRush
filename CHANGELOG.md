@@ -8,7 +8,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versions : [S
 Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; tests en jeu à faire (voir le [rapport de développement](docs/validation/phase-2.md)).
 
 ### Ajouté — SR-Spawners (nouveau plugin)
-- Obtention de spawners en tuant des mobs apparus naturellement : chance par mob ou par rareté, bonus Looting relatif (+25 % par niveau), protection de 10 s pour le tueur, exclusion des mobs de spawners, d'œufs, de reproduction, de commandes, etc.
+- Obtention de spawners en tuant des mobs apparus naturellement : exactement un spawner du type du mob à chaque kill éligible (100 %, quelle que soit la rareté, sans bonus Looting), protection de 10 s pour le tueur, exclusion des mobs de spawners, d'œufs, de reproduction, de commandes, etc.
 - Boss, raids et Trial Spawners isolés et désactivés par défaut.
 - Six raretés configurables (Common à Mythic), valeurs provisoires du cahier des charges, surcharges par mob.
 - Production d'argent uniquement, ×1,5 par niveau, calculée à partir d'horodatages persistants : hors ligne et chunks déchargés compris, sans tâche de fond ni chargement de chunk.
@@ -48,11 +48,17 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 ### Ajouté — SR-Core
 - `Messages.rawList` et `Messages.parse` pour les textes sur plusieurs lignes.
 
+### Modifié — règle de drop (définitive, 2026-12-02)
+- Le drop des spawners passe à 100 % pour tous les mobs naturels éligibles, indépendamment de leur rareté : chaque mob tué donne exactement un spawner de son type.
+- Le bonus Looting propre aux drops de spawners est supprimé.
+- `config.yml` : clés `drop-chance` (raretés et mobs) et `drops.looting-bonus-per-level` supprimées. Dans un ancien fichier, elles sont ignorées avec un avertissement au démarrage.
+- Inchangé : exclusion des mobs générés artificiellement, protection de 10 s, boss / raids / Trial Spawners désactivés, valeurs de production et multiplicateur de fusion (×1,5), en attente de la révision de l'équilibrage économique.
+
 ### Modifié
 - Les tests base de données des différents modules ne s'exécutent plus en parallèle (ils partagent la même base de test).
 
 ### Tests
-- 68 tests automatisés (57 + 11 de régression : clés de messages des 4 plugins, fusion des messages, SR-Spawn).
+- 70 tests automatisés (57 + 13 de régression : clés de messages des 4 plugins, fusion des messages, SR-Spawn, drop à 100 % et anciennes clés de drop).
 - 57 tests automatisés contre MariaDB, dont 30 pour SR-Spawners : concurrence (récupérations, poses, fusions), duplication, vol, collecteurs, limites, redémarrage, coupure MariaDB.
 - Démarrage vérifié sur Paper 1.21.11 avec LuckPerms, Vault et PlaceholderAPI.
 

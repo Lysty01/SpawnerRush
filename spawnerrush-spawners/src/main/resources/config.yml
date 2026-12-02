@@ -1,22 +1,24 @@
 # SpawnerRush Spawners & Collectors
-# ALL BALANCING VALUES BELOW ARE PROVISIONAL. They will be tuned during tests.
+# DROP RULE (final): every eligible mob killed by a player drops exactly ONE spawner of its type (100 %),
+# whatever its rarity. Looting has no effect on spawner drops.
+# PRODUCTION VALUES BELOW ARE PROVISIONAL: the economy balancing is being reviewed.
 # Use /srspawner reload after editing (production earned so far is settled with the old values first).
 
-# Base values per rarity. drop-chance is a percentage (2.0 = 2 %), production is money per minute at level 1.
+# Production per rarity: money per minute at level 1. The rarity also sets the display color.
 rarities:
-  COMMON:    { drop-chance: 2.0,  production-per-minute: 5,   color: "<gray>" }
-  UNCOMMON:  { drop-chance: 1.0,  production-per-minute: 10,  color: "<green>" }
-  RARE:      { drop-chance: 0.5,  production-per-minute: 25,  color: "<aqua>" }
-  EPIC:      { drop-chance: 0.25, production-per-minute: 50,  color: "<light_purple>" }
-  LEGENDARY: { drop-chance: 0.1,  production-per-minute: 100, color: "<gold>" }
-  MYTHIC:    { drop-chance: 0.01, production-per-minute: 250, color: "<red>" }
+  COMMON:    { production-per-minute: 5,   color: "<gray>" }
+  UNCOMMON:  { production-per-minute: 10,  color: "<green>" }
+  RARE:      { production-per-minute: 25,  color: "<aqua>" }
+  EPIC:      { production-per-minute: 50,  color: "<light_purple>" }
+  LEGENDARY: { production-per-minute: 100, color: "<gold>" }
+  MYTHIC:    { production-per-minute: 250, color: "<red>" }
 
 # Production multiplier per level: level 2 = x1.5, level 3 = x2.25, level 4 = x3.375...
 level-multiplier: 1.5
 
-# Mobs that can drop a spawner (Bukkit EntityType names). Mobs not listed never drop a spawner.
-# rarity is required. drop-chance (%) and production-per-minute are optional and override the rarity values.
-# Example: ZOMBIE: { rarity: COMMON, drop-chance: 3.0, production-per-minute: 6 }
+# Mobs that drop a spawner (Bukkit EntityType names): each eligible kill drops exactly one spawner of that type.
+# Mobs not listed never drop a spawner. rarity is required; production-per-minute is optional and overrides the rarity value.
+# Example: ZOMBIE: { rarity: COMMON, production-per-minute: 6 }
 mobs:
   # Common
   CHICKEN: { rarity: COMMON }
@@ -82,8 +84,7 @@ mobs:
   ENDER_DRAGON: { rarity: MYTHIC }
 
 drops:
-  # Looting bonus, relative: chance x (1 + 0.25 x looting level). Looting III on 2 % -> 3.5 %.
-  looting-bonus-per-level: 0.25
+  # Each eligible kill drops exactly one spawner (100 %, no Looting bonus).
   # Only the killer can pick up the spawner during this delay (seconds). Then anyone can.
   owner-protection-seconds: 10
   # Kills by players in creative mode never drop spawners.

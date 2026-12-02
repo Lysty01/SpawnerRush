@@ -17,12 +17,12 @@ import org.bukkit.configuration.ConfigurationSection;
 /** Réglages de SR-Spawners (config.yml). Aucune valeur d'équilibrage n'est codée en dur. */
 public final class SpawnersSettings {
 
-    /** Valeurs d'une rareté. {@code dropChance} est en pourcentage. */
-    public record RaritySettings(BigDecimal dropChance, BigDecimal productionPerMinute, String color) {
+    /** Valeurs d'une rareté. Le drop est toujours de 100 % : la rareté ne règle que la production et la couleur. */
+    public record RaritySettings(BigDecimal productionPerMinute, String color) {
     }
 
     /** Valeurs d'un type de mob. Les surcharges sont null si absentes. */
-    public record MobSettings(Rarity rarity, BigDecimal dropChance, BigDecimal productionPerMinute) {
+    public record MobSettings(Rarity rarity, BigDecimal productionPerMinute) {
     }
 
     /** Qui peut récupérer l'argent d'un spawner ou d'un collecteur posé. */
@@ -34,7 +34,6 @@ public final class SpawnersSettings {
     private final Map<Rarity, RaritySettings> rarities;
     private final Map<String, MobSettings> mobs;
     private final BigDecimal levelMultiplier;
-    private final BigDecimal lootingBonusPerLevel;
     private final int ownerProtectionSeconds;
     private final boolean allowCreativeKills;
     private final Set<String> allowedSpawnReasons;
@@ -52,14 +51,13 @@ public final class SpawnersSettings {
     private final BigDecimal maxStored;
 
     private SpawnersSettings(Map<Rarity, RaritySettings> rarities, Map<String, MobSettings> mobs, BigDecimal levelMultiplier,
-                             BigDecimal lootingBonusPerLevel, int ownerProtectionSeconds, boolean allowCreativeKills,
+                             int ownerProtectionSeconds, boolean allowCreativeKills,
                              Set<String> allowedSpawnReasons, boolean bossesEnabled, Set<String> bosses, boolean raidEnabled,
                              boolean trialSpawnerEnabled, boolean requirePickaxe, Set<String> disabledWorlds, ClaimAccess claimAccess, LinkMode linkMode,
                              String collectorMaterial, boolean protectDroppedItems, int maxLevel, BigDecimal maxStored) {
         this.rarities = rarities;
         this.mobs = mobs;
         this.levelMultiplier = levelMultiplier;
-        this.lootingBonusPerLevel = lootingBonusPerLevel;
         this.ownerProtectionSeconds = ownerProtectionSeconds;
         this.allowCreativeKills = allowCreativeKills;
         this.allowedSpawnReasons = allowedSpawnReasons;
@@ -83,10 +81,9 @@ public final class SpawnersSettings {
         for (Rarity rarity : Rarity.values()) {
             ConfigurationSection r = c.getConfigurationSection("rarities." + rarity.name());
             if (r == null) {
-                logger.warning("Missing rarities." + rarity.name() + " in config.yml, using 0% / $0.");
+                logger.warning("Missing rarities." + rarity.name() + " in config.yml, using $0.");
             }
             rarities.put(rarity, new RaritySettings(
-                    percent(r == null ? null : r.getString("drop-chance"), BigDecimal.ZERO),
                     positive(r == null ? null : r.getString("production-per-minute"), BigDecimal.ZERO),
                     r == null ? "<white>" : r.getString("color", "<white>")));
         }
@@ -105,18 +102,17 @@ public final class SpawnersSettings {
                     continue;
                 }
                 mobs.put(key.toUpperCase(Locale.ROOT), new MobSettings(rarity,
-                        m.isSet("drop-chance") ? percent(m.getString("drop-chance"), null) : null,
                         m.isSet("production-per-minute") ? positive(m.getString("production-per-minute"), null) : null));
             }
         }
 
+        warnObsoleteDropKeys(c, logger);
         Set<String> reasons = upper(c.getStringList("drops.allowed-spawn-reasons"));
         ClaimAccess access = parseEnum(ClaimAccess.class, c.getString("spawner.claim-access"), ClaimAccess.OWNER, logger);
         LinkMode linkMode = parseEnum(LinkMode.class, c.getString("collector.link-mode"), LinkMode.SAME_OWNER, logger);
 
         return new SpawnersSettings(rarities, mobs,
                 positive(c.getString("level-multiplier"), new BigDecimal("1.5")).max(BigDecimal.ONE),
-                positive(c.getString("drops.looting-bonus-per-level"), new BigDecimal("0.25")),
                 Math.max(0, c.getInt("drops.owner-protection-seconds", 10)),
                 c.getBoolean("drops.allow-creative-kills", false),
                 reasons,
@@ -163,23 +159,15 @@ public final class SpawnersSettings {
                 .setScale(6, RoundingMode.DOWN);
     }
 
-    /** Chance de drop (%) : surcharge du mob, sinon valeur de la rareté. Null si le mob ne drop pas. */
-    public BigDecimal dropChance(String mobType) {
-        MobSettings mob = mob(mobType);
-        if (mob == null) {
-            return null;
-        }
-        return mob.dropChance() != null ? mob.dropChance() : rarities.get(mob.rarity()).dropChance();
+    /** Le mob donne-t-il un spawner ? Tout mob listé dans `mobs` en donne un à chaque kill éligible (100 %). */
+    public boolean dropsSpawner(String mobType) {
+        return mob(mobType) != null;
     }
 
     // ------------------------------------------------------------------ accès
 
     public BigDecimal levelMultiplier() {
         return levelMultiplier;
-    }
-
-    public BigDecimal lootingBonusPerLevel() {
-        return lootingBonusPerLevel;
     }
 
     public int ownerProtectionSeconds() {
@@ -245,6 +233,21 @@ public final class SpawnersSettings {
 
     // ------------------------------------------------------------------ lecture
 
+    /**
+     * Depuis la décision définitive du 2026-12-02, chaque mob éligible donne un spawner à 100 % et Looting n'a plus
+     * d'effet. Les anciennes clés (drop-chance, looting-bonus-per-level) sont ignorées : on le signale une fois.
+     */
+    private static void warnObsoleteDropKeys(ConfigurationSection c, Logger logger) {
+        boolean obsolete = c.isSet("drops.looting-bonus-per-level");
+        for (String path : c.getKeys(true)) {
+            obsolete |= path.endsWith(".drop-chance");
+        }
+        if (obsolete) {
+            logger.warning("config.yml: 'drop-chance' and 'drops.looting-bonus-per-level' are no longer used. "
+                    + "Every eligible mob now drops exactly one spawner (100 %). You can remove these keys.");
+        }
+    }
+
     private static BigDecimal number(String raw, BigDecimal fallback) {
         try {
             return raw == null ? fallback : new BigDecimal(raw.trim());
@@ -256,11 +259,6 @@ public final class SpawnersSettings {
     private static BigDecimal positive(String raw, BigDecimal fallback) {
         BigDecimal value = number(raw, fallback);
         return value == null ? null : value.max(BigDecimal.ZERO);
-    }
-
-    private static BigDecimal percent(String raw, BigDecimal fallback) {
-        BigDecimal value = positive(raw, fallback);
-        return value == null ? null : value.min(BigDecimal.valueOf(100));
     }
 
     private static Set<String> upper(List<String> values) {

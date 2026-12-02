@@ -30,7 +30,7 @@
 1. Un joueur tue un mob listé dans `config.yml` (`mobs`).
 2. Le mob doit être apparu naturellement. Les mobs issus de spawners, d'œufs, de la reproduction, de commandes, de golems construits, de divisions de slime, etc. ne donnent rien.
 3. Cas isolés, désactivés par défaut : boss, mobs de raid, mobs de Trial Spawner.
-4. Chance = chance du mob (ou de sa rareté) × (1 + 0,25 × niveau de Looting), plafonnée à 100 %. Exemple : 2 % avec Looting III → 3,5 %.
+4. Chaque kill éligible donne **exactement un spawner** du type du mob (100 %), quelle que soit sa rareté. Looting n'a aucun effet sur ce drop. La rareté ne sert plus qu'à la production et à la couleur.
 5. Le spawner tombe au sol. Pendant 10 secondes, seul le tueur peut le ramasser (ni autre joueur, ni mob, ni entonnoir). Ensuite, n'importe qui peut le prendre.
 6. Le spawner est enregistré en base dès sa création, avec un identifiant unique.
 

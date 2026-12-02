@@ -8,12 +8,9 @@ import fr.helix.spawnerrush.spawners.SpawnersSettings;
 import fr.helix.spawnerrush.spawners.item.Items;
 import fr.helix.spawnerrush.spawners.model.Rarity;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService;
-import java.math.BigDecimal;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,7 +18,10 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 
-/** Drop d'un spawner quand un joueur tue un mob apparu naturellement. */
+/**
+ * Drop d'un spawner quand un joueur tue un mob apparu naturellement : exactement un spawner du type du mob,
+ * à chaque kill éligible (100 %, sans bonus Looting). Les mobs générés artificiellement restent exclus.
+ */
 public final class DropListener implements Listener {
 
     private final SpawnerRushSpawners plugin;
@@ -45,19 +45,13 @@ public final class DropListener implements Listener {
         if (!Production.eligible(settings, mob, entity.getEntitySpawnReason().name())) {
             return;
         }
-        int looting = killer.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.LOOTING);
-        BigDecimal chance = Production.dropChance(settings.dropChance(mob), looting, settings.lootingBonusPerLevel());
-        if (!Production.rolls(chance, ThreadLocalRandom.current().nextDouble())) {
-            return;
-        }
-
         Rarity rarity = settings.mob(mob).rarity();
         Location location = entity.getLocation();
         UUID killerId = killer.getUniqueId();
         String killerName = killer.getName();
         plugin.tasks().run(
                 () -> plugin.service().createSpawner(mob, rarity, 1, killerId, killerName, killerName,
-                        "DROP " + entity.getEntitySpawnReason() + " looting " + looting),
+                        "DROP " + entity.getEntitySpawnReason()),
                 result -> {
                     if (result.status() != SpawnerService.Status.SUCCESS) {
                         plugin.messages().send(killer, "error");
