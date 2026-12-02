@@ -89,9 +89,9 @@ Prérequis : arrêter le serveur (`stop`), relancer `start.bat`, vérifier dans 
 | S13 | Protection 10 s | B tente de ramasser le spawner tombé du kill de A | Impossible pendant 10 s, puis possible |
 | S14 | Exclusions | Tuer un zombie d'œuf (`spawn egg`), un mob de spawner vanilla, un animal issu de reproduction | Aucun spawner |
 | S15 | Sans Looting | Tuer un mob naturel avec une épée Looting III | Exactement un spawner, comme sans Looting |
-| S16 | Fusion | `/srspawner give A zombie 1 2`, poser les 2 dans une table de craft | Aperçu « Zombie Spawner (level 2) » ; en le prenant : un spawner niveau 2, 450 $/h, argent additionné |
-| S17 | Fusion refusée | Zombie niveau 1 + Squelette niveau 1 ; ou niveau 1 + niveau 2 | Aucun résultat |
-| S18 | Fusion shift-clic | Refaire S16 en shift-clic | Un seul spawner niveau 2, grille vide |
+| S16 | Fusion | `/srspawner give A zombie 1 2` : une pile de 2 ; la poser dans une table de craft ou dans la grille 2×2 de l'inventaire | Aperçu « Zombie Spawner (level 2) » ; en le prenant : un spawner niveau 2, 450 $/h, argent additionné |
+| S17 | Fusion refusée | Zombie niveau 1 + Squelette niveau 1 ; ou niveau 1 + niveau 2 | Aucun résultat, rien n'est consommé |
+| S18 | Fusion shift-clic | Pile de 10 zombies niveau 1 dans la grille, shift-clic sur le résultat | Une seule fusion : 8 restent dans la grille, un niveau 2 reçu (voir aussi ST1 à ST8)|
 | S19 | Collecteur | A : `/srcollector give A`, poser le collecteur dans un chunk avec des spawners de A | « N spawner(s) connected » ; menu spawner : « Connected to a collector » |
 | S20 | Un par chunk | Poser un second collecteur dans le même chunk | Refusé, collecteur rendu |
 | S21 | Raccordement auto | Poser un nouveau spawner de A dans le chunk | « connected to the collector of this chunk » |
@@ -160,3 +160,44 @@ Compte standard = sans opérateur, sans `spawn-builder` (`deop <pseudo>` et vér
 | SP17 | Données partagées | Inventaire, armure, seconde main, Ender Chest, XP, vie, faim, effet de potion ; aller-retour spawn ↔ world ↔ nether | Tout est identique ; aventure au spawn, survie ailleurs |
 | SP18 | Persistance | Se déconnecter, redémarrer le serveur, revenir | Données identiques |
 | SP19 | Messages | Poser un spawner puis un collecteur au spawn | « You cannot place spawners / collectors in this world. » avec le préfixe SR |
+
+## 8. Correctifs empilement et fusion (2026-12-02)
+
+Deux bugs bloquants signalés pendant les tests en jeu de la phase 2.
+
+### Causes exactes
+
+| Bug | Cause |
+|-----|-------|
+| Les spawners identiques ne s'empilaient pas | Chaque objet portait **son propre identifiant unique** (UUID) dans le PersistentDataContainer. Pour Minecraft, deux objets aux données différentes ne sont jamais « semblables » : ils ne s'empilent pas. Reproduit sur un vrai serveur Paper : deux zombies niveau 1 → 2 cases. |
+| La fusion ne donnait rien | (1) La fusion n'était acceptée que dans la **table de craft** : rien dans la grille 2×2 de l'inventaire. Or au spawn, WorldGuard interdit l'utilisation des tables de craft. (2) Chaque case devait contenir **un seul objet** : impossible de fusionner depuis une pile. (3) Niveau limité à 100 (`limits.max-level`). Aucune fusion n'apparaît dans `sr_spawner_events` pendant la session de test. |
+
+### Correctifs
+
+- **Empilement** : un spawner vide (moins de 0,01 $ récupérable) devient un objet sans identifiant, défini uniquement par son type, sa rareté et son niveau ; il s'empile jusqu'à 64. Un spawner qui contient de l'argent reste un objet unique.
+- **Sécurité conservée** : chaque spawner garde sa ligne en base (nouvel état `STACKED`, sans propriétaire). Chaque pose ou fusion d'un objet empilable consomme une ligne avec `SELECT … FOR UPDATE SKIP LOCKED` : une copie ne peut jamais créer plus de spawners qu'il n'en existe ; elle est refusée et retirée (`DUPLICATE_REJECTED`).
+- **Fusion** : table de craft et grille 2×2, depuis une pile ou deux cases, même type, rareté et niveau, rien d'autre dans la grille. Un clic = une fusion = exactement deux spawners retirés de la grille avant l'écriture en base, verrou par joueur. Résultat remis après validation en base ; joueur déconnecté : résultat déposé à sa position, réservé et protégé.
+- **Sans niveau maximum** : `limits.max-level` supprimé (signalé au démarrage s'il reste dans `config.yml`). La production d'un niveau très élevé est plafonnée à la limite technique de stockage (10^18 $). Équilibrage et multiplicateur ×1,5 **inchangés**.
+- **Migration** : migration 2 (index) sans modification des lignes existantes. Les anciens objets sont convertis à la connexion et à la fermeture d'inventaire : vides → empilables, avec de l'argent → uniques. Aucun spawner ni argent perdu.
+
+### Vérifications
+
+| Vérification | Résultat |
+|--------------|----------|
+| 84 tests automatisés (14 nouveaux : empilement, pose depuis une pile, copies, fusion depuis une pile, fusions concurrentes, conversion des anciens objets, migration, règles de la grille) | ✅ |
+| Vrai serveur Paper 1.21.11 isolé, joueur simulé envoyant de vrais paquets (clics, pose, casse), 36 vérifications | ✅ 36/36 (3 exécutions ; la première a montré une fusion plus lente que le délai de la sonde, sans erreur ni duplication) |
+| Détail Paper : empilement (2 → 1 case, 70 = 64 + 6), pas d'empilement entre niveaux, types ou raretés, spawner avec argent individuel, fusion par clic, shift-clic, touche numérique et Ctrl+Q (2 consommés à chaque fois, 8 niveau 1 consommés et 4 niveau 2 créés en base), combinaisons refusées, grille 2×2, argent conservé, déconnexion pendant la fusion, conversion des anciens objets, pose depuis une pile, copie refusée, casse | ✅ |
+| Déploiement sur le serveur de dev (JARs + `config.yml` sans `max-level`, sauvegarde dans `backups/`) | ✅ — redémarrage du serveur nécessaire |
+
+### Tests en jeu à faire
+
+| # | Test | Étapes | Attendu |
+|---|------|--------|---------|
+| ST1 | Empilement | Tuer plusieurs zombies naturels | Les spawners se rangent dans une seule case |
+| ST2 | Pas d'empilement | Zombie niveau 1 + niveau 2, zombie + squelette | Cases séparées |
+| ST3 | Argent | Poser un spawner, attendre, le casser sans récupérer | Objet individuel avec l'argent dans sa description |
+| ST4 | Fusion en pile | Pile de 10 zombies niveau 1 dans la grille 2×2 de l'inventaire, clic sur le résultat | 8 restent, un niveau 2 reçu |
+| ST5 | Shift-clic, touche numérique, Ctrl+Q | Sur le résultat | Une fusion par action, 2 consommés à chaque fois |
+| ST6 | Niveaux élevés | 2 × niveau 2 → niveau 3, puis 2 × niveau 3 → niveau 4 | Fonctionne sans limite |
+| ST7 | Anciens spawners | Se connecter avec des spawners obtenus avant ce correctif | Ils deviennent empilables (vides) ou restent individuels (avec argent) |
+| ST8 | Déconnexion | Lancer une fusion et se déconnecter aussitôt | À la reconnexion : résultat au sol à sa position, ramassable par soi seul, grille sans doublon |

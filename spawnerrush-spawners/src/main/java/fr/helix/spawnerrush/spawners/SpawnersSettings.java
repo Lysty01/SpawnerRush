@@ -47,14 +47,16 @@ public final class SpawnersSettings {
     private final LinkMode linkMode;
     private final String collectorMaterial;
     private final boolean protectDroppedItems;
-    private final int maxLevel;
     private final BigDecimal maxStored;
+
+    /** Exposant au-delà duquel la production dépasse toujours la limite de stockage (1,5^4096 ≈ 10^721). */
+    private static final int MAX_EXPONENT = 4096;
 
     private SpawnersSettings(Map<Rarity, RaritySettings> rarities, Map<String, MobSettings> mobs, BigDecimal levelMultiplier,
                              int ownerProtectionSeconds, boolean allowCreativeKills,
                              Set<String> allowedSpawnReasons, boolean bossesEnabled, Set<String> bosses, boolean raidEnabled,
                              boolean trialSpawnerEnabled, boolean requirePickaxe, Set<String> disabledWorlds, ClaimAccess claimAccess, LinkMode linkMode,
-                             String collectorMaterial, boolean protectDroppedItems, int maxLevel, BigDecimal maxStored) {
+                             String collectorMaterial, boolean protectDroppedItems, BigDecimal maxStored) {
         this.rarities = rarities;
         this.mobs = mobs;
         this.levelMultiplier = levelMultiplier;
@@ -71,7 +73,6 @@ public final class SpawnersSettings {
         this.linkMode = linkMode;
         this.collectorMaterial = collectorMaterial;
         this.protectDroppedItems = protectDroppedItems;
-        this.maxLevel = maxLevel;
         this.maxStored = maxStored;
     }
 
@@ -125,7 +126,6 @@ public final class SpawnersSettings {
                 access, linkMode,
                 c.getString("collector.block", "BEACON").toUpperCase(Locale.ROOT),
                 c.getBoolean("items.protect-dropped", true),
-                Math.max(1, c.getInt("limits.max-level", 100)),
                 positive(c.getString("limits.max-stored"), new BigDecimal("1000000000000000000")));
     }
 
@@ -154,9 +154,11 @@ public final class SpawnersSettings {
 
     /** Production par minute au niveau donné : base × multiplicateur^(niveau − 1). */
     public BigDecimal perMinute(String mobType, Rarity rarity, int level) {
-        int exponent = Math.max(0, Math.min(level, maxLevel) - 1);
-        return basePerMinute(mobType, rarity).multiply(levelMultiplier.pow(exponent, MathContext.DECIMAL64))
-                .setScale(6, RoundingMode.DOWN);
+        // Aucun niveau maximum. Au-delà de quelques centaines de niveaux, la production dépasse de loin la limite
+        // technique de stockage : l'exposant est borné pour garder un calcul instantané, puis le résultat est plafonné.
+        int exponent = Math.max(0, Math.min(level - 1, MAX_EXPONENT));
+        BigDecimal value = basePerMinute(mobType, rarity).multiply(levelMultiplier.pow(exponent, MathContext.DECIMAL64));
+        return value.min(maxStored).setScale(6, RoundingMode.DOWN);
     }
 
     /** Le mob donne-t-il un spawner ? Tout mob listé dans `mobs` en donne un à chaque kill éligible (100 %). */
@@ -223,10 +225,6 @@ public final class SpawnersSettings {
         return protectDroppedItems;
     }
 
-    public int maxLevel() {
-        return maxLevel;
-    }
-
     public BigDecimal maxStored() {
         return maxStored;
     }
@@ -245,6 +243,9 @@ public final class SpawnersSettings {
         if (obsolete) {
             logger.warning("config.yml: 'drop-chance' and 'drops.looting-bonus-per-level' are no longer used. "
                     + "Every eligible mob now drops exactly one spawner (100 %). You can remove these keys.");
+        }
+        if (c.isSet("limits.max-level")) {
+            logger.warning("config.yml: 'limits.max-level' is no longer used. Spawner levels have no maximum. You can remove this key.");
         }
     }
 

@@ -575,7 +575,7 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td><code>collector.block</code></td><td><code>BEACON</code></td><td>Bloc temporaire du collecteur</td></tr>
       <tr><td><code>collector.link-mode</code></td><td><code>SAME_OWNER</code></td><td>SAME_OWNER ou ANY</td></tr>
       <tr><td><code>items.protect-dropped</code></td><td><code>true</code></td><td>Objets au sol indestructibles et permanents</td></tr>
-      <tr><td><code>limits.max-level</code> / <code>limits.max-stored</code></td><td>100 / 10^18</td><td>Limites techniques (pas de gameplay)</td></tr>
+      <tr><td><code>limits.max-stored</code></td><td>10^18</td><td>Limite technique d'argent par objet (pas de gameplay). Pas de niveau maximum : <code>limits.max-level</code> est supprimé.</td></tr>
       <tr><td><code>menus.spawner</code> / <code>menus.collector</code></td><td>54 cases</td><td>Menus temporaires : taille et emplacements</td></tr>
     </tbody></table></div>
 
@@ -593,7 +593,7 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
   <h2>Base de données</h2>
   <div class="table-wrap"><table><thead><tr><th>Table</th><th>Contenu</th></tr></thead>
     <tbody>
-      <tr><td><code>sr_spawners</code></td><td>UUID, type, rareté, niveau, propriétaire, état (ITEM / PLACED / MERGED), position, argent DECIMAL(30,6), dernier calcul, collecteur</td></tr>
+      <tr><td><code>sr_spawners</code></td><td>UUID, type, rareté, niveau, propriétaire, état (ITEM / STACKED / PLACED / MERGED), position, argent DECIMAL(30,6), dernier calcul, collecteur</td></tr>
       <tr><td><code>sr_collectors</code></td><td>UUID, propriétaire, état, position, argent ; un seul par chunk</td></tr>
       <tr><td><code>sr_spawner_events</code></td><td>Journal de chaque opération</td></tr>
     </tbody></table></div>
@@ -702,7 +702,7 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     </tbody></table></div>
   <p>Mise en ligne : l'API reste sur 127.0.0.1, publiée par un proxy HTTPS (Caddy ou nginx, exemples dans <code>spawnerrush-webapi/deploy/</code>) ou un tunnel HTTPS. Le port 8765 n'est jamais ouvert. Protocole de tests réels : <code>docs/validation/webapi.md</code>.</p>
   <h2>Contrat de données</h2>
-  <p>L'API lit en lecture seule <code>sr_eco_accounts</code> (uuid, name, balance, created_at, updated_at), <code>sr_spawners</code> (rarity, state, level, owner_uuid) et <code>sr_collectors</code> (owner_uuid, state). Ces colonnes ne sont ni renommées ni supprimées sans prévenir l'équipe du site. Détail : <code>docs/developpement/contrat-donnees.md</code>.</p>
+  <p>L'API lit en lecture seule <code>sr_eco_accounts</code> (uuid, name, balance, created_at, updated_at), <code>sr_spawners</code> (rarity, state, level, owner_uuid ; état STACKED = spawner vide empilable, sans propriétaire) et <code>sr_collectors</code> (owner_uuid, state). Ces colonnes ne sont ni renommées ni supprimées sans prévenir l'équipe du site. Détail : <code>docs/developpement/contrat-donnees.md</code>.</p>
 </section>
 
 <section id="mecaniques" data-title="Mécaniques">
@@ -741,18 +741,25 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     <li>Production d'argent uniquement, aucun mob n'apparaît.</li>
     <li>Production × 1,5 à chaque niveau : 5 $ → 7,50 $ → 11,25 $ → 16,875 $ par minute.</li>
     <li>Calculée à partir de l'heure enregistrée en base : elle continue hors ligne et dans les chunks déchargés, sans charger aucun chunk.</li>
-    <li>Pas de plafond de jeu ; limites techniques : niveau 100, 10^18 $ par objet.</li>
+    <li>Pas de plafond de jeu ni de niveau maximum ; limite technique : 10^18 $ par objet.</li>
     <li>Un spawner sous forme d'objet ne produit rien.</li>
   </ul>
   <h2>Menu et récupération</h2>
   <p>Clic droit : type, rareté, niveau, production par heure, argent stocké, raccordement, bouton « Claim ». Le crédit du solde et la remise à zéro se font dans la même transaction : ni double clic, ni deux joueurs en même temps ne peuvent faire payer deux fois. Les fractions de centime restent dans le spawner.</p>
   <h2>Fusion</h2>
   <ol>
-    <li>Deux spawners du même type et du même niveau, seuls dans une table de craft.</li>
-    <li>Le résultat affiché est un aperçu du niveau supérieur.</li>
-    <li>En le prenant, la grille est vidée, puis la base vérifie et consomme les deux identifiants.</li>
+    <li>Deux spawners du même type, de la même rareté et du même niveau, seuls dans une table de craft ou dans la grille 2×2 de l'inventaire : une pile d'au moins 2, ou un dans deux cases.</li>
+    <li>Le résultat affiché est un aperçu du niveau supérieur : 2 × niveau 1 = niveau 2, 2 × niveau 2 = niveau 3, sans niveau maximum.</li>
+    <li>Chaque action (clic, shift-clic, touche numérique, Ctrl+Q) consomme exactement deux spawners ; le reste de la pile attend la fusion suivante.</li>
     <li>L'argent des deux est conservé, sans coût. Une copie ou un objet déjà utilisé fait échouer la fusion, et seuls les spawners valides sont rendus.</li>
   </ol>
+  <h2>Empilement</h2>
+  <ul>
+    <li>Les spawners vides du même type, de la même rareté et du même niveau s'empilent jusqu'à 64 ; les autres combinaisons jamais.</li>
+    <li>Un spawner qui contient de l'argent reste un objet individuel.</li>
+    <li>Sécurité : chaque spawner garde sa ligne en base (état STACKED). Poser ou fusionner un objet empilable consomme une ligne : une copie ne crée jamais de spawner en plus et elle est retirée.</li>
+    <li>Les anciens spawners sont convertis automatiquement à la connexion, sans perte.</li>
+  </ul>
   <h2>Casse et vol</h2>
   <ul>
     <li>Casse à la pioche : type, rareté, niveau et argent conservés.</li>
@@ -996,9 +1003,9 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
   <p class="lead">SR-Spawners &amp; Collectors : développé et testé automatiquement. Les tests en jeu restent à faire par le fondateur.</p>
 
   <div class="tiles">
-    <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">57 / 57</div><div class="d">Dont 30 pour SR-Spawners</div></div>
+    <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">84 / 84</div><div class="d">Projet complet ; + 36/36 sur vrai serveur Paper (empilement, fusion)</div></div>
     <div class="tile"><div class="k">DÉMARRAGE PAPER</div><div class="v">OK</div><div class="d">6 plugins, aucune erreur</div></div>
-    <div class="tile"><div class="k">TESTS EN JEU</div><div class="v">0 / 29</div><div class="d">À faire par le fondateur</div></div>
+    <div class="tile"><div class="k">TESTS EN JEU</div><div class="v">0 / 37</div><div class="d">S1–S29 et ST1–ST8, à faire par le fondateur</div></div>
   </div>
 
   <h2>Sécurité vérifiée par les tests</h2>
@@ -1006,7 +1013,9 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
     <tbody>
       <tr><td>Double récupération</td><td>20 récupérations simultanées → payé une fois</td></tr>
       <tr><td>Objet dupliqué</td><td>8 poses simultanées du même identifiant → 1 réussite ; objet déjà posé ou fusionné refusé</td></tr>
-      <tr><td>Fusion concurrente</td><td>8 fusions simultanées de la même paire → 1 réussite</td></tr>
+      <tr><td>Fusion concurrente</td><td>8 fusions simultanées de la même paire → 1 réussite ; fusions simultanées depuis une pile : jamais plus que les paires en base</td></tr>
+      <tr><td>Objet empilable copié</td><td>10 poses simultanées pour 3 spawners en base → 3 réussites ; copie retirée</td></tr>
+      <tr><td>Fusion sur vrai serveur Paper</td><td>Joueur simulé, vrais paquets : clic, shift-clic, touche numérique, Ctrl+Q → 2 consommés à chaque fois ; 36/36 vérifications</td></tr>
       <tr><td>Bloc copié</td><td>Casse à une autre position que celle en base refusée</td></tr>
       <tr><td>Coupure MariaDB</td><td>Erreur, aucune donnée modifiée</td></tr>
       <tr><td>Redémarrage</td><td>Données identiques, production comptée pendant l'arrêt</td></tr>
@@ -1020,7 +1029,8 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
       <tr><td>S1–S7</td><td>Obtention admin, pose, menu, production, récupération, double clic, hors ligne</td></tr>
       <tr><td>S8–S11</td><td>Casse, pioche obligatoire, pas de production en objet, vol entre deux joueurs</td></tr>
       <tr><td>S12–S15</td><td>Drop naturel à 100 %, protection 10 s, exclusions, sans effet de Looting</td></tr>
-      <tr><td>S16–S18</td><td>Fusion, fusion refusée, shift-clic</td></tr>
+      <tr><td>S16–S18</td><td>Fusion (table ou grille 2×2), fusion refusée, shift-clic</td></tr>
+      <tr><td>ST1–ST8</td><td>Correctifs du 2026-12-02 : empilement, pas d'empilement entre niveaux / types, spawner avec argent, fusion en pile, shift-clic et touches, niveaux élevés, anciens spawners, déconnexion</td></tr>
       <tr><td>S19–S24</td><td>Collecteur : pose, un par chunk, raccordement, collecte, autre joueur, vol</td></tr>
       <tr><td>S25–S29</td><td>Persistance, permissions, diagnostic, explosion, coupure MariaDB</td></tr>
     </tbody></table></div>
@@ -1107,7 +1117,8 @@ lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
   <ul>
     <li>Drop de spawners sur les mobs naturels (100 % par kill éligible, sans Looting), protection de 10 s, boss / raids / Trial Spawners isolés.</li>
     <li>Six raretés configurables, production d'argent ×1,5 par niveau, calculée par horodatages.</li>
-    <li>Menu temporaire et récupération sécurisée ; fusion en table de craft ; casse et vol.</li>
+    <li>Menu temporaire et récupération sécurisée ; fusion en table de craft ou grille 2×2, depuis une pile, sans niveau maximum ; casse et vol.</li>
+    <li>Corrigé (2026-12-02) : empilement des spawners vides jusqu'à 64 et fusion en jeu. Nouvel état STACKED (contrat de données). 84 tests automatisés.</li>
     <li>Collecteurs : un par chunk, raccordement automatique, collecte hors ligne, volables.</li>
     <li><code>/srspawner</code> et <code>/srcollector</code>, journal et diagnostic, point d'intégration SR-Factions.</li>
   </ul>

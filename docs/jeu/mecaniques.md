@@ -39,7 +39,7 @@
 - Un spawner posé produit de l'argent en continu, **sans faire apparaître de mob**.
 - Production par minute = production de base × 1,5^(niveau − 1). Niveau 1 : 5 $/min ; niveau 2 : 7,50 $ ; niveau 3 : 11,25 $ ; niveau 4 : 16,875 $.
 - La production est calculée à partir de l'heure du dernier calcul, enregistrée en base. Elle continue quand le propriétaire est déconnecté ou le chunk déchargé, et aucun chunk n'est chargé pour cela.
-- Pas de plafond de jeu. Des limites **techniques** existent : niveau 100 et 10^18 $ stockés par objet.
+- Pas de plafond de jeu ni de niveau maximum. Seule limite **technique** : 10^18 $ stockés par objet (la production d'un niveau très élevé est plafonnée à cette valeur).
 - Un spawner sous forme d'objet ne produit rien.
 
 ### Menu du spawner (temporaire)
@@ -50,17 +50,27 @@ La récupération crédite le solde du joueur (SR-Economy) dans la même transac
 
 ### Fusion
 
-1. Dans une table de craft, poser deux spawners du même type et du même niveau, seuls dans la grille.
-2. Le résultat affiché est un aperçu du spawner de niveau supérieur.
-3. En le prenant (clic, shift-clic, touche numérique…), les deux spawners sont retirés de la grille, puis la base vérifie et consomme leurs identifiants.
-4. Le nouveau spawner reçoit la somme de l'argent stocké des deux. Aucun coût supplémentaire.
-5. Si un des objets n'est pas valide (copie, déjà utilisé), la fusion est refusée et seuls les spawners encore valides sont rendus.
+1. Dans une table de craft **ou dans la grille 2×2 de l'inventaire**, poser deux spawners du même type, de la même rareté et du même niveau, seuls dans la grille : une pile d'au moins 2 dans une case, ou un spawner dans deux cases.
+2. Le résultat affiché est un aperçu du spawner de niveau supérieur : 2 × niveau 1 = 1 × niveau 2, 2 × niveau 2 = 1 × niveau 3, et ainsi de suite, **sans niveau maximum**.
+3. En le prenant (clic, shift-clic, touche numérique, touche de lâcher…), **exactement deux spawners** sont retirés de la grille, puis la base vérifie et consomme deux spawners. Un shift-clic ne fait qu'une fusion à la fois ; le reste de la pile reste dans la grille pour la suivante.
+4. Le nouveau spawner reçoit la somme de l'argent stocké des deux. Aucun coût supplémentaire. Vide, il s'empile avec les autres du même niveau.
+5. Types, raretés ou niveaux différents, ou tout autre objet dans la grille : aucun aperçu, rien n'est consommé.
+6. Si un des objets n'est pas valide (copie, déjà utilisé), la fusion est refusée et seuls les spawners encore valides sont rendus. Si le joueur se déconnecte pendant la fusion, le résultat est déposé à sa position, réservé à lui et protégé.
+
+Note : au spawn, WorldGuard interdit l'utilisation des tables de craft ; la grille 2×2 de l'inventaire fonctionne partout.
+
+### Empilement
+
+- Les spawners vides du même type, de la même rareté et du même niveau s'empilent jusqu'à 64.
+- Types, raretés ou niveaux différents ne s'empilent jamais.
+- Un spawner qui contient de l'argent reste un objet individuel ; il s'empilera une fois vidé (posé, argent récupéré, puis cassé).
+- Les anciens spawners (d'avant l'empilement) sont convertis automatiquement à la connexion, sans perte.
 
 Il n'y a pas de bouton d'amélioration dans le menu.
 
 ### Casse et vol
 
-- Un spawner se casse à la pioche (n'importe laquelle). Il redevient un objet qui garde son type, sa rareté, son niveau et son argent.
+- Un spawner se casse à la pioche (n'importe laquelle). Il redevient un objet qui garde son type, sa rareté, son niveau et son argent (objet empilable s'il est vide).
 - N'importe quel joueur peut casser le spawner d'un autre, le ramasser et le reposer : il en devient le propriétaire, et l'argent stocké peut être récupéré après la pose.
 - Les explosions ne détruisent pas les spawners et les collecteurs. Au sol, ils sont indestructibles (lave, cactus) et ne disparaissent pas.
 

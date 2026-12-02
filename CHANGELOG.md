@@ -45,6 +45,15 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 - Contournement des protections du spawn réservé à une permission dédiée (`worldguard.region.bypass.spawn`, groupe LuckPerms `spawn-builder`) : la permission `*` et le statut d'opérateur ne suffisent plus.
 - Réapparition au spawn officiel en l'absence de lit ou d'ancre valide (Multiverse-Core `respawn-world`).
 
+### Corrigé — empilement et fusion des spawners (tests en jeu, 2026-12-02)
+- Les spawners identiques ne s'empilaient pas. Cause : un identifiant unique (UUID) dans chaque objet. Les spawners vides (moins de 0,01 $) deviennent des objets sans identifiant, définis par leur type, leur rareté et leur niveau, empilables jusqu'à 64. Un spawner qui contient de l'argent reste individuel.
+- La fusion ne fonctionnait pas en jeu. Causes : table de craft seulement (interdite au spawn par WorldGuard), objets à l'unité seulement, niveau limité à 100. La fusion fonctionne désormais dans la table de craft et la grille 2×2, depuis une pile ou deux cases, sans niveau maximum ; chaque action consomme exactement deux spawners (clic, shift-clic, touche numérique, Ctrl+Q).
+- Sécurité : chaque spawner garde sa ligne en base. Poser ou fusionner un objet empilable consomme une ligne `STACKED` (`FOR UPDATE SKIP LOCKED`) : un objet copié ne crée jamais de spawner en plus, il est refusé et retiré.
+- Anciens objets convertis automatiquement à la connexion et à la fermeture d'inventaire, sans perte de spawner ni d'argent. Migration 2 : index `idx_sr_spawners_stack`.
+- `config.yml` : `limits.max-level` supprimé (signalé au démarrage s'il reste). Message `invalid-level` remplacé par `invalid-level-min`.
+- **Contrat de données** : nouvel état `STACKED` dans `sr_spawners.state` (spawner vide en inventaire, `owner_uuid` vide). Voir `docs/developpement/contrat-donnees.md`.
+- Inchangés : valeurs de production et multiplicateur ×1,5.
+
 ### Ajouté — SR-Core
 - `Messages.rawList` et `Messages.parse` pour les textes sur plusieurs lignes.
 
@@ -58,6 +67,7 @@ Phase 2 : SR-Spawners & Collectors. Développée et testée automatiquement ; te
 - Les tests base de données des différents modules ne s'exécutent plus en parallèle (ils partagent la même base de test).
 
 ### Tests
+- 84 tests automatisés, dont 14 de régression pour l'empilement et la fusion ; scénarios vérifiés sur un vrai serveur Paper avec un joueur simulé (36/36).
 - 70 tests automatisés (57 + 13 de régression : clés de messages des 4 plugins, fusion des messages, SR-Spawn, drop à 100 % et anciennes clés de drop).
 - 57 tests automatisés contre MariaDB, dont 30 pour SR-Spawners : concurrence (récupérations, poses, fusions), duplication, vol, collecteurs, limites, redémarrage, coupure MariaDB.
 - Démarrage vérifié sur Paper 1.21.11 avec LuckPerms, Vault et PlaceholderAPI.

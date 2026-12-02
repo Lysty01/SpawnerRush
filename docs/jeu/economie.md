@@ -56,11 +56,13 @@ L'argent produit par les spawners est une **nouvelle source d'argent**. Chaque m
 |--------|------------|
 | Double récupération (double clic, deux joueurs, deux serveurs) | Ligne du spawner verrouillée, remise à zéro et crédit du joueur dans la même transaction. Testé : 20 récupérations simultanées → payé une seule fois. |
 | Spawner ou collecteur dupliqué | L'identifiant ne peut être posé qu'une fois (ITEM → PLACED). Une copie est refusée et retirée. Testé : 8 poses simultanées du même identifiant → 1 réussite. |
-| Fusion avec une copie ou en double | Les deux identifiants sont consommés (MERGED) dans une transaction. Testé : 8 fusions simultanées de la même paire → 1 réussite. |
+| Fusion avec une copie ou en double | Les deux spawners sont consommés (MERGED) dans une transaction. Testé : 8 fusions simultanées de la même paire → 1 réussite ; fusions simultanées depuis une pile → jamais plus de fusions que de paires en base. |
+| Objet empilable copié | Les objets empilables n'ont pas d'identifiant, mais chaque pose ou fusion consomme une ligne `STACKED` en base. Testé : 10 poses simultanées pour 3 spawners en base → 3 réussites ; la copie est refusée et retirée. |
+| Shift-clic, touches numériques, crafts multiples | Une seule fusion par clic, exactement deux spawners consommés, verrou par joueur. Testé sur un vrai serveur Paper. |
 | Bloc copié en créatif | L'identifiant est retiré du bloc copié ; casser un bloc dont la position ne correspond pas à la base ne rend rien. |
 | Coupure MariaDB pendant une opération | Annulation complète : aucun argent, aucun objet, aucun bloc modifié. Testé. |
 | Crash du serveur | Production calculée à partir de l'heure enregistrée en base ; aucune donnée en mémoire seule. |
-| Montants énormes | Limites techniques : niveau 100, 10^18 $ stockés par objet ; dépôt plafonné au solde maximum du compte, le reste reste stocké. |
+| Montants énormes | Limite technique : 10^18 $ stockés par objet (pas de niveau maximum ; production plafonnée à cette valeur) ; dépôt plafonné au solde maximum du compte, le reste reste stocké. |
 | Fractions de centime | Conservées dans le spawner ou le collecteur, jamais arrondies vers le haut. |
 
 ## Traçabilité

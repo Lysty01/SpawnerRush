@@ -12,6 +12,7 @@ import fr.helix.spawnerrush.spawners.listener.BlockListener;
 import fr.helix.spawnerrush.spawners.listener.DropListener;
 import fr.helix.spawnerrush.spawners.listener.FusionListener;
 import fr.helix.spawnerrush.spawners.listener.ItemListener;
+import fr.helix.spawnerrush.spawners.listener.StackListener;
 import fr.helix.spawnerrush.spawners.menu.Menus;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService;
 import java.sql.SQLException;
@@ -78,6 +79,7 @@ public final class SpawnerRushSpawners extends JavaPlugin {
         pm.registerEvents(new BlockListener(this), this);
         pm.registerEvents(new FusionListener(this), this);
         pm.registerEvents(new ItemListener(this), this);
+        pm.registerEvents(new StackListener(this), this);
         pm.registerEvents(new Menus(this), this);
 
         register("srspawner", new AdminCommands(this, false));
@@ -133,10 +135,15 @@ public final class SpawnerRushSpawners extends JavaPlugin {
     /** Donne un objet ; s'il n'y a plus de place, il tombe aux pieds du joueur. */
     public void give(Player player, ItemStack stack) {
         if (!player.isOnline()) {
-            // Déconnecté pendant l'opération : l'objet tombe à sa dernière position plutôt que d'être perdu.
+            // Déconnecté pendant l'opération : l'objet tombe à sa dernière position, indestructible et réservé
+            // à ce joueur (personne d'autre, ni mob, ni entonnoir ne peut le prendre). Rien n'est perdu ni dupliqué.
             Location last = player.getLocation();
-            getLogger().warning(player.getName() + " left during an operation; item dropped at " + last.toVector());
-            last.getWorld().dropItem(last, stack);
+            getLogger().warning(player.getName() + " left during an operation; item kept for them at " + last.toVector());
+            Item item = last.getWorld().dropItem(last, stack);
+            item.setOwner(player.getUniqueId());
+            item.setInvulnerable(true);
+            item.setUnlimitedLifetime(true);
+            item.getPersistentDataContainer().set(items.protectUntilKey(), PersistentDataType.LONG, Long.MAX_VALUE);
             return;
         }
         player.getInventory().addItem(stack).values()

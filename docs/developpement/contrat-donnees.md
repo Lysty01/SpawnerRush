@@ -17,7 +17,7 @@ Ces tables et colonnes forment un **contrat** : elles ne sont ni renommées ni s
 | Colonne | Type / valeurs |
 |---------|----------------|
 | `balance` | `DECIMAL(19,2)`, toujours ≥ 0 |
-| `state` (spawners) | `ITEM`, `PLACED`, `MERGED` |
+| `state` (spawners) | `ITEM`, `STACKED`, `PLACED`, `MERGED` (`STACKED` ajouté pendant la PR #2 : spawner vide empilable, sans propriétaire) |
 | `state` (collecteurs) | `ITEM`, `PLACED` |
 | `rarity` | `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `MYTHIC` |
 | `level` | entier ≥ 1 |
@@ -27,6 +27,7 @@ Ces tables et colonnes forment un **contrat** : elles ne sont ni renommées ni s
 
 - Le site ne lit aucune autre table. Pour une nouvelle donnée, on la demande à l'équipe plugins, qui l'expose proprement.
 - Les tables de SR-Spawners n'existent qu'à partir de la version 0.3.0 : SR-WebAPI vérifie leur présence avant de les lire.
+- Un spawner à l'état `STACKED` est un spawner vide en inventaire, interchangeable avec les autres du même type, de la même rareté et du même niveau. Il n'a **pas de propriétaire** (`owner_uuid` vide) tant qu'il n'est pas posé. Pour compter les spawners existants, inclure `ITEM`, `STACKED` et `PLACED` ; `MERGED` correspond aux spawners consommés par une fusion.
 - Aucune donnée privée n'est exposée par l'API (pas d'historique de transactions, pas de positions de spawners).
 
 ## Organisation

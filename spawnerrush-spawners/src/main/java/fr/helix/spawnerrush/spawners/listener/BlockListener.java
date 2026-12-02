@@ -7,6 +7,7 @@ import fr.helix.spawnerrush.spawners.SpawnerRushSpawners;
 import fr.helix.spawnerrush.spawners.item.Items;
 import fr.helix.spawnerrush.spawners.model.BlockPos;
 import fr.helix.spawnerrush.spawners.model.SpawnerData;
+import fr.helix.spawnerrush.spawners.model.SpawnerKind;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService.Status;
 import java.util.Optional;
@@ -58,6 +59,11 @@ public final class BlockListener implements Listener {
         Block block = event.getBlockPlaced();
         Optional<UUID> spawnerId = items().spawnerId(hand);
         Optional<UUID> collectorId = items().collectorId(hand);
+        Optional<SpawnerKind> stack = items().stackKind(hand);
+        if (stack.isPresent()) {
+            placeStacked(event, stack.get());
+            return;
+        }
         if (spawnerId.isEmpty() && collectorId.isEmpty()) {
             // Bloc copié en créatif avec les données d'un vrai spawner : on retire l'identifiant.
             if (block.getType() == Material.SPAWNER || block.getType() == items().collectorMaterial()) {
@@ -129,6 +135,82 @@ public final class BlockListener implements Listener {
         }
     }
 
+    /**
+     * Pose depuis une pile de spawners vides : le bloc apparaît tout de suite (sans identifiant), puis la base consomme
+     * un spawner vide de cette sorte. La position reste réservée jusqu'à la réponse (personne ne peut casser le bloc).
+     */
+    private void placeStacked(BlockPlaceEvent event, SpawnerKind kind) {
+        Player player = event.getPlayer();
+        Block block = event.getBlockPlaced();
+        BlockPos pos = BlockPos.of(block);
+        if (!player.hasPermission(Permissions.SPAWNER_PLACE)) {
+            event.setCancelled(true);
+            plugin.messages().send(player, "no-permission");
+            return;
+        }
+        if (plugin.settings().placementDisabled(block.getWorld().getName())) {
+            event.setCancelled(true);
+            plugin.messages().send(player, "disabled-world-spawner");
+            return;
+        }
+        if (!plugin.policy().mayPlace(player, pos, false)) {
+            event.setCancelled(true);
+            plugin.messages().send(player, "cannot-place-here");
+            return;
+        }
+        UUID reservation = reservation(pos);
+        if (!plugin.tasks().acquire(reservation)) {
+            event.setCancelled(true);
+            return;
+        }
+        ItemStack refund = items().stackItem(kind, 1);
+        boolean creative = player.getGameMode() == GameMode.CREATIVE;
+        configureSpawner(block, kind.mobType(), null);
+
+        UUID playerId = player.getUniqueId();
+        String name = player.getName();
+        plugin.tasks().run(() -> plugin.service().placeStacked(kind, pos, playerId, name), result -> {
+            plugin.tasks().release(reservation);
+            boolean blockStillOurs = block.getType() == Material.SPAWNER && items().blockSpawnerId(block).isEmpty();
+            if (result.success()) {
+                SpawnerData s = result.spawner();
+                configureSpawner(block, s.mobType(), s.id());
+                plugin.messages().send(player, s.linked() ? "spawner-placed-linked" : "spawner-placed",
+                        value("mob", Items.mobName(s.mobType())), value("level", s.level()));
+                return;
+            }
+            if (blockStillOurs) {
+                block.setType(Material.AIR);
+            }
+            if (result.status() == Status.INVALID_STATE) {
+                // Plus aucun spawner vide de cette sorte en base : l'objet est une copie, il est confisqué.
+                plugin.messages().send(player, "invalid-item");
+                plugin.getLogger().warning(name + " tried to place a stacked " + kind + " spawner but none exists in the"
+                        + " database (duplicated item?) at " + pos + ". Item removed.");
+                plugin.tasks().run(() -> {
+                    plugin.service().logEvent(SpawnerService.SPAWNER, new UUID(0, 0), "DUPLICATE_REJECTED", name, pos,
+                            "stacked " + kind);
+                    return null;
+                }, ignored -> { }, ignored -> { });
+                return;
+            }
+            giveBack(player, refund, creative, block.getLocation());
+            plugin.messages().send(player, result.status() == Status.LOCATION_TAKEN ? "location-taken" : "error");
+        }, error -> {
+            plugin.tasks().release(reservation);
+            if (block.getType() == Material.SPAWNER && items().blockSpawnerId(block).isEmpty()) {
+                block.setType(Material.AIR);
+            }
+            giveBack(player, refund, creative, block.getLocation());
+            plugin.messages().send(player, "error");
+        });
+    }
+
+    /** Clé de réservation d'une position pendant une pose en cours. */
+    private static UUID reservation(BlockPos pos) {
+        return UUID.nameUUIDFromBytes(("place:" + pos).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     private void refusePlacement(Player player, Block block, UUID id, BlockPos pos, Status status, ItemStack refund,
                                  boolean creative, boolean collector) {
         removeIfTagged(block, id, collector);
@@ -192,7 +274,9 @@ public final class BlockListener implements Listener {
             spawner.setMaxNearbyEntities(0);
             spawner.update(true, false);
         }
-        items().tagSpawnerBlock(block, id);
+        if (id != null) {
+            items().tagSpawnerBlock(block, id);
+        }
     }
 
     // ================================================================== casse
@@ -200,6 +284,10 @@ public final class BlockListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
+        if (plugin.tasks().isBusy(reservation(BlockPos.of(block)))) {
+            event.setCancelled(true); // pose depuis une pile en cours de validation
+            return;
+        }
         Optional<UUID> spawnerId = items().blockSpawnerId(block);
         Optional<UUID> collectorId = items().blockCollectorId(block);
         if (spawnerId.isEmpty() && collectorId.isEmpty()) {

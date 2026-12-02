@@ -12,6 +12,7 @@ import fr.helix.spawnerrush.spawners.model.CollectorData;
 import fr.helix.spawnerrush.spawners.model.ObjectState;
 import fr.helix.spawnerrush.spawners.model.Rarity;
 import fr.helix.spawnerrush.spawners.model.SpawnerData;
+import fr.helix.spawnerrush.spawners.model.SpawnerKind;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -123,24 +124,44 @@ public final class SpawnerService {
 
     // ================================================================== spawners
 
-    /** Crée un spawner sous forme d'objet (drop d'un mob, fusion, commande admin). */
+    /**
+     * Crée un spawner vide, empilable (état STACKED) : drop d'un mob, commande admin.
+     * Aucun niveau maximum ; seul un niveau inférieur à 1 est refusé.
+     */
     public SpawnerResult createSpawner(String mobType, Rarity rarity, int level, UUID owner, String ownerName,
                                        String actor, String reason) {
-        if (level < 1 || level > settings.get().maxLevel()) {
+        if (level < 1) {
             return new SpawnerResult(Status.MAX_LEVEL, null);
         }
         UUID id = UUID.randomUUID();
         long now = clock.getAsLong();
         return guard(() -> tx(c -> {
-            insertSpawner(c, id, mobType, rarity, level, owner, ownerName, zero(), now);
+            insertSpawner(c, id, mobType, rarity, level, owner, ownerName, zero(), now, ObjectState.STACKED);
             event(c, SPAWNER, id, "CREATED", actor, null, null, reason + " " + mobType + " L" + level);
             return new SpawnerResult(Status.SUCCESS, lockSpawner(c, id));
         }), r -> new SpawnerResult(r, null));
     }
 
+    /** Crée {@code count} spawners vides identiques en une transaction (tout ou rien). Renvoie le nombre créé. */
+    public int createStacked(SpawnerKind kind, int count, UUID owner, String ownerName, String actor, String reason) {
+        if (kind.level() < 1 || count < 1) {
+            return 0;
+        }
+        long now = clock.getAsLong();
+        return guard(() -> tx(c -> {
+            for (int i = 0; i < count; i++) {
+                UUID id = UUID.randomUUID();
+                insertSpawner(c, id, kind.mobType(), kind.rarity(), kind.level(), owner, ownerName, zero(), now, ObjectState.STACKED);
+                event(c, SPAWNER, id, "CREATED", actor, null, null, reason + " " + kind.mobType() + " L" + kind.level());
+            }
+            return count;
+        }), r -> 0);
+    }
+
     /**
-     * Pose un spawner. Refusé si l'identifiant n'est pas à l'état ITEM (objet dupliqué, déjà posé, fusionné).
-     * S'il existe un collecteur compatible dans le chunk, le spawner s'y relie et son argent y est transféré.
+     * Pose un spawner unique (objet avec identifiant). Refusé si l'identifiant n'est pas à l'état ITEM
+     * (objet dupliqué, déjà posé, fusionné). S'il existe un collecteur compatible dans le chunk,
+     * le spawner s'y relie et son argent y est transféré.
      */
     public SpawnerResult place(UUID id, BlockPos pos, UUID player, String playerName) {
         long now = clock.getAsLong();
@@ -150,41 +171,72 @@ public final class SpawnerService {
                 if (s == null) {
                     return new SpawnerResult(Status.NOT_FOUND, null);
                 }
-                if (s.state() != ObjectState.ITEM) {
+                if (s.state() != ObjectState.ITEM && s.state() != ObjectState.STACKED) {
                     return new SpawnerResult(Status.INVALID_STATE, s);
                 }
-                if (positionTaken(c, pos)) {
-                    return new SpawnerResult(Status.LOCATION_TAKEN, s);
-                }
-                CollectorData collector = lockCollectorInChunk(c, pos);
-                boolean link = collector != null && canLink(collector, player);
-                BigDecimal stored = s.stored();
-                if (link) {
-                    updateCollectorStored(c, collector.id(), Production.capped(collector.stored(), stored, max()));
-                    event(c, COLLECTOR, collector.id(), "LINKED", playerName, collector.pos(), stored, "spawner " + id);
-                    stored = zero();
-                }
-                try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE sr_spawners SET state = 'PLACED', world = ?, x = ?, y = ?, z = ?, chunk_x = ?, chunk_z = ?,"
-                                + " owner_uuid = ?, owner_name = ?, stored = ?, last_update = ?, collector_id = ?"
-                                + " WHERE id = ? AND state = 'ITEM'")) {
-                    setPosWithChunk(ps, 1, pos);
-                    ps.setString(7, player.toString());
-                    ps.setString(8, name(playerName));
-                    ps.setBigDecimal(9, stored);
-                    ps.setLong(10, now);
-                    setUuid(ps, 11, link ? collector.id() : null);
-                    ps.setString(12, id.toString());
-                    ps.executeUpdate();
-                }
-                event(c, SPAWNER, id, "PLACED", playerName, pos, stored, link ? "linked to collector " + collector.id() : null);
-                return new SpawnerResult(Status.SUCCESS, lockSpawner(c, id));
+                return placeLocked(c, s, pos, player, playerName, now);
             });
         } catch (SQLIntegrityConstraintViolationException e) {
             return new SpawnerResult(Status.LOCATION_TAKEN, null);
         } catch (SQLException e) {
             return error("place spawner " + id, e, r -> new SpawnerResult(r, null));
         }
+    }
+
+    /**
+     * Pose un spawner vide depuis un objet empilable : une ligne STACKED de ce type est consommée.
+     * S'il n'en reste aucune, l'objet ne correspond à aucun spawner réel (objet dupliqué) : INVALID_STATE.
+     */
+    public SpawnerResult placeStacked(SpawnerKind kind, BlockPos pos, UUID player, String playerName) {
+        long now = clock.getAsLong();
+        try {
+            return tx(c -> {
+                List<SpawnerData> pool = lockStacked(c, kind, 1, List.of());
+                if (pool.isEmpty()) {
+                    return new SpawnerResult(Status.INVALID_STATE, null);
+                }
+                return placeLocked(c, pool.get(0), pos, player, playerName, now);
+            });
+        } catch (SQLIntegrityConstraintViolationException e) {
+            return new SpawnerResult(Status.LOCATION_TAKEN, null);
+        } catch (SQLException e) {
+            return error("place stacked spawner " + kind, e, r -> new SpawnerResult(r, null));
+        }
+    }
+
+    /** Pose d'un spawner déjà verrouillé (ITEM ou STACKED). */
+    private SpawnerResult placeLocked(Connection c, SpawnerData s, BlockPos pos, UUID player, String playerName, long now)
+            throws SQLException {
+        UUID id = s.id();
+        if (positionTaken(c, pos)) {
+            return new SpawnerResult(Status.LOCATION_TAKEN, s);
+        }
+        CollectorData collector = lockCollectorInChunk(c, pos);
+        boolean link = collector != null && canLink(collector, player);
+        BigDecimal stored = s.stored();
+        if (link) {
+            updateCollectorStored(c, collector.id(), Production.capped(collector.stored(), stored, max()));
+            event(c, COLLECTOR, collector.id(), "LINKED", playerName, collector.pos(), stored, "spawner " + id);
+            stored = zero();
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "UPDATE sr_spawners SET state = 'PLACED', world = ?, x = ?, y = ?, z = ?, chunk_x = ?, chunk_z = ?,"
+                        + " owner_uuid = ?, owner_name = ?, stored = ?, last_update = ?, collector_id = ?"
+                        + " WHERE id = ? AND state = ?")) {
+            setPosWithChunk(ps, 1, pos);
+            ps.setString(7, player.toString());
+            ps.setString(8, name(playerName));
+            ps.setBigDecimal(9, stored);
+            ps.setLong(10, now);
+            setUuid(ps, 11, link ? collector.id() : null);
+            ps.setString(12, id.toString());
+            ps.setString(13, s.state().name());
+            if (ps.executeUpdate() != 1) {
+                throw new SQLException("Spawner " + id + " changed state during placement");
+            }
+        }
+        event(c, SPAWNER, id, "PLACED", playerName, pos, stored, link ? "linked to collector " + collector.id() : null);
+        return new SpawnerResult(Status.SUCCESS, lockSpawner(c, id));
     }
 
     /**
@@ -208,12 +260,16 @@ public final class SpawnerService {
             } else {
                 stored = Production.capped(stored, produced, max());
             }
+            // Vide : il rejoint les spawners empilables. Avec de l'argent : il reste un objet unique qui le conserve.
+            ObjectState after = isEmpty(stored) ? ObjectState.STACKED : ObjectState.ITEM;
             try (PreparedStatement ps = c.prepareStatement(
-                    "UPDATE sr_spawners SET state = 'ITEM', world = NULL, x = NULL, y = NULL, z = NULL, chunk_x = NULL,"
-                            + " chunk_z = NULL, stored = ?, last_update = ?, collector_id = NULL WHERE id = ?")) {
-                ps.setBigDecimal(1, stored);
-                ps.setLong(2, now);
-                ps.setString(3, id.toString());
+                    "UPDATE sr_spawners SET state = ?, world = NULL, x = NULL, y = NULL, z = NULL, chunk_x = NULL,"
+                            + " chunk_z = NULL, stored = ?, last_update = ?, collector_id = NULL"
+                            + (after == ObjectState.STACKED ? ", owner_uuid = NULL, owner_name = NULL" : "") + " WHERE id = ?")) {
+                ps.setString(1, after.name());
+                ps.setBigDecimal(2, stored);
+                ps.setLong(3, now);
+                ps.setString(4, id.toString());
                 ps.executeUpdate();
             }
             event(c, SPAWNER, id, "BROKEN", actor, s.pos(), stored,
@@ -266,54 +322,142 @@ public final class SpawnerService {
         return result;
     }
 
-    /**
-     * Fusionne deux spawners objets de même type et même niveau en un spawner du niveau suivant.
-     * Les deux identifiants sont consommés définitivement (MERGED) et l'argent est additionné.
-     */
+    /** Un spawner à fusionner : soit un objet unique (identifiant), soit un objet empilable (type, rareté, niveau). */
+    public record MergeInput(UUID id, SpawnerKind kind) {
+        public static MergeInput unique(UUID id) {
+            return new MergeInput(Objects.requireNonNull(id), null);
+        }
+
+        public static MergeInput stacked(SpawnerKind kind) {
+            return new MergeInput(null, Objects.requireNonNull(kind));
+        }
+    }
+
+    /** Fusion de deux spawners uniques (objets avec identifiant). */
     public MergeResult merge(UUID first, UUID second, UUID player, String playerName) {
-        if (first.equals(second)) {
+        return merge(List.of(MergeInput.unique(first), MergeInput.unique(second)), player, playerName);
+    }
+
+    /**
+     * Fusionne exactement deux spawners de même type, même rareté et même niveau en un spawner du niveau suivant,
+     * sans niveau maximum. Les deux spawners sont consommés définitivement (MERGED) et l'argent est additionné.
+     * Le résultat est empilable (STACKED) s'il ne contient pas d'argent, sinon c'est un objet unique (ITEM).
+     *
+     * <p>Un objet empilable consomme une ligne STACKED de ce type : s'il n'y en a pas assez, l'objet est une copie
+     * (INVALID_STATE) et rien n'est consommé. {@code returnable} liste les spawners encore valides à rendre.
+     */
+    public MergeResult merge(List<MergeInput> inputs, UUID player, String playerName) {
+        if (inputs.size() != 2) {
+            return new MergeResult(Status.MISMATCH, null, List.of());
+        }
+        List<UUID> ids = inputs.stream().map(MergeInput::id).filter(Objects::nonNull)
+                .sorted(java.util.Comparator.comparing(UUID::toString)).toList();
+        if (ids.size() == 2 && ids.get(0).equals(ids.get(1))) {
             return new MergeResult(Status.MISMATCH, null, List.of());
         }
         long now = clock.getAsLong();
         return guard(() -> tx(c -> {
-            UUID low = first.toString().compareTo(second.toString()) < 0 ? first : second;
-            UUID high = low.equals(first) ? second : first;
-            SpawnerData a = lockSpawner(c, low);
-            SpawnerData b = lockSpawner(c, high);
             List<SpawnerData> valid = new ArrayList<>();
-            if (a != null && a.state() == ObjectState.ITEM) {
-                valid.add(a);
+            boolean missing = false;
+            for (UUID id : ids) { // verrous dans l'ordre des identifiants
+                SpawnerData s = lockSpawner(c, id);
+                if (s != null && (s.state() == ObjectState.ITEM || s.state() == ObjectState.STACKED)) {
+                    valid.add(s);
+                } else {
+                    missing = true;
+                }
             }
-            if (b != null && b.state() == ObjectState.ITEM) {
-                valid.add(b);
+            java.util.Map<SpawnerKind, Integer> needed = new java.util.LinkedHashMap<>();
+            inputs.stream().filter(i -> i.kind() != null).forEach(i -> needed.merge(i.kind(), 1, Integer::sum));
+            for (var entry : needed.entrySet()) {
+                List<SpawnerData> pool = lockStacked(c, entry.getKey(), entry.getValue(), ids);
+                valid.addAll(pool);
+                missing |= pool.size() < entry.getValue();
             }
-            if (valid.size() < 2) {
+            if (missing) {
                 return new MergeResult(Status.INVALID_STATE, null, valid);
             }
-            if (!a.mobType().equals(b.mobType()) || a.level() != b.level()) {
+            SpawnerData a = valid.get(0);
+            SpawnerData b = valid.get(1);
+            if (!a.mobType().equals(b.mobType()) || a.rarity() != b.rarity() || a.level() != b.level()) {
                 return new MergeResult(Status.MISMATCH, null, valid);
             }
-            if (a.level() + 1 > settings.get().maxLevel()) {
-                return new MergeResult(Status.MAX_LEVEL, null, valid);
+            if (a.level() == Integer.MAX_VALUE) {
+                return new MergeResult(Status.MAX_LEVEL, null, valid); // limite du type entier, inatteignable en jeu
             }
             UUID id = UUID.randomUUID();
             BigDecimal stored = Production.capped(a.stored(), b.stored(), max());
-            try (PreparedStatement ps = c.prepareStatement(
-                    "UPDATE sr_spawners SET state = 'MERGED', merged_into = ? WHERE id IN (?, ?) AND state = 'ITEM'")) {
+            try (PreparedStatement ps = c.prepareStatement("UPDATE sr_spawners SET state = 'MERGED', merged_into = ?"
+                    + " WHERE id IN (?, ?) AND state IN ('ITEM', 'STACKED')")) {
                 ps.setString(1, id.toString());
-                ps.setString(2, low.toString());
-                ps.setString(3, high.toString());
+                ps.setString(2, a.id().toString());
+                ps.setString(3, b.id().toString());
                 if (ps.executeUpdate() != 2) {
-                    throw new SQLException("Merge lost a race on " + low + " / " + high);
+                    throw new SQLException("Merge lost a race on " + a.id() + " / " + b.id());
                 }
             }
-            insertSpawner(c, id, a.mobType(), a.rarity(), a.level() + 1, player, playerName, stored, now);
-            String details = "merged " + low + " + " + high;
-            event(c, SPAWNER, low, "MERGED", playerName, null, a.stored(), "into " + id);
-            event(c, SPAWNER, high, "MERGED", playerName, null, b.stored(), "into " + id);
+            ObjectState state = isEmpty(stored) ? ObjectState.STACKED : ObjectState.ITEM;
+            insertSpawner(c, id, a.mobType(), a.rarity(), a.level() + 1, player, playerName, stored, now, state);
+            String details = "merged " + a.id() + " + " + b.id();
+            event(c, SPAWNER, a.id(), "MERGED", playerName, null, a.stored(), "into " + id);
+            event(c, SPAWNER, b.id(), "MERGED", playerName, null, b.stored(), "into " + id);
             event(c, SPAWNER, id, "CREATED", playerName, null, stored, details + " L" + (a.level() + 1));
             return new MergeResult(Status.SUCCESS, lockSpawner(c, id), List.of());
         }), r -> new MergeResult(r, null, List.of()));
+    }
+
+    /**
+     * Compatibilité avec les anciens objets (un identifiant par objet, avant l'empilement) : un spawner ITEM sans
+     * argent passe à l'état STACKED pour être remplacé par un objet empilable. Ceux qui contiennent de l'argent,
+     * ou qui ne sont pas à l'état ITEM (copies), ne changent pas. Renvoie l'état final de chaque identifiant trouvé.
+     */
+    public java.util.Map<UUID, SpawnerData> stackLegacy(List<UUID> ids, String actor) {
+        if (ids.isEmpty()) {
+            return java.util.Map.of();
+        }
+        return guard(() -> tx(c -> {
+            java.util.Map<UUID, SpawnerData> result = new java.util.HashMap<>();
+            for (UUID id : ids.stream().distinct().sorted(java.util.Comparator.comparing(UUID::toString)).toList()) {
+                SpawnerData s = lockSpawner(c, id);
+                if (s == null) {
+                    continue;
+                }
+                if (s.state() == ObjectState.ITEM && isEmpty(s.stored())) {
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "UPDATE sr_spawners SET state = 'STACKED', owner_uuid = NULL, owner_name = NULL WHERE id = ? AND state = 'ITEM'")) {
+                        ps.setString(1, id.toString());
+                        ps.executeUpdate();
+                    }
+                    event(c, SPAWNER, id, "STACKED", actor, null, s.stored(), "old item converted to a stackable item");
+                    s = lockSpawner(c, id);
+                }
+                result.put(id, s);
+            }
+            return result;
+        }), r -> {
+            throw new IllegalStateException("Could not convert old spawner items: " + r);
+        });
+    }
+
+    /** Nombre de spawners vides (empilables) de ce type en circulation. */
+    public int countStacked(SpawnerKind kind) throws SQLException {
+        return database.withConnection(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM sr_spawners"
+                    + " WHERE state = 'STACKED' AND mob_type = ? AND rarity = ? AND level = ?")) {
+                ps.setString(1, kind.mobType());
+                ps.setString(2, kind.rarity().name());
+                ps.setInt(3, kind.level());
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1);
+                }
+            }
+        });
+    }
+
+    /** Un spawner est « vide » (empilable) s'il ne contient pas au moins un centime récupérable. */
+    public static boolean isEmpty(BigDecimal stored) {
+        return Production.claimable(stored).signum() == 0;
     }
 
     public Optional<SpawnerView> viewSpawner(UUID id) throws SQLException {
@@ -341,7 +485,7 @@ public final class SpawnerService {
     public List<SpawnerData> spawnersOf(UUID owner, int limit, int offset) throws SQLException {
         return database.withConnection(c -> {
             try (PreparedStatement ps = c.prepareStatement("SELECT " + SPAWNER_COLUMNS
-                    + " FROM sr_spawners WHERE owner_uuid = ? AND state <> 'MERGED' ORDER BY created_at, id LIMIT ? OFFSET ?")) {
+                    + " FROM sr_spawners WHERE owner_uuid = ? AND state NOT IN ('MERGED', 'STACKED') ORDER BY created_at, id LIMIT ? OFFSET ?")) {
                 ps.setString(1, owner.toString());
                 ps.setInt(2, limit);
                 ps.setInt(3, offset);
@@ -770,18 +914,48 @@ public final class SpawnerService {
     }
 
     private void insertSpawner(Connection c, UUID id, String mobType, Rarity rarity, int level, UUID owner,
-                               String ownerName, BigDecimal stored, long now) throws SQLException {
+                               String ownerName, BigDecimal stored, long now, ObjectState state) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("INSERT INTO sr_spawners"
-                + " (id, mob_type, rarity, level, owner_uuid, owner_name, state, stored, last_update) VALUES (?, ?, ?, ?, ?, ?, 'ITEM', ?, ?)")) {
+                + " (id, mob_type, rarity, level, owner_uuid, owner_name, state, stored, last_update) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
             ps.setString(1, id.toString());
             ps.setString(2, mobType);
             ps.setString(3, rarity.name());
             ps.setInt(4, level);
-            setUuid(ps, 5, owner);
-            ps.setString(6, name(ownerName));
-            ps.setBigDecimal(7, stored);
-            ps.setLong(8, now);
+            // Un spawner vide (STACKED) n'appartient à personne tant qu'il n'est pas posé.
+            boolean stacked = state == ObjectState.STACKED;
+            setUuid(ps, 5, stacked ? null : owner);
+            ps.setString(6, stacked ? null : name(ownerName));
+            ps.setString(7, state.name());
+            ps.setBigDecimal(8, stored);
+            ps.setLong(9, now);
             ps.executeUpdate();
+        }
+    }
+
+    /**
+     * Verrouille jusqu'à {@code count} spawners vides de ce type. SKIP LOCKED : deux poses ou fusions simultanées
+     * prennent des lignes différentes au lieu de s'attendre.
+     */
+    private List<SpawnerData> lockStacked(Connection c, SpawnerKind kind, int count, List<UUID> exclude) throws SQLException {
+        String notIn = exclude.isEmpty() ? "" : " AND id NOT IN (" + String.join(", ", java.util.Collections.nCopies(exclude.size(), "?")) + ")";
+        try (PreparedStatement ps = c.prepareStatement("SELECT " + SPAWNER_COLUMNS + " FROM sr_spawners"
+                + " WHERE state = 'STACKED' AND mob_type = ? AND rarity = ? AND level = ?" + notIn
+                + " ORDER BY id LIMIT ? FOR UPDATE SKIP LOCKED")) {
+            int i = 1;
+            ps.setString(i++, kind.mobType());
+            ps.setString(i++, kind.rarity().name());
+            ps.setInt(i++, kind.level());
+            for (UUID id : exclude) {
+                ps.setString(i++, id.toString());
+            }
+            ps.setInt(i, count);
+            List<SpawnerData> list = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(spawner(rs));
+                }
+            }
+            return list;
         }
     }
 

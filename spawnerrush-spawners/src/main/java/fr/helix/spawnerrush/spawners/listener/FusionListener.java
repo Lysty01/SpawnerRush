@@ -2,15 +2,19 @@ package fr.helix.spawnerrush.spawners.listener;
 
 import static fr.helix.spawnerrush.core.message.Messages.value;
 
+import fr.helix.spawnerrush.spawners.FusionPlan;
 import fr.helix.spawnerrush.spawners.Permissions;
 import fr.helix.spawnerrush.spawners.SpawnerRushSpawners;
-import fr.helix.spawnerrush.spawners.SpawnersSettings;
 import fr.helix.spawnerrush.spawners.item.Items;
-import fr.helix.spawnerrush.spawners.model.Rarity;
 import fr.helix.spawnerrush.spawners.model.SpawnerData;
+import fr.helix.spawnerrush.spawners.model.SpawnerKind;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService;
+import fr.helix.spawnerrush.spawners.storage.SpawnerService.MergeInput;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -19,52 +23,56 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Fusion de deux spawners dans une table de craft.
+ * Fusion de deux spawners identiques dans une grille de craft (table de craft ou grille 2×2 de l'inventaire).
  *
- * <p>L'objet affiché en résultat est un simple aperçu sans identifiant. Au clic (normal, shift, touche numérique,
- * touche Q…), le clic est annulé, les deux spawners sont retirés de la grille immédiatement, puis la base vérifie
- * et consomme leurs identifiants dans une transaction. Le nouveau spawner n'est donné qu'après le commit.
+ * <p>L'objet affiché en résultat est un simple aperçu, sans identifiant. Au clic sur le résultat (normal, shift,
+ * touche numérique, touche Q, double clic…), le clic est annulé et exactement deux spawners sont retirés de la grille
+ * tout de suite. La base vérifie et consomme ces deux spawners dans une transaction ; le nouveau spawner n'est donné
+ * qu'après le commit. Une seule fusion à la fois par joueur. En cas de refus ou d'erreur, seuls les spawners encore
+ * valides en base sont rendus.
  */
 public final class FusionListener implements Listener {
 
     private final SpawnerRushSpawners plugin;
+    /** Joueurs dont une fusion est en cours (thread principal uniquement). */
+    private final Set<UUID> fusing = new HashSet<>();
 
     public FusionListener(SpawnerRushSpawners plugin) {
         this.plugin = plugin;
     }
 
-    private record Pair(UUID first, UUID second, ItemStack firstItem, ItemStack secondItem, String mob, int level) {
+    private static boolean isGrid(CraftingInventory inventory) {
+        return inventory.getType() == InventoryType.WORKBENCH || inventory.getType() == InventoryType.CRAFTING;
     }
 
-    /** Deux spawners seuls dans la grille, même type, même niveau, identifiants différents, un exemplaire chacun. */
-    private Pair pair(ItemStack[] matrix) {
+    /** Plan de fusion pour la grille actuelle, ou null. */
+    private FusionPlan plan(ItemStack[] matrix) {
         Items items = plugin.items();
-        List<ItemStack> present = new ArrayList<>();
-        for (ItemStack item : matrix) {
-            if (item != null && item.getType() != Material.AIR) {
-                present.add(item);
+        List<FusionPlan.Cell> cells = new ArrayList<>();
+        for (int slot = 0; slot < matrix.length; slot++) {
+            ItemStack item = matrix[slot];
+            if (item == null || item.getType() == Material.AIR) {
+                continue;
+            }
+            Optional<SpawnerKind> stack = items.stackKind(item);
+            Optional<UUID> id = items.spawnerId(item);
+            if (stack.isPresent()) {
+                cells.add(FusionPlan.Cell.stack(slot, item.getAmount(), stack.get()));
+            } else if (id.isPresent() && items.spawnerMob(item).isPresent()) {
+                cells.add(FusionPlan.Cell.unique(slot, item.getAmount(), id.get(), items.spawnerMob(item).get(),
+                        items.spawnerRarity(item), items.spawnerLevel(item)));
+            } else {
+                cells.add(FusionPlan.Cell.other(slot, item.getAmount()));
             }
         }
-        if (present.size() != 2 || present.stream().anyMatch(i -> i.getAmount() != 1)) {
-            return null;
-        }
-        ItemStack a = present.get(0);
-        ItemStack b = present.get(1);
-        UUID idA = items.spawnerId(a).orElse(null);
-        UUID idB = items.spawnerId(b).orElse(null);
-        String mob = items.spawnerMob(a).orElse(null);
-        int level = items.spawnerLevel(a);
-        if (idA == null || idB == null || idA.equals(idB) || mob == null
-                || !mob.equals(items.spawnerMob(b).orElse(null)) || level != items.spawnerLevel(b) || level < 1) {
-            return null;
-        }
-        return new Pair(idA, idB, a.clone(), b.clone(), mob, level);
+        return FusionPlan.of(cells);
     }
 
     private boolean containsOurs(ItemStack[] matrix) {
@@ -83,15 +91,17 @@ public final class FusionListener implements Listener {
         if (!containsOurs(matrix)) {
             return;
         }
-        Pair pair = inventory.getType() == InventoryType.WORKBENCH ? pair(matrix) : null;
-        SpawnersSettings settings = plugin.settings();
-        if (pair == null || pair.level() + 1 > settings.maxLevel()) {
-            inventory.setResult(null); // nos objets ne servent à aucune autre recette
-            return;
+        FusionPlan plan = isGrid(inventory) ? plan(matrix) : null;
+        // Nos objets ne servent à aucune autre recette.
+        inventory.setResult(plan == null ? null
+                : plugin.items().fusionPreview(plan.mob(), plan.rarity(), plan.resultLevel()));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getInventory() instanceof CraftingInventory && plugin.items().isFusionPreview(event.getOldCursor())) {
+            event.setCancelled(true);
         }
-        SpawnersSettings.MobSettings mob = settings.mob(pair.mob());
-        Rarity rarity = mob == null ? Rarity.COMMON : mob.rarity();
-        inventory.setResult(plugin.items().fusionPreview(pair.mob(), rarity, pair.level() + 1));
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -99,7 +109,11 @@ public final class FusionListener implements Listener {
         if (!(event.getInventory() instanceof CraftingInventory inventory)) {
             return;
         }
-        if (event.getAction() == InventoryAction.COLLECT_TO_CURSOR && plugin.items().isFusionPreview(event.getCursor())) {
+        if (plugin.items().isFusionPreview(event.getCursor())) {
+            event.setCancelled(true); // l'aperçu ne doit jamais circuler (filet de sécurité)
+            return;
+        }
+        if (event.getAction() == InventoryAction.COLLECT_TO_CURSOR && plugin.items().isFusionPreview(event.getCurrentItem())) {
             event.setCancelled(true);
             return;
         }
@@ -114,28 +128,51 @@ public final class FusionListener implements Listener {
             plugin.messages().send(player, "no-permission");
             return;
         }
-        Pair pair = inventory.getType() == InventoryType.WORKBENCH ? pair(inventory.getMatrix()) : null;
-        if (pair == null) {
+        UUID playerId = player.getUniqueId();
+        if (fusing.contains(playerId)) {
+            return; // une fusion est déjà en cours : clics répétés ignorés
+        }
+        FusionPlan plan = isGrid(inventory) ? plan(inventory.getMatrix()) : null;
+        if (plan == null) {
             inventory.setResult(null);
             return;
         }
-        if (!plugin.tasks().acquire(pair.first())) {
-            return;
+        List<UUID> ids = plan.inputs().stream().map(MergeInput::id).filter(id -> id != null).toList();
+        List<UUID> acquired = new ArrayList<>();
+        for (UUID id : ids) {
+            if (!plugin.tasks().acquire(id)) {
+                acquired.forEach(plugin.tasks()::release);
+                return;
+            }
+            acquired.add(id);
         }
-        if (!plugin.tasks().acquire(pair.second())) {
-            plugin.tasks().release(pair.first());
-            return;
+        fusing.add(playerId);
+
+        // Consommation immédiate et exacte : deux spawners quittent la grille avant toute réponse de la base.
+        ItemStack[] matrix = inventory.getMatrix();
+        List<ItemStack> taken = new ArrayList<>();
+        for (FusionPlan.Take take : plan.takes()) {
+            ItemStack item = matrix[take.slot()];
+            ItemStack part = item.clone();
+            part.setAmount(take.amount());
+            taken.add(part);
+            int left = item.getAmount() - take.amount();
+            if (left <= 0) {
+                matrix[take.slot()] = null;
+            } else {
+                item.setAmount(left);
+            }
         }
-        // Consommation immédiate : la grille est vidée avant toute réponse de la base.
-        inventory.setMatrix(new ItemStack[inventory.getMatrix().length]);
-        inventory.setResult(null);
+        inventory.setMatrix(matrix);
         plugin.getServer().getScheduler().runTask(plugin, player::updateInventory);
 
-        UUID playerId = player.getUniqueId();
         String name = player.getName();
-        plugin.tasks().run(() -> plugin.service().merge(pair.first(), pair.second(), playerId, name), result -> {
-            plugin.tasks().release(pair.first());
-            plugin.tasks().release(pair.second());
+        Runnable done = () -> {
+            fusing.remove(playerId);
+            acquired.forEach(plugin.tasks()::release);
+        };
+        plugin.tasks().run(() -> plugin.service().merge(plan.inputs(), playerId, name), result -> {
+            done.run();
             switch (result.status()) {
                 case SUCCESS -> {
                     SpawnerData s = result.result();
@@ -144,8 +181,7 @@ public final class FusionListener implements Listener {
                             value("level", s.level()), value("stored", plugin.items().money(s.stored())));
                 }
                 case ERROR -> {
-                    plugin.give(player, pair.firstItem());
-                    plugin.give(player, pair.secondItem());
+                    taken.forEach(item -> plugin.give(player, item)); // rien n'a changé en base
                     plugin.messages().send(player, "error");
                 }
                 default -> {
@@ -154,16 +190,14 @@ public final class FusionListener implements Listener {
                     plugin.messages().send(player, result.status() == SpawnerService.Status.MISMATCH
                             ? "fusion-mismatch" : "fusion-invalid");
                     if (result.returnable().size() < 2) {
-                        plugin.getLogger().warning(name + " tried to merge invalid spawner items " + pair.first()
-                                + " / " + pair.second() + " (" + result.status() + ").");
+                        plugin.getLogger().warning(name + " tried to merge invalid spawner items " + plan.inputs()
+                                + " (" + result.status() + "). " + (2 - result.returnable().size()) + " item(s) confiscated.");
                     }
                 }
             }
         }, error -> {
-            plugin.tasks().release(pair.first());
-            plugin.tasks().release(pair.second());
-            plugin.give(player, pair.firstItem());
-            plugin.give(player, pair.secondItem());
+            done.run();
+            taken.forEach(item -> plugin.give(player, item));
             plugin.messages().send(player, "error");
         });
     }

@@ -59,7 +59,10 @@ public final class SpawnersSchema {
                             + "details VARCHAR(255) NULL,"
                             + "created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),"
                             + "INDEX idx_sr_spawner_events_object (object_id, id)"
-                            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"));
+                            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"),
+            // v2 : spawners vides empilables (état STACKED). Les lignes existantes ne changent pas.
+            Migration.of(2,
+                    "CREATE INDEX IF NOT EXISTS idx_sr_spawners_stack ON sr_spawners (state, mob_type, rarity, level)"));
 
     private SpawnersSchema() {
     }

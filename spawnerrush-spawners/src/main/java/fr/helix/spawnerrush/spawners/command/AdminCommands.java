@@ -9,6 +9,7 @@ import fr.helix.spawnerrush.spawners.item.Items;
 import fr.helix.spawnerrush.spawners.model.BlockPos;
 import fr.helix.spawnerrush.spawners.model.CollectorData;
 import fr.helix.spawnerrush.spawners.model.SpawnerData;
+import fr.helix.spawnerrush.spawners.model.SpawnerKind;
 import fr.helix.spawnerrush.spawners.storage.SpawnerService;
 import java.math.BigDecimal;
 import java.time.ZoneId;
@@ -107,8 +108,8 @@ public final class AdminCommands implements TabExecutor {
                 }
                 int level = args.length > 3 ? Integer.parseInt(args[3]) : 1;
                 int amount = args.length > 4 ? Integer.parseInt(args[4]) : 1;
-                if (level < 1 || level > plugin.settings().maxLevel()) {
-                    send(sender, "invalid-level", value("max", plugin.settings().maxLevel()));
+                if (level < 1) {
+                    send(sender, "invalid-level-min");
                     return;
                 }
                 giveSpawners(sender, target, mob, level, Math.max(1, Math.min(64, amount)));
@@ -121,19 +122,14 @@ public final class AdminCommands implements TabExecutor {
     private void giveSpawners(CommandSender sender, Player target, String mob, int level, int amount) {
         var rarity = plugin.settings().mob(mob).rarity();
         String actor = sender.getName();
-        plugin.tasks().run(() -> {
-            List<SpawnerData> created = new ArrayList<>();
-            for (int i = 0; i < amount; i++) {
-                SpawnerService.SpawnerResult r = plugin.service().createSpawner(mob, rarity, level,
-                        target.getUniqueId(), target.getName(), actor, "ADMIN_GIVE by " + actor);
-                if (r.success()) {
-                    created.add(r.spawner());
-                }
+        SpawnerKind kind = new SpawnerKind(mob, rarity, level);
+        // Spawners vides : N spawners créés en base dans une transaction, donnés en une pile d'objets identiques.
+        plugin.tasks().run(() -> plugin.service().createStacked(kind, amount, target.getUniqueId(), target.getName(),
+                actor, "ADMIN_GIVE by " + actor), created -> {
+            if (created > 0) {
+                plugin.give(target, plugin.items().stackItem(kind, created));
             }
-            return created;
-        }, created -> {
-            created.forEach(s -> plugin.give(target, plugin.items().spawnerItem(s)));
-            send(sender, created.size() == amount ? "spawner-given" : "error", value("amount", created.size()),
+            send(sender, created == amount ? "spawner-given" : "error", value("amount", created),
                     value("mob", Items.mobName(mob)), value("level", level), value("player", target.getName()));
         }, error -> send(sender, "error"));
     }

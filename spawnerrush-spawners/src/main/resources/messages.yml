@@ -45,6 +45,16 @@ item:
       - "<gray>Stored: <gold><stored>"
       - ""
       - "<dark_gray>ID <id>"
+  # Empty spawners: identical items that stack up to 64 (same type, rarity and level).
+  spawner-stack:
+    name: "<rarity_color><mob> Spawner"
+    lore:
+      - "<gray>Rarity: <rarity_color><rarity>"
+      - "<gray>Level: <white><level>"
+      - "<gray>Production: <gold><per_hour></gold><gray>/hour"
+      - ""
+      - "<dark_gray>Empty spawner. Merge two identical"
+      - "<dark_gray>spawners in a crafting grid to level up."
   fusion:
     name: "<rarity_color><mob> Spawner <white>(level <level>)"
     lore:
@@ -114,7 +124,7 @@ usage-collector: "<prefix><gray>Usage: <white>/<label> give <player> [amount]</w
 player-offline: "<prefix><red><white><player></white> must be online to receive items."
 player-unknown: "<prefix><red>Player <white><player></white> has never joined the server."
 unknown-mob: "<prefix><red>Unknown or not configured mob: <white><mob>"
-invalid-level: "<prefix><red>Level must be between 1 and <max>."
+invalid-level-min: "<prefix><red>Level must be 1 or more."
 invalid-number: "<prefix><red>Invalid number."
 invalid-id: "<prefix><red>Invalid ID (full UUID expected)."
 look-at-block: "<prefix><red>Look at a spawner or collector, or give its ID."

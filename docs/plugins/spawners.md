@@ -88,7 +88,6 @@ Anciennes clés supprimées le 2026-12-02 : `drop-chance` (raretés et mobs) et 
 | `collector.block` | matériau | `BEACON` | Bloc temporaire du collecteur (doit avoir une entité de bloc) |
 | `collector.link-mode` | `SAME_OWNER` / `ANY` | `SAME_OWNER` | Spawners reliés automatiquement : ceux du propriétaire du collecteur, ou tous |
 | `items.protect-dropped` | booléen | `true` | Spawners et collecteurs au sol indestructibles et sans disparition |
-| `limits.max-level` | entier | `100` | Limite **technique** de niveau (anti-dépassement numérique) |
 | `limits.max-stored` | décimal | `10^18` | Limite **technique** d'argent stocké par objet |
 | `menus.spawner` / `menus.collector` | taille, emplacements | 54 cases | Menus temporaires |
 
@@ -115,11 +114,27 @@ Aucun pour l'instant.
 
 | Table | Contenu |
 |-------|---------|
-| `sr_spawners` | Un spawner : UUID, type, rareté, niveau, propriétaire, état (`ITEM`, `PLACED`, `MERGED`), position et chunk, argent stocké (DECIMAL(30,6)), date du dernier calcul (ms), collecteur relié, spawner issu d'une fusion |
+| `sr_spawners` | Un spawner : UUID, type, rareté, niveau, propriétaire, état (`ITEM` objet unique, `STACKED` objet vide empilable, `PLACED`, `MERGED`), position et chunk, argent stocké (DECIMAL(30,6)), date du dernier calcul (ms), collecteur relié, spawner issu d'une fusion |
 | `sr_collectors` | Un collecteur : UUID, propriétaire, état, position, argent stocké. Unicité par chunk. |
 | `sr_spawner_events` | Journal de toutes les opérations : objet, action, auteur, position, montant, détails, date |
 
-Contraintes : argent ≥ 0, niveau ≥ 1, une seule position par objet, un seul collecteur par chunk.
+Contraintes : argent ≥ 0, niveau ≥ 1, une seule position par objet, un seul collecteur par chunk. Index `idx_sr_spawners_stack (state, mob_type, rarity, level)` (migration 2) pour retrouver rapidement les spawners empilés.
+
+## Empilement et identifiants
+
+Un spawner **vide** (moins de 0,01 $ récupérable) devient un objet empilable, jusqu'à 64 : l'objet ne porte plus d'identifiant, seulement le type, la rareté et le niveau (`spawner_stack`, `spawner_mob`, `spawner_rarity`, `spawner_level` dans le PersistentDataContainer). Deux spawners vides identiques donnent donc exactement le même objet, et Minecraft les empile.
+
+La sécurité ne repose plus sur l'objet mais sur la base : chaque spawner garde sa ligne dans `sr_spawners`, à l'état `STACKED`. Poser ou fusionner un objet empilable **consomme une ligne** `STACKED` du même type, de la même rareté et du même niveau (`SELECT … FOR UPDATE SKIP LOCKED`). Un objet copié ne peut donc jamais créer plus de spawners qu'il n'en existe en base : quand il n'en reste plus, l'objet est refusé et retiré (événement `DUPLICATE_REJECTED`).
+
+Un spawner qui contient de l'argent reste un objet **unique** (identifiant + `spawner_unique`), ne s'empile pas et garde son argent. Casser un spawner vide donne un objet empilable, casser un spawner qui contient de l'argent donne un objet unique. Les fractions de centime restent attachées à leur ligne en base.
+
+Les lignes `STACKED` n'ont pas de propriétaire : le propriétaire est celui qui pose.
+
+**Compromis connu** : les lignes `STACKED` sont communes à tous les joueurs pour un même type, une même rareté et un même niveau. Un objet copié (bug client, créatif) peut consommer une ligne avant le vrai propriétaire de l'objet, mais jamais créer de spawner en plus. Le mode créatif est réservé aux administrateurs.
+
+### Anciens objets
+
+Les objets créés avant l'empilement portent un identifiant mais pas l'indicateur `spawner_unique`. À la connexion et à chaque fermeture d'inventaire, SR-Spawners les convertit : vides, ils deviennent empilables (ligne passée de `ITEM` à `STACKED`) ; avec de l'argent, ils restent uniques. L'objet quitte l'inventaire pendant la conversion et revient à sa place. Un objet inconnu de la base est rendu tel quel (il sera refusé à l'usage). Aucun spawner ni argent n'est perdu. La clé obsolète `limits.max-level` est signalée au démarrage et peut être retirée du `config.yml`.
 
 ## Points d'intégration pour SR-Factions
 

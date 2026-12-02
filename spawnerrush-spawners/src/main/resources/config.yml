@@ -125,9 +125,8 @@ items:
   # Dropped spawners and collectors cannot be destroyed (lava, cactus, explosions) and never despawn.
   protect-dropped: true
 
-# Technical limits (not gameplay limits), to avoid numeric overflows.
+# Technical limit (not a gameplay limit), to avoid numeric overflows. Spawner levels have no maximum.
 limits:
-  max-level: 100
   # Maximum money stored in one spawner or collector.
   max-stored: 1000000000000000000
 

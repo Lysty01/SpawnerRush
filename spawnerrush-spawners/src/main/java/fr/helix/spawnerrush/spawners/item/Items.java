@@ -5,8 +5,10 @@ import fr.helix.spawnerrush.economy.EconomyService;
 import fr.helix.spawnerrush.economy.Money;
 import fr.helix.spawnerrush.spawners.SpawnersSettings;
 import fr.helix.spawnerrush.spawners.model.CollectorData;
+import fr.helix.spawnerrush.spawners.model.ObjectState;
 import fr.helix.spawnerrush.spawners.model.Rarity;
 import fr.helix.spawnerrush.spawners.model.SpawnerData;
+import fr.helix.spawnerrush.spawners.model.SpawnerKind;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -39,6 +41,9 @@ public final class Items {
     private final NamespacedKey spawnerId;
     private final NamespacedKey spawnerMob;
     private final NamespacedKey spawnerLevel;
+    private final NamespacedKey spawnerRarity;
+    private final NamespacedKey spawnerStack;
+    private final NamespacedKey spawnerUnique;
     private final NamespacedKey collectorId;
     private final NamespacedKey fusionPreview;
     private final NamespacedKey protectUntil;
@@ -50,6 +55,9 @@ public final class Items {
         this.spawnerId = new NamespacedKey(plugin, "spawner_id");
         this.spawnerMob = new NamespacedKey(plugin, "spawner_mob");
         this.spawnerLevel = new NamespacedKey(plugin, "spawner_level");
+        this.spawnerRarity = new NamespacedKey(plugin, "spawner_rarity");
+        this.spawnerStack = new NamespacedKey(plugin, "spawner_stack");
+        this.spawnerUnique = new NamespacedKey(plugin, "spawner_unique");
         this.collectorId = new NamespacedKey(plugin, "collector_id");
         this.fusionPreview = new NamespacedKey(plugin, "fusion_preview");
         this.protectUntil = new NamespacedKey(plugin, "protect_until");
@@ -108,7 +116,16 @@ public final class Items {
 
     // ------------------------------------------------------------------ spawners
 
+    /** Objet d'un spawner selon son état en base : empilable (STACKED) ou unique (ITEM, avec de l'argent). */
     public ItemStack spawnerItem(SpawnerData s) {
+        return s.state() == ObjectState.STACKED ? stackItem(SpawnerKind.of(s), 1) : uniqueItem(s);
+    }
+
+    /**
+     * Spawner unique : il porte son identifiant, car il contient de l'argent (ou un état propre) à conserver.
+     * Deux objets uniques ne s'empilent jamais.
+     */
+    public ItemStack uniqueItem(SpawnerData s) {
         ItemStack item = new ItemStack(Material.SPAWNER);
         ItemMeta meta = item.getItemMeta();
         TagResolver[] ph = spawnerPlaceholders(s, s.stored());
@@ -118,8 +135,94 @@ public final class Items {
         pdc.set(spawnerId, PersistentDataType.STRING, s.id().toString());
         pdc.set(spawnerMob, PersistentDataType.STRING, s.mobType());
         pdc.set(spawnerLevel, PersistentDataType.INTEGER, s.level());
+        pdc.set(spawnerRarity, PersistentDataType.STRING, s.rarity().name());
+        pdc.set(spawnerUnique, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
+    }
+
+    /**
+     * Spawners vides empilables (jusqu'à 64) : même type, même rareté, même niveau = objets strictement identiques.
+     * Aucun identifiant dans l'objet ; la base compte les spawners vides de chaque sorte (état STACKED).
+     */
+    public ItemStack stackItem(SpawnerKind kind, int amount) {
+        ItemStack item = new ItemStack(Material.SPAWNER, Math.max(1, amount));
+        ItemMeta meta = item.getItemMeta();
+        TagResolver[] ph = {
+                Messages.value("mob", mobName(kind.mobType())),
+                Messages.value("rarity", kind.rarity().displayName()),
+                Messages.value("level", kind.level()),
+                Messages.value("per_hour", money(settings.get().perMinute(kind.mobType(), kind.rarity(), kind.level())
+                        .multiply(BigDecimal.valueOf(60))))
+        };
+        meta.displayName(text(messages.raw("item.spawner-stack.name"), kind.rarity(), ph));
+        meta.lore(lines("item.spawner-stack.lore", kind.rarity(), ph));
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        pdc.set(spawnerStack, PersistentDataType.BYTE, (byte) 1);
+        pdc.set(spawnerMob, PersistentDataType.STRING, kind.mobType());
+        pdc.set(spawnerLevel, PersistentDataType.INTEGER, kind.level());
+        pdc.set(spawnerRarity, PersistentDataType.STRING, kind.rarity().name());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Sorte d'un objet empilable (vide si ce n'est pas un spawner empilable valide). */
+    public Optional<SpawnerKind> stackKind(ItemStack item) {
+        if (item == null || item.getType() != Material.SPAWNER || !item.hasItemMeta()) {
+            return Optional.empty();
+        }
+        PersistentDataContainer pdc = item.getItemMeta().getPersistentDataContainer();
+        if (!pdc.has(spawnerStack, PersistentDataType.BYTE)) {
+            return Optional.empty();
+        }
+        String mob = pdc.get(spawnerMob, PersistentDataType.STRING);
+        Integer level = pdc.get(spawnerLevel, PersistentDataType.INTEGER);
+        Rarity rarity = parseRarity(pdc.get(spawnerRarity, PersistentDataType.STRING));
+        return mob == null || level == null || level < 1 || rarity == null
+                ? Optional.empty() : Optional.of(new SpawnerKind(mob, rarity, level));
+    }
+
+    /** Ancien objet (avant l'empilement) : identifiant sans marque « unique ». À convertir s'il est vide. */
+    public boolean isLegacySpawner(ItemStack item) {
+        return spawnerId(item).isPresent()
+                && !item.getItemMeta().getPersistentDataContainer().has(spawnerUnique, PersistentDataType.BYTE);
+    }
+
+    /**
+     * Objet empilable dont le texte n'est plus à jour (valeurs de production ou messages modifiés) : renvoie l'objet
+     * actuel, de même quantité, pour qu'il s'empile avec les nouveaux. Sinon null.
+     */
+    public ItemStack refreshed(ItemStack item) {
+        Optional<SpawnerKind> kind = stackKind(item);
+        if (kind.isEmpty()) {
+            return null;
+        }
+        ItemStack current = stackItem(kind.get(), item.getAmount());
+        return current.isSimilar(item) ? null : current;
+    }
+
+    /** Rareté inscrite sur l'objet, sinon celle du mob dans la configuration (anciens objets). */
+    public Rarity spawnerRarity(ItemStack item) {
+        Rarity rarity = item == null || !item.hasItemMeta() ? null
+                : parseRarity(item.getItemMeta().getPersistentDataContainer().get(spawnerRarity, PersistentDataType.STRING));
+        if (rarity != null) {
+            return rarity;
+        }
+        SpawnersSettings.MobSettings mob = spawnerMob(item).map(m -> settings.get().mob(m)).orElse(null);
+        return mob == null ? Rarity.COMMON : mob.rarity();
+    }
+
+    /** Spawner Spawner Rush (unique, ancien ou empilable). */
+    public boolean isSpawner(ItemStack item) {
+        return spawnerId(item).isPresent() || stackKind(item).isPresent();
+    }
+
+    private static Rarity parseRarity(String raw) {
+        try {
+            return raw == null ? null : Rarity.valueOf(raw);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** Aperçu affiché dans la table de craft. Ne porte aucun identifiant : il ne peut jamais être récupéré tel quel. */
@@ -188,7 +291,7 @@ public final class Items {
 
     /** L'objet est-il un spawner ou un collecteur Spawner Rush ? */
     public boolean isOurs(ItemStack item) {
-        return spawnerId(item).isPresent() || collectorId(item).isPresent();
+        return isSpawner(item) || collectorId(item).isPresent();
     }
 
     // ------------------------------------------------------------------ blocs
