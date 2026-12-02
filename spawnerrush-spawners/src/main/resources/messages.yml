@@ -1,0 +1,145 @@
+# SpawnerRush Spawners messages (MiniMessage format: https://docs.advntr.dev/minimessage/format.html)
+# An empty message ("") is not sent. <rarity_color> is replaced by the rarity color from config.yml.
+# Item and menu texts are TEMPORARY until the final art direction is delivered.
+prefix: "<gradient:#ffd25a:#ff9a1f><bold>SR</bold></gradient> <dark_gray>»</dark_gray> "
+
+# ------------------------------------------------------------------ general
+no-permission: "<prefix><red>You don't have permission to do that."
+error: "<prefix><red>Something went wrong (database unavailable?). Nothing was changed. Please try again."
+not-owner: "<prefix><red>Only the owner can claim this money."
+cannot-place-here: "<prefix><red>You can't place that here."
+disabled-world-spawner: "<prefix><red>You cannot place spawners in this world."
+disabled-world-collector: "<prefix><red>You cannot place collectors in this world."
+cannot-break: "<prefix><red>You can't break that here."
+pickaxe-required: "<prefix><red>You need a pickaxe to break this."
+location-taken: "<prefix><red>Something is already registered at this location. Your item was given back."
+invalid-item: "<prefix><red>This item is not valid (duplicated or already used) and was removed."
+invalid-block: "<prefix><red>This block is not a valid Spawner Rush object and was removed."
+
+# ------------------------------------------------------------------ spawners
+spawner-dropped: "<prefix><gold>A <white><mob></white> Spawner dropped! <gray>(<rarity>)"
+spawner-placed: "<prefix><green><mob> Spawner placed. <gray>Level <level>"
+spawner-placed-linked: "<prefix><green><mob> Spawner placed and connected to the collector of this chunk."
+spawner-broken: "<prefix><gray>You picked up a <white><mob></white> Spawner <gray>(level <level>, <gold><stored></gold> stored)."
+claimed: "<prefix><green>You claimed <gold><amount></gold>."
+nothing-to-claim: "<prefix><gray>There is nothing to claim yet."
+balance-limit: "<prefix><red>Your balance is full. The money stays stored."
+claim-from-collector: "<prefix><gray>This spawner is connected to a collector. Claim the money from the collector."
+fusion-success: "<prefix><green>Fusion complete: <white><mob></white> Spawner level <level> <gray>(<gold><stored></gold> stored)."
+fusion-mismatch: "<prefix><red>Fusion refused: the spawners must have the same type and the same level."
+fusion-invalid: "<prefix><red>Fusion refused: invalid spawner item. Valid spawners were given back."
+
+# ------------------------------------------------------------------ collectors
+collector-placed: "<prefix><green>Collector placed. <gray><count> spawner(s) connected."
+collector-chunk-taken: "<prefix><red>There is already a collector in this chunk. Your collector was given back."
+collector-broken: "<prefix><gray>You picked up a collector <gray>(<gold><stored></gold> stored, <count> spawner(s) disconnected)."
+
+# ------------------------------------------------------------------ items (temporary look)
+item:
+  spawner:
+    name: "<rarity_color><mob> Spawner"
+    lore:
+      - "<gray>Rarity: <rarity_color><rarity>"
+      - "<gray>Level: <white><level>"
+      - "<gray>Production: <gold><per_hour></gold><gray>/hour"
+      - "<gray>Stored: <gold><stored>"
+      - ""
+      - "<dark_gray>ID <id>"
+  # Empty spawners: identical items that stack up to 64 (same type, rarity and level).
+  spawner-stack:
+    name: "<rarity_color><mob> Spawner"
+    lore:
+      - "<gray>Rarity: <rarity_color><rarity>"
+      - "<gray>Level: <white><level>"
+      - "<gray>Production: <gold><per_hour></gold><gray>/hour"
+      - ""
+      - "<dark_gray>Empty spawner. Merge two identical"
+      - "<dark_gray>spawners in a crafting grid to level up."
+  fusion:
+    name: "<rarity_color><mob> Spawner <white>(level <level>)"
+    lore:
+      - "<gray>Fusion result"
+      - "<gray>Production: <gold><per_hour></gold><gray>/hour"
+      - "<gray>Stored money of both spawners is kept."
+  collector:
+    name: "<gold>Collector"
+    lore:
+      - "<gray>Collects the money of the spawners in its chunk."
+      - "<gray>Stored: <gold><stored>"
+      - ""
+      - "<dark_gray>ID <id>"
+
+# ------------------------------------------------------------------ menus (TEMPORARY functional menus)
+# First line = item name, next lines = lore.
+menu:
+  close:
+    - "<red>Close"
+  spawner:
+    title: "<mob> Spawner"
+    info:
+      - "<rarity_color><mob> Spawner"
+      - "<gray>Rarity: <rarity_color><rarity>"
+      - "<gray>Level: <white><level>"
+      - "<gray>Owner: <white><owner>"
+    production:
+      - "<yellow>Production"
+      - "<gold><per_hour></gold><gray> per hour"
+    stored:
+      - "<yellow>Stored money"
+      - "<gold><stored>"
+    connected:
+      - "<green>Connected to a collector"
+      - "<gray>Its money goes to the collector."
+    not-connected:
+      - "<gray>Not connected"
+      - "<gray>Place a collector in this chunk"
+      - "<gray>to collect automatically."
+    claim:
+      - "<green>Claim <gold><stored>"
+      - "<gray>Click to add it to your balance."
+    claim-linked:
+      - "<gray>Claim from the collector"
+  collector:
+    title: "Collector"
+    info:
+      - "<gold>Collector"
+      - "<gray>Owner: <white><owner>"
+      - "<dark_gray>ID <id>"
+    spawners:
+      - "<yellow>Connected spawners"
+      - "<white><count>"
+    stored:
+      - "<yellow>Stored money"
+      - "<gold><stored>"
+    production:
+      - "<yellow>Production"
+      - "<gold><per_hour></gold><gray> per hour"
+    claim:
+      - "<green>Claim <gold><stored>"
+      - "<gray>Click to add it to your balance."
+
+# ------------------------------------------------------------------ admin commands
+usage-spawner: "<prefix><gray>Usage: <white>/<label> give <player> <mob> [level] [amount]</white>, <white>inspect [id]</white>, <white>list <player> [page]</white>, <white>history <id> [page]</white>, <white>reload"
+usage-collector: "<prefix><gray>Usage: <white>/<label> give <player> [amount]</white>, <white>inspect [id]</white>, <white>list <player> [page]</white>, <white>history <id> [page]"
+player-offline: "<prefix><red><white><player></white> must be online to receive items."
+player-unknown: "<prefix><red>Player <white><player></white> has never joined the server."
+unknown-mob: "<prefix><red>Unknown or not configured mob: <white><mob>"
+invalid-level-min: "<prefix><red>Level must be 1 or more."
+invalid-number: "<prefix><red>Invalid number."
+invalid-id: "<prefix><red>Invalid ID (full UUID expected)."
+look-at-block: "<prefix><red>Look at a spawner or collector, or give its ID."
+not-found: "<prefix><red>Nothing found."
+spawner-given: "<prefix><green>Gave <amount> <mob> Spawner(s) level <level> to <white><player></white>."
+collector-given: "<prefix><green>Gave <amount> collector(s) to <white><player></white>."
+inspect-spawner: "<gold><bold>Spawner</bold> <white><id></white><newline><gray>Type: <white><mob></white> | Rarity: <white><rarity></white> | Level: <white><level></white><newline><gray>State: <white><state></white> | Owner: <white><owner></white><newline><gray>Location: <white><location></white><newline><gray>Production: <gold><per_minute></gold>/min (<gold><per_hour></gold>/h)<newline><gray>Stored: <gold><stored></gold> | Collector: <white><collector>"
+inspect-collector: "<gold><bold>Collector</bold> <white><id></white><newline><gray>State: <white><state></white> | Owner: <white><owner></white><newline><gray>Location: <white><location></white><newline><gray>Connected spawners: <white><count></white> | Production: <gold><per_hour></gold>/h<newline><gray>Stored (live): <gold><stored>"
+list-empty: "<prefix><gray>Nothing found for <white><player></white>."
+list-spawner-header: "<gold><bold>Spawners of <player></bold> <dark_gray>(page <page>)"
+list-spawner-entry: "<dark_gray><id></dark_gray> <white><mob></white> <gray>L<level> <state> <dark_gray><location>"
+list-collector-header: "<gold><bold>Collectors of <player></bold> <dark_gray>(page <page>)"
+list-collector-entry: "<dark_gray><id></dark_gray> <gray><state> <gold><stored></gold> <dark_gray><location>"
+history-empty: "<prefix><gray>No history."
+history-header: "<gold><bold>History</bold> <white><id></white> <dark_gray>(page <page>)"
+history-entry: "<dark_gray><date></dark_gray> <white><action></white> <gray>by <actor></gray> <gold><amount></gold> <dark_gray><location> <details>"
+reload-started: "<prefix><gray>Settling production with the current values, then reloading..."
+reloaded: "<prefix><green>Configuration reloaded. <gray>(<count> spawner(s) settled)"

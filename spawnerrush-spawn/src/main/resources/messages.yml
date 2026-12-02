@@ -1,0 +1,18 @@
+# SpawnerRush Spawn messages (MiniMessage format). An empty message ("") is not sent.
+prefix: "<gradient:#ffd25a:#ff9a1f><bold>SR</bold></gradient> <dark_gray>»</dark_gray> "
+
+no-permission: "<prefix><red>You don't have permission to do that."
+usage: "<prefix><gray>Usage: <white>/<label> [player]"
+player-not-found: "<prefix><red>Player <white><player></white> is not online."
+spawn-unavailable: "<prefix><red>The spawn is not available right now. Please contact an administrator."
+teleport-pending: "<prefix><gray>Teleporting to the spawn in <gold><seconds></gold> seconds. Don't move!"
+already-pending: "<prefix><gray>You are already being teleported to the spawn."
+cancelled-move: "<prefix><red>Teleport cancelled: you moved."
+cancelled-damage: "<prefix><red>Teleport cancelled: you took damage."
+teleported: "<prefix><green>Welcome to the spawn!"
+relocated: "<prefix><gray>Your last position was no longer available, so you were sent to the spawn."
+sent-other: "<prefix><green>Sent <white><player></white> to the spawn."
+void-rescued: "<prefix><gray>You fell off the island and were brought back to the spawn."
+# Used by the future Combat Tag system (SpawnTeleportGuard).
+blocked-combat: "<prefix><red>You cannot teleport to the spawn while in combat."
+reloaded: "<prefix><green>Spawn configuration reloaded."

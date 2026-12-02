@@ -230,7 +230,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
       </svg>
       <span class="brand-word"><span class="s">SPAWNER</span><span class="r">RUSH</span></span>
     </a>
-    <div class="ver"><span>v0.2.0</span><span>Paper 1.21.11</span><span>Java 21</span></div>
+    <div class="ver"><span>v0.3.0</span><span>Paper 1.21.11</span><span>Java 21</span></div>
     <div class="groups">
       <div class="group"><h4>DÉMARRER</h4>
         <a href="#accueil">Accueil</a>
@@ -241,6 +241,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
         <a href="#plugins">Vue d'ensemble</a>
         <a href="#core">SR-Core</a>
         <a href="#economy">SR-Economy</a>
+        <a href="#spawners">SR-Spawners</a>
+        <a href="#srspawn">SR-Spawn</a>
+        <a href="#webapi">SR-WebAPI</a>
       </div>
       <div class="group"><h4>JEU</h4>
         <a href="#mecaniques">Mécaniques</a>
@@ -251,6 +254,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
         <a href="#regles">Règles de documentation</a>
         <a href="#serveur-dev">Serveur de dev</a>
         <a href="#validation">Validation phase 1</a>
+        <a href="#phase2">Rapport phase 2</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#changelog">Changelog</a>
       </div>
@@ -270,12 +274,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: .82rem; }
   <p class="lead">La documentation interne du serveur : tous les plugins, leurs commandes, permissions et configurations, les mécaniques de jeu et l'économie.</p>
 
   <div class="tiles">
-    <div class="tile"><div class="k">PLUGINS</div><div class="v">2</div><div class="d">SR-Core, SR-Economy</div></div>
-    <div class="tile"><div class="k">PHASE</div><div class="v">1 / 3</div><div class="d">Socle et économie</div></div>
-    <div class="tile"><div class="k">VERSION</div><div class="v">0.2.0</div><div class="d">Validée en jeu, PR prête</div></div>
+    <div class="tile"><div class="k">PLUGINS</div><div class="v">3</div><div class="d">Core, Economy, Spawners</div></div>
+    <div class="tile"><div class="k">PHASE</div><div class="v">2 / 3</div><div class="d">Spawners et collecteurs</div></div>
+    <div class="tile"><div class="k">VERSION</div><div class="v">0.3.0</div><div class="d">En test, PR ouverte</div></div>
   </div>
 
-  <div class="tooltip"><span class="t-title">Phase 1 validée</span><p>SR-Core et SR-Economy ont passé 13 tests manuels sur 13 en jeu. La PR #1 attend la décision de fusion du fondateur. La phase 2 n'est pas commencée.</p></div>
+  <div class="tooltip"><span class="t-title">Phase 2 en test</span><p>SR-Spawners (spawners, fusion, vol, collecteurs) est développé et testé automatiquement. Les tests en jeu sont à faire avant la fusion de la PR de phase 2. Les menus sont temporaires en attendant les maquettes.</p></div>
 
   <h2>Par où commencer</h2>
   <div class="cards">
@@ -345,6 +349,9 @@ FLUSH PRIVILEGES;</code></pre>
     <tbody>
       <tr><td><a href="#core">SR-Core</a></td><td>Configuration, pool MariaDB, services communs</td><td>—</td><td><span class="pill ok">validé</span></td></tr>
       <tr><td><a href="#economy">SR-Economy</a></td><td>Comptes, soldes, transactions, Vault, PlaceholderAPI</td><td>SR-Core</td><td><span class="pill ok">validé</span></td></tr>
+      <tr><td><a href="#spawners">SR-Spawners</a></td><td>Spawners producteurs d'argent, fusion, vol, collecteurs</td><td>SR-Core, SR-Economy</td><td><span class="pill wip">en test</span></td></tr>
+      <tr><td><a href="#srspawn">SR-Spawn</a></td><td>/spawn avec délai, retour sécurisé au spawn officiel</td><td>SR-Core</td><td><span class="pill wip">en test</span></td></tr>
+      <tr><td><a href="#webapi">SR-WebAPI</a></td><td>API HTTP en lecture seule pour le site web</td><td>SR-Core</td><td><span class="pill wip">en développement</span></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -504,6 +511,200 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     </tbody></table></div>
 </section>
 
+<section id="spawners" data-title="SR-Spawners">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-Spawners</h1>
+  <div class="meta"><span>SpawnerRush-Spawners</span><span>0.3.0</span><span>depend: SR-Core, SR-Economy</span><span>en test</span></div>
+  <p class="lead">Spawners qui produisent de l'argent, fusion, vol et collecteurs automatiques.</p>
+  <div class="tooltip warn"><span class="t-title">Valeurs et menus provisoires</span><p>Toutes les valeurs d'équilibrage sont provisoires et réglables dans config.yml. Les menus sont fonctionnels et temporaires : l'interface finale suivra les maquettes de la direction artistique.</p></div>
+
+  <h2>Commandes</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/srspawner give &lt;joueur&gt; &lt;mob&gt; [niveau] [quantité]</code></td><td>Crée des spawners et les donne à un joueur connecté (max. 64)</td><td><code>spawnerrush.spawners.admin.give</code></td></tr>
+      <tr><td><code>/srspawner inspect [id]</code></td><td>Fiche complète ; sans id, le bloc visé</td><td><code>spawnerrush.spawners.admin.inspect</code></td></tr>
+      <tr><td><code>/srspawner list &lt;joueur&gt; [page]</code></td><td>Spawners d'un joueur</td><td><code>spawnerrush.spawners.admin.list</code></td></tr>
+      <tr><td><code>/srspawner history &lt;id&gt; [page]</code></td><td>Journal d'un spawner</td><td><code>spawnerrush.spawners.admin.history</code></td></tr>
+      <tr><td><code>/srspawner reload</code></td><td>Règle la production avec les anciennes valeurs, puis recharge</td><td><code>spawnerrush.spawners.admin.reload</code></td></tr>
+      <tr><td><code>/srcollector give &lt;joueur&gt; [quantité]</code></td><td>Crée des collecteurs et les donne</td><td><code>spawnerrush.collectors.admin.give</code></td></tr>
+      <tr><td><code>/srcollector inspect [id]</code></td><td>Fiche d'un collecteur</td><td><code>spawnerrush.collectors.admin.inspect</code></td></tr>
+      <tr><td><code>/srcollector list &lt;joueur&gt; [page]</code></td><td>Collecteurs d'un joueur</td><td><code>spawnerrush.collectors.admin.list</code></td></tr>
+      <tr><td><code>/srcollector history &lt;id&gt; [page]</code></td><td>Journal d'un collecteur</td><td><code>spawnerrush.collectors.admin.history</code></td></tr>
+    </tbody></table></div>
+
+  <h2>Permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Nœud</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>spawnerrush.spawners.use</code></td><td>tous</td><td>Ouvrir le menu d'un spawner</td></tr>
+      <tr><td><code>spawnerrush.spawners.claim</code></td><td>tous</td><td>Récupérer l'argent d'un spawner</td></tr>
+      <tr><td><code>spawnerrush.spawners.place</code></td><td>tous</td><td>Poser un spawner</td></tr>
+      <tr><td><code>spawnerrush.spawners.break</code></td><td>tous</td><td>Casser (et voler) un spawner</td></tr>
+      <tr><td><code>spawnerrush.spawners.fusion</code></td><td>tous</td><td>Fusionner deux spawners</td></tr>
+      <tr><td><code>spawnerrush.collectors.use</code> / <code>.claim</code> / <code>.place</code> / <code>.break</code></td><td>tous</td><td>Mêmes droits pour les collecteurs</td></tr>
+      <tr><td><code>spawnerrush.spawners.bypass.access</code></td><td>op</td><td>Récupérer l'argent des objets des autres</td></tr>
+      <tr><td><code>spawnerrush.spawners.admin.*</code> (give, inspect, list, history, reload)</td><td>op</td><td>Une par sous-commande ; parent <code>spawnerrush.spawners.admin</code></td></tr>
+      <tr><td><code>spawnerrush.collectors.admin.*</code> (give, inspect, list, history)</td><td>op</td><td>Une par sous-commande ; parent <code>spawnerrush.collectors.admin</code></td></tr>
+    </tbody></table></div>
+
+  <h2>Raretés (provisoire)</h2>
+  <p>Drop <strong>définitif</strong> : chaque mob éligible tué donne exactement un spawner de son type (100 %), quelle que soit sa rareté, sans effet de Looting. Les valeurs de production sont provisoires : l'équilibrage économique est en cours de révision.</p>
+  <div class="table-wrap"><table><thead><tr><th>Rareté</th><th>Production niveau 1</th><th>Niveau 2</th><th>Niveau 3</th></tr></thead>
+    <tbody>
+      <tr><td>Common</td><td>5 $/min · 300 $/h</td><td>7,50 $/min</td><td>11,25 $/min</td></tr>
+      <tr><td>Uncommon</td><td>10 $/min · 600 $/h</td><td>15 $/min</td><td>22,50 $/min</td></tr>
+      <tr><td>Rare</td><td>25 $/min · 1 500 $/h</td><td>37,50 $/min</td><td>56,25 $/min</td></tr>
+      <tr><td>Epic</td><td>50 $/min · 3 000 $/h</td><td>75 $/min</td><td>112,50 $/min</td></tr>
+      <tr><td>Legendary</td><td>100 $/min · 6 000 $/h</td><td>150 $/min</td><td>225 $/min</td></tr>
+      <tr><td>Mythic</td><td>250 $/min · 15 000 $/h</td><td>375 $/min</td><td>562,50 $/min</td></tr>
+    </tbody></table></div>
+
+  <h2>Configuration</h2>
+  <p><code>plugins/SpawnerRush-Spawners/config.yml</code></p>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>rarities.&lt;RARETÉ&gt;</code></td><td>voir tableau</td><td>production-per-minute, color</td></tr>
+      <tr><td><code>level-multiplier</code></td><td><code>1.5</code></td><td>Multiplicateur de production par niveau</td></tr>
+      <tr><td><code>mobs.&lt;TYPE&gt;</code></td><td>57 mobs</td><td>rarity obligatoire ; production-per-minute facultatif. Un mob listé donne un spawner à chaque kill éligible ; un mob absent ne donne rien.</td></tr>
+      <tr><td><code>drops.owner-protection-seconds</code></td><td><code>10</code></td><td>Seul le tueur peut ramasser pendant ce délai</td></tr>
+      <tr><td><code>drops.allow-creative-kills</code></td><td><code>false</code></td><td>Kills en créatif</td></tr>
+      <tr><td><code>drops.allowed-spawn-reasons</code></td><td>NATURAL, CHUNK_GEN, PATROL, JOCKEY</td><td>Raisons d'apparition autorisées</td></tr>
+      <tr><td><code>special.bosses</code> / <code>.raid</code> / <code>.trial-spawner</code></td><td>désactivés</td><td>Cas particuliers isolés</td></tr>
+      <tr><td><code>spawner.require-pickaxe</code></td><td><code>true</code></td><td>Pioche obligatoire pour casser</td></tr>
+      <tr><td><code>spawner.claim-access</code></td><td><code>OWNER</code></td><td>OWNER ou ANYONE</td></tr>
+      <tr><td><code>spawner.disabled-worlds</code></td><td><code>[spawn]</code></td><td>Mondes où la pose est interdite à tous</td></tr>
+      <tr><td><code>collector.block</code></td><td><code>BEACON</code></td><td>Bloc temporaire du collecteur</td></tr>
+      <tr><td><code>collector.link-mode</code></td><td><code>SAME_OWNER</code></td><td>SAME_OWNER ou ANY</td></tr>
+      <tr><td><code>items.protect-dropped</code></td><td><code>true</code></td><td>Objets au sol indestructibles et permanents</td></tr>
+      <tr><td><code>limits.max-stored</code></td><td>10^18</td><td>Limite technique d'argent par objet (pas de gameplay). Pas de niveau maximum : <code>limits.max-level</code> est supprimé.</td></tr>
+      <tr><td><code>menus.spawner</code> / <code>menus.collector</code></td><td>54 cases</td><td>Menus temporaires : taille et emplacements</td></tr>
+    </tbody></table></div>
+
+  <h2>Choix provisoires à valider</h2>
+  <div class="table-wrap"><table><thead><tr><th>Règle</th><th>Par défaut</th><th>Alternative</th></tr></thead>
+    <tbody>
+      <tr><td>Qui récupère l'argent d'un objet posé</td><td>Le propriétaire (celui qui l'a posé)</td><td>ANYONE, ou SR-Factions</td></tr>
+      <tr><td>Spawners reliés au collecteur</td><td>Ceux du même propriétaire</td><td>ANY : tous ceux du chunk</td></tr>
+      <tr><td>Argent déjà stocké au raccordement</td><td>Transféré au collecteur</td><td>—</td></tr>
+      <tr><td>Kills en créatif</td><td>Aucun drop</td><td>true</td></tr>
+      <tr><td>Pioche requise</td><td>Spawners et collecteurs</td><td>false</td></tr>
+      <tr><td>Protection de 10 s</td><td>Aussi après la casse d'un spawner</td><td>—</td></tr>
+    </tbody></table></div>
+
+  <h2>Base de données</h2>
+  <div class="table-wrap"><table><thead><tr><th>Table</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td><code>sr_spawners</code></td><td>UUID, type, rareté, niveau, propriétaire, état (ITEM / STACKED / PLACED / MERGED), position, argent DECIMAL(30,6), dernier calcul, collecteur</td></tr>
+      <tr><td><code>sr_collectors</code></td><td>UUID, propriétaire, état, position, argent ; un seul par chunk</td></tr>
+      <tr><td><code>sr_spawner_events</code></td><td>Journal de chaque opération</td></tr>
+    </tbody></table></div>
+
+  <h2>Intégration SR-Factions</h2>
+  <p>L'interface <code>SpawnerAccessPolicy</code> décide qui peut récupérer l'argent, casser ou poser. SR-Factions pourra enregistrer sa propre politique sans modifier SR-Spawners.</p>
+</section>
+
+<section id="srspawn" data-title="SR-Spawn">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-Spawn</h1>
+  <div class="meta"><span>SpawnerRush-Spawn</span><span>0.3.0</span><span>depend: SR-Core</span><span>softdepend: Multiverse-Core</span></div>
+  <p class="lead">Commande /spawn et retour sécurisé au spawn officiel. Complète Multiverse-Core sans le remplacer.</p>
+
+  <h2>Pourquoi un plugin</h2>
+  <div class="table-wrap"><table><thead><tr><th>Besoin</th><th>Couvert par</th></tr></thead>
+    <tbody>
+      <tr><td>Première connexion au spawn</td><td>Multiverse-Core (first-spawn-override)</td></tr>
+      <tr><td>Reconnexion à la dernière position</td><td>Paper</td></tr>
+      <tr><td>Réapparition : lit ou ancre, sinon spawn</td><td>Multiverse-Core (respawn-world)</td></tr>
+      <tr><td>Aventure au spawn, survie ailleurs</td><td>Multiverse-Core (gamemode par monde)</td></tr>
+      <tr><td>/spawn vers un autre monde avec délai annulable</td><td><strong>SR-Spawn</strong> (absent de Multiverse 5)</td></tr>
+      <tr><td>Retour au spawn si la position n'est plus valide</td><td><strong>SR-Spawn</strong></td></tr>
+      <tr><td>Aucune mort dans le vide autour de l'île</td><td><strong>SR-Spawn</strong></td></tr>
+    </tbody></table></div>
+
+  <h2>Commandes et permissions</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/spawn</code></td><td>Téléportation après 5 s, annulée si le joueur change de bloc ou subit des dégâts</td><td><code>spawnerrush.spawn.use</code> (tous)</td></tr>
+      <tr><td><code>/spawn &lt;joueur&gt;</code></td><td>Envoie immédiatement un joueur au spawn</td><td><code>spawnerrush.spawn.others</code> (op)</td></tr>
+      <tr><td><code>/spawn reload</code></td><td>Recharge la configuration</td><td><code>spawnerrush.spawn.others</code> (op)</td></tr>
+      <tr><td>—</td><td>/spawn sans délai</td><td><code>spawnerrush.spawn.bypass-delay</code> (op)</td></tr>
+    </tbody></table></div>
+
+  <h2>Configuration</h2>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>spawn-world</code></td><td><code>spawn</code></td><td>Monde du spawn ; point réglé avec /mvsetspawn</td></tr>
+      <tr><td><code>teleport-delay-seconds</code></td><td><code>5</code></td><td>Délai de /spawn</td></tr>
+      <tr><td><code>cancel-on-move</code> / <code>cancel-on-damage</code></td><td><code>true</code></td><td>Annulation pendant le délai</td></tr>
+      <tr><td><code>void-rescue.enabled</code> / <code>below-y</code></td><td><code>true</code> / <code>-64</code></td><td>Retour au spawn sous cette hauteur (monde spawn)</td></tr>
+      <tr><td><code>join.fix-invalid-location</code></td><td><code>true</code></td><td>Monde supprimé ou régénéré, position dangereuse : envoi au spawn</td></tr>
+    </tbody></table></div>
+  <div class="tooltip"><span class="t-title">Combat Tag</span><p>Point d'intégration SpawnTeleportGuard : le futur Combat Tag pourra refuser /spawn en combat (vérifié au lancement et juste avant la téléportation). Message blocked-combat déjà prévu.</p></div>
+</section>
+
+<section id="webapi" data-title="SR-WebAPI">
+  <div class="eyebrow">PLUGINS</div>
+  <h1>SR-WebAPI</h1>
+  <div class="meta"><span>SpawnerRush-WebAPI</span><span>branche feature/webapi</span><span>depend: SR-Core</span><span>en développement</span></div>
+  <p class="lead">API HTTP en lecture seule pour le site web : classement, fiches joueurs, chiffres du serveur. Aucune écriture en base.</p>
+  <div class="tooltip"><span class="t-title">Développé dans un chat dédié</span><p>Même dépôt, branche et dossier de travail séparés (Spawner Rush-webapi). Les deux chats se coordonnent pour tout changement de données. Le site public lui-même est dans Helix DEV\Spawner Rush-Web, hors dépôt.</p></div>
+
+  <h2>Données publiées</h2>
+  <div class="table-wrap"><table><thead><tr><th>Publié</th><th>Jamais publié</th></tr></thead>
+    <tbody>
+      <tr><td>Pseudo, UUID, solde, rang, première connexion</td><td>Historique des transactions</td></tr>
+      <tr><td>Spawners par rareté (posés / en objet), niveau max</td><td>Positions des spawners et collecteurs</td></tr>
+      <tr><td>Nombre de collecteurs posés</td><td>Identifiants des objets, argent stocké</td></tr>
+      <tr><td>Joueur en ligne ou non</td><td>Adresse IP, données de connexion</td></tr>
+    </tbody></table></div>
+
+  <h2>Routes (GET, JSON)</h2>
+  <div class="table-wrap"><table><thead><tr><th>Route</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api</code></td><td>Liste des routes</td></tr>
+      <tr><td><code>/api/status</code></td><td>Nom, version, joueurs en ligne, comptes, argent total, spawners et collecteurs posés</td></tr>
+      <tr><td><code>/api/baltop?page=1&amp;size=10</code></td><td>Classement (comptes à 0 exclus)</td></tr>
+      <tr><td><code>/api/player/{pseudo}</code></td><td>Fiche joueur : solde, rang, spawners, collecteurs, statut</td></tr>
+      <tr><td><code>/api/search?q={début}</code></td><td>Jusqu'à 8 pseudos (2 caractères minimum)</td></tr>
+    </tbody></table></div>
+  <p>Montants envoyés en texte à 2 décimales. Erreurs : 400 (paramètre ou pseudo invalide), 404, 405, 429 (limite, en-tête <code>Retry-After</code>), 503 (base injoignable, sans détail technique).</p>
+
+  <h2>Commandes et permission</h2>
+  <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Description</th><th>Permission</th></tr></thead>
+    <tbody>
+      <tr><td><code>/srwebapi status</code></td><td>Adresse, requêtes, requêtes bloquées, cache</td><td><code>spawnerrush.webapi.admin</code> (op)</td></tr>
+      <tr><td><code>/srwebapi reload</code></td><td>Recharge la configuration et redémarre le serveur HTTP</td><td><code>spawnerrush.webapi.admin</code> (op)</td></tr>
+    </tbody></table></div>
+
+  <h2>Configuration</h2>
+  <div class="table-wrap"><table><thead><tr><th>Clé</th><th>Défaut</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>server.host</code> / <code>server.port</code></td><td><code>127.0.0.1</code> / <code>8765</code></td><td>Écoute locale par défaut ; 0.0.0.0 est signalé dans la console</td></tr>
+      <tr><td><code>server.threads</code></td><td><code>2</code></td><td>Threads HTTP (1 à 16)</td></tr>
+      <tr><td><code>cors.allowed-origins</code></td><td><code>localhost:5173</code></td><td>Adresses exactes des sites autorisés ; liste vide = aucun ; "*" signalé</td></tr>
+      <tr><td><code>cache-seconds</code></td><td><code>15</code></td><td>Réutilisation des réponses</td></tr>
+      <tr><td><code>rate-limit.requests-per-minute</code></td><td><code>120</code></td><td>Limite par IP</td></tr>
+      <tr><td><code>rate-limit.trust-proxy-headers</code></td><td><code>false</code></td><td>X-Forwarded-For lu seulement depuis les proxys de confiance (valeur la plus à droite)</td></tr>
+      <tr><td><code>rate-limit.trusted-proxies</code></td><td><code>127.0.0.1</code>, <code>::1</code></td><td>Proxys de confiance</td></tr>
+      <tr><td><code>expose.balance</code> / <code>.spawners</code> / <code>.online-status</code></td><td><code>true</code></td><td>Masquer une catégorie de données</td></tr>
+      <tr><td><code>baltop.max-page-size</code></td><td><code>50</code></td><td>Taille max d'une page de classement</td></tr>
+    </tbody></table></div>
+  <div class="tooltip warn"><span class="t-title">Mise en ligne</span><p>Un site en https ne peut pas appeler une API en http : en production, l'API doit passer par un proxy HTTPS (Caddy, nginx, Cloudflare Tunnel), avec server.host 127.0.0.1, trust-proxy-headers true et cors limité à l'adresse du site.</p></div>
+
+  <h2>Sécurité</h2>
+  <div class="table-wrap"><table><thead><tr><th>Risque</th><th>Protection</th></tr></thead>
+    <tbody>
+      <tr><td>Écriture en base</td><td>Chaque requête s'exécute dans une transaction MariaDB READ ONLY (écritures refusées par la base), toujours annulée ; la connexion revient au pool dans son état d'origine</td></tr>
+      <tr><td>Écriture par HTTP</td><td>Seuls GET et OPTIONS ; les autres méthodes → 405</td></tr>
+      <tr><td>Injection SQL</td><td>Requêtes préparées, pseudo validé, caractères spéciaux échappés dans la recherche</td></tr>
+      <tr><td>Localisation des bases</td><td>Aucune position, aucun identifiant d'objet, aucun argent stocké lu</td></tr>
+      <tr><td>Abus</td><td>Limite par IP, cache, regroupement des requêtes identiques, 2 threads, délai SQL de 5 s</td></tr>
+      <tr><td>Fuite technique</td><td>Erreurs génériques, en-têtes nosniff, no-referrer, CSP default-src 'none'</td></tr>
+    </tbody></table></div>
+  <p>Mise en ligne : l'API reste sur 127.0.0.1, publiée par un proxy HTTPS (Caddy ou nginx, exemples dans <code>spawnerrush-webapi/deploy/</code>) ou un tunnel HTTPS. Le port 8765 n'est jamais ouvert. Protocole de tests réels : <code>docs/validation/webapi.md</code>.</p>
+  <h2>Contrat de données</h2>
+  <p>L'API lit en lecture seule <code>sr_eco_accounts</code> (uuid, name, balance, created_at, updated_at), <code>sr_spawners</code> (rarity, state, level, owner_uuid ; état STACKED = spawner vide empilable, sans propriétaire) et <code>sr_collectors</code> (owner_uuid, state). Ces colonnes ne sont ni renommées ni supprimées sans prévenir l'équipe du site. Détail : <code>docs/developpement/contrat-donnees.md</code>.</p>
+</section>
+
 <section id="mecaniques" data-title="Mécaniques">
   <div class="eyebrow">JEU</div>
   <h1>Mécaniques</h1>
@@ -528,7 +729,51 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
     <li>Le solde des joueurs connectés est gardé en mémoire pour /balance et les placeholders.</li>
     <li>Vault est synchrone par conception : une opération demandée par un autre plugin fait une courte transaction (environ 1 ms en local).</li>
   </ul>
-  <div class="tooltip"><span class="t-title">À venir</span><p>Les mécaniques de gameplay (spawners…) seront décrites ici dès leur développement.</p></div>
+  <h2>Spawners : obtention</h2>
+  <ol>
+    <li>Un joueur tue un mob listé dans la configuration, apparu naturellement. Mobs de spawners, d'œufs, de reproduction, de commandes, golems construits, divisions de slime : aucun drop.</li>
+    <li>Boss, raids et Trial Spawners : cas isolés, désactivés par défaut.</li>
+    <li>Chaque kill éligible donne exactement un spawner du type du mob (100 %), quelle que soit sa rareté. Looting n'a aucun effet.</li>
+    <li>Le spawner tombe au sol. Pendant 10 secondes, seul le tueur peut le ramasser (ni joueur, ni mob, ni entonnoir).</li>
+  </ol>
+  <h2>Spawners : production</h2>
+  <ul>
+    <li>Production d'argent uniquement, aucun mob n'apparaît.</li>
+    <li>Production × 1,5 à chaque niveau : 5 $ → 7,50 $ → 11,25 $ → 16,875 $ par minute.</li>
+    <li>Calculée à partir de l'heure enregistrée en base : elle continue hors ligne et dans les chunks déchargés, sans charger aucun chunk.</li>
+    <li>Pas de plafond de jeu ni de niveau maximum ; limite technique : 10^18 $ par objet.</li>
+    <li>Un spawner sous forme d'objet ne produit rien.</li>
+  </ul>
+  <h2>Menu et récupération</h2>
+  <p>Clic droit : type, rareté, niveau, production par heure, argent stocké, raccordement, bouton « Claim ». Le crédit du solde et la remise à zéro se font dans la même transaction : ni double clic, ni deux joueurs en même temps ne peuvent faire payer deux fois. Les fractions de centime restent dans le spawner.</p>
+  <h2>Fusion</h2>
+  <ol>
+    <li>Deux spawners du même type, de la même rareté et du même niveau, seuls dans une table de craft ou dans la grille 2×2 de l'inventaire : une pile d'au moins 2, ou un dans deux cases.</li>
+    <li>Le résultat affiché est un aperçu du niveau supérieur : 2 × niveau 1 = niveau 2, 2 × niveau 2 = niveau 3, sans niveau maximum.</li>
+    <li>Chaque action (clic, shift-clic, touche numérique, Ctrl+Q) consomme exactement deux spawners ; le reste de la pile attend la fusion suivante.</li>
+    <li>L'argent des deux est conservé, sans coût. Une copie ou un objet déjà utilisé fait échouer la fusion, et seuls les spawners valides sont rendus.</li>
+  </ol>
+  <h2>Empilement</h2>
+  <ul>
+    <li>Les spawners vides du même type, de la même rareté et du même niveau s'empilent jusqu'à 64 ; les autres combinaisons jamais.</li>
+    <li>Un spawner qui contient de l'argent reste un objet individuel.</li>
+    <li>Sécurité : chaque spawner garde sa ligne en base (état STACKED). Poser ou fusionner un objet empilable consomme une ligne : une copie ne crée jamais de spawner en plus et elle est retirée.</li>
+    <li>Les anciens spawners sont convertis automatiquement à la connexion, sans perte.</li>
+  </ul>
+  <h2>Casse et vol</h2>
+  <ul>
+    <li>Casse à la pioche : type, rareté, niveau et argent conservés.</li>
+    <li>Un autre joueur peut casser, ramasser et reposer le spawner : il en devient propriétaire et récupère l'argent stocké.</li>
+    <li>Explosions sans effet ; objets au sol indestructibles et permanents.</li>
+  </ul>
+  <h2>Collecteurs</h2>
+  <ul>
+    <li>Un seul par chunk. Obtention pour l'instant par <code>/srcollector give</code> (boutique, recette et factions à valider).</li>
+    <li>Se relie aux spawners du chunk de son propriétaire, et à ceux posés ensuite.</li>
+    <li>Récupère l'argent déjà stocké, puis toute leur production, même hors ligne.</li>
+    <li>L'argent n'est jamais versé sur le compte sans clic sur « Claim » dans son menu.</li>
+    <li>Pas de niveau, pas de plafond de jeu. Récupérable et volable, avec son argent.</li>
+  </ul>
 </section>
 
 <section id="economie" data-title="Économie">
@@ -542,7 +787,9 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td>Entrée / sortie</td><td>Autres plugins via Vault (boutiques, jobs…)</td><td><span class="pill ok">disponible</span></td></tr>
       <tr><td>Sortie</td><td>/eco take</td><td><span class="pill ok">disponible</span></td></tr>
       <tr><td>Neutre</td><td>/pay (ni création ni destruction)</td><td><span class="pill ok">disponible</span></td></tr>
-      <tr><td>Entrée / sortie</td><td>Mécaniques Spawner Rush</td><td><span class="pill todo">à venir</span></td></tr>
+      <tr><td>Entrée</td><td>Spawners posés (bouton Claim)</td><td><span class="pill wip">provisoire</span></td></tr>
+      <tr><td>Entrée</td><td>Collecteurs (bouton Claim)</td><td><span class="pill wip">provisoire</span></td></tr>
+      <tr><td>Entrée / sortie</td><td>Autres mécaniques Spawner Rush (boutique…)</td><td><span class="pill todo">à venir</span></td></tr>
     </tbody></table></div>
   <h2>Sécurité</h2>
   <div class="table-wrap"><table><thead><tr><th>Risque</th><th>Protection</th></tr></thead>
@@ -555,9 +802,14 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td>Montants piégés</td><td><code>-5</code>, <code>1e5</code>, <code>NaN</code>, <code>Infinity</code> refusés.</td></tr>
       <tr><td>Dépassement</td><td>Plafond max-balance vérifié dans la même requête que le dépôt.</td></tr>
       <tr><td>Crash du serveur</td><td>Solde écrit dans MariaDB à chaque opération, aucune sauvegarde différée.</td></tr>
+      <tr><td>Double récupération (spawner, collecteur)</td><td>Verrou + crédit dans la même transaction. Testé : 20 récupérations simultanées → payé une fois.</td></tr>
+      <tr><td>Spawner ou collecteur dupliqué</td><td>Un identifiant ne se pose qu'une fois ; copie refusée et retirée. Testé : 8 poses simultanées → 1.</td></tr>
+      <tr><td>Fusion en double</td><td>Les deux identifiants sont consommés ensemble. Testé : 8 fusions simultanées → 1.</td></tr>
+      <tr><td>Coupure MariaDB</td><td>Annulation complète, aucun objet ni argent modifié. Testé.</td></tr>
     </tbody></table></div>
   <h2>Traçabilité</h2>
   <p>Chaque mouvement est enregistré : qui paie, qui reçoit, combien, les soldes après, l'auteur (pseudo, <code>CONSOLE</code> ou <code>VAULT</code>) et une raison facultative. Consultation : <code>/eco history &lt;joueur&gt;</code>.</p>
+  <p>Les récupérations sur les spawners et collecteurs y apparaissent avec les types <code>SPAWNER_CLAIM</code> et <code>COLLECTOR_CLAIM</code>. Chaque opération sur un spawner ou un collecteur est aussi enregistrée dans <code>sr_spawner_events</code> (<code>/srspawner history</code>, <code>/srcollector history</code>).</p>
 </section>
 
 <section id="architecture" data-title="Architecture">
@@ -575,16 +827,23 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
 <pre class="tree"><code>SpawnerRush/
 ├── spawnerrush-core/       SR-Core
 ├── spawnerrush-economy/    SR-Economy
+├── spawnerrush-spawners/   SR-Spawners
 ├── assets/                 ressources graphiques (DA)
 ├── docs/                   sources Markdown (français)
 ├── site/                   ce site
 └── .github/workflows/      CI : compilation + tests MariaDB</code></pre>
+  <h2>Dépendances</h2>
+<pre class="tree"><code>SR-Spawners ──▶ SR-Economy ──▶ SR-Core
+     └────────────────────────▶ SR-Core</code></pre>
+  <p>Aucune dépendance circulaire. Services partagés par le ServicesManager : <code>Database</code>, <code>EconomyService</code>, <code>SpawnerAccessPolicy</code>.</p>
   <h2>Conventions</h2>
   <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Règle</th></tr></thead>
     <tbody>
       <tr><td>Package</td><td><code>fr.helix.spawnerrush.&lt;module&gt;</code></td></tr>
       <tr><td>Tables</td><td><code>sr_&lt;module&gt;_&lt;nom&gt;</code>, migrations versionnées</td></tr>
       <tr><td>Tests</td><td>JUnit 5 contre une vraie MariaDB (<code>SR_TEST_DB_URL</code>)</td></tr>
+      <tr><td>Objets uniques</td><td>UUID dans le PDC de l'objet et du bloc ; la base fait foi</td></tr>
+      <tr><td>Production</td><td>Calculée par horodatages, jamais par tâche périodique</td></tr>
       <tr><td>Branches</td><td><code>feature/</code>, <code>fix/</code>, <code>docs/</code> + Pull Request</td></tr>
     </tbody></table></div>
 </section>
@@ -630,6 +889,9 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
       <tr><td>LuckPerms</td><td>5.5.93</td><td>luckperms.net</td></tr>
       <tr><td>Vault</td><td>1.7.3</td><td>GitHub MilkBowl</td></tr>
       <tr><td>PlaceholderAPI</td><td>2.12.3</td><td>Hangar</td></tr>
+      <tr><td>Multiverse-Core</td><td>5.8.2</td><td>Modrinth (équipe Multiverse)</td></tr>
+      <tr><td>FastAsyncWorldEdit</td><td>2.16.3</td><td>Modrinth (IntellectualSites)</td></tr>
+      <tr><td>WorldGuard</td><td>7.0.17</td><td>Modrinth (EngineHub)</td></tr>
       <tr><td>Oraxen</td><td>non installé</td><td>Plugin payant, licence à acheter</td></tr>
     </tbody></table></div>
 
@@ -652,6 +914,32 @@ db.transactionAsync(connection -&gt; { /* SQL */ return result; });</code></pre>
 lp user &lt;pseudo&gt; parent remove admin
 lp user &lt;pseudo&gt; parent add admin</code></pre>
   <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>Mondes, logs, identifiants MariaDB et données joueurs restent dans SpawnerRush-Dev. Les identifiants sont dans <code>.local\credentials.txt</code>.</p></div>
+  <h2>Monde spawn officiel (Skyrald v2)</h2>
+  <p>Monde indépendant <code>spawn</code>, permanent : il n'est <strong>jamais</strong> réinitialisé aux changements de saison. Seuls <code>world</code>, <code>world_nether</code> et <code>world_the_end</code> peuvent l'être.</p>
+  <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Détail</th></tr></thead>
+    <tbody>
+      <tr><td>Source</td><td>Schéma <code>Skyrald26+.schem</code> (DataVersion 4671 = 1.21.11) ; la map d'origine (Minecraft 26.2) ne peut pas être chargée en 1.21.11</td></tr>
+      <tr><td>Construction</td><td>1001 × 370 × 1001 blocs, 14 530 blocs à données, collés en (0, 83, 0) à leurs hauteurs d'origine</td></tr>
+      <tr><td>Exclus</td><td>Voxy, XaeroMap, icône, réglages Essential, données des anciens joueurs</td></tr>
+      <tr><td>Point d'apparition</td><td><code>0.5, 83, 0.5</code></td></tr>
+      <tr><td>Arrivée</td><td>Nouveau joueur : spawn automatique. Reconnexion : dernière position. Mort sans lit ni ancre : spawn. Chute de l'île : retour au spawn.</td></tr>
+      <tr><td>Mode de jeu</td><td>Aventure au spawn, survie dans les mondes de survie</td></tr>
+      <tr><td>Règles du monde</td><td>Paisible, PvP et faim désactivés, aucun mob, décor figé, <code>keep_inventory</code> au spawn uniquement</td></tr>
+      <tr><td>WorldGuard</td><td>Une soixantaine de drapeaux : blocs, fleurs, cultures, récolte, piétinement, portes, trappes, portillons, boutons, leviers, coffres, tonneaux, cadres, tableaux, porte-armures, liquides, feu, explosions, évolution du décor</td></tr>
+      <tr><td>Liste noire</td><td>Trappes ; poudre d'os, seaux, briquet, boule de feu</td></tr>
+      <tr><td>Conservé</td><td>PNJ, menus des plugins, portails</td></tr>
+      <tr><td>Contournement</td><td>Uniquement <code>worldguard.region.bypass.spawn</code>, via le groupe LuckPerms <code>spawn-builder</code> (ni <code>*</code> ni opérateur ne suffisent)</td></tr>
+      <tr><td>SR-Spawners</td><td>Aucun spawner ni collecteur au spawn, pour personne</td></tr>
+      <tr><td>Copie d'origine</td><td><code>backups\spawn-original\spawn-skyrald-v2-1.21.11.zip</code></td></tr>
+    </tbody></table></div>
+<pre><code># Rejoindre le spawn
+/spawn                                      (tous, 5 s sans bouger)
+# Autoriser un administrateur à modifier le spawn
+lp user &lt;pseudo&gt; parent add spawn-builder
+lp user &lt;pseudo&gt; parent remove spawn-builder</code></pre>
+  <h2>Données partagées entre les mondes</h2>
+  <p>Paper garde une seule fiche par joueur, partagée par tous les mondes : inventaire, armure, seconde main, Ender Chest, XP, vie, faim et saturation, effets de potion. Seul le mode de jeu change. La perte d'inventaire constatée en test venait d'une <strong>chute dans le vide</strong> autour de l'île (journal : « fell out of the world »), corrigée par le sauvetage du vide et <code>keep_inventory</code> au spawn. Ne jamais installer de plugin d'inventaire par monde.</p>
+  <div class="tooltip warn"><span class="t-title">Jamais sur GitHub</span><p>La map n'est pas publiée dans le dépôt public. Ses sources restent dans Helix DEV\Assets\Spawn.</p></div>
 </section>
 
 <section id="validation" data-title="Validation phase 1">
@@ -708,12 +996,61 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
   <p>La phase 1 répond au cahier des charges. La Pull Request #1 (CI verte, aucun conflit, aucune remarque de relecture) peut être fusionnée sur décision du fondateur.</p>
 </section>
 
+<section id="phase2" data-title="Rapport phase 2">
+  <div class="eyebrow">DÉVELOPPEMENT</div>
+  <h1>Rapport phase 2</h1>
+  <div class="meta"><span>2026-11-29</span><span>0.3.0-SNAPSHOT</span><span>feature/phase2-spawners-collectors</span></div>
+  <p class="lead">SR-Spawners &amp; Collectors : développé et testé automatiquement. Les tests en jeu restent à faire par le fondateur.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">TESTS AUTOMATIQUES</div><div class="v">84 / 84</div><div class="d">Projet complet ; + 36/36 sur vrai serveur Paper (empilement, fusion)</div></div>
+    <div class="tile"><div class="k">DÉMARRAGE PAPER</div><div class="v">OK</div><div class="d">6 plugins, aucune erreur</div></div>
+    <div class="tile"><div class="k">TESTS EN JEU</div><div class="v">0 / 37</div><div class="d">S1–S29 et ST1–ST8, à faire par le fondateur</div></div>
+  </div>
+
+  <h2>Sécurité vérifiée par les tests</h2>
+  <div class="table-wrap"><table><thead><tr><th>Exigence</th><th>Vérification</th></tr></thead>
+    <tbody>
+      <tr><td>Double récupération</td><td>20 récupérations simultanées → payé une fois</td></tr>
+      <tr><td>Objet dupliqué</td><td>8 poses simultanées du même identifiant → 1 réussite ; objet déjà posé ou fusionné refusé</td></tr>
+      <tr><td>Fusion concurrente</td><td>8 fusions simultanées de la même paire → 1 réussite ; fusions simultanées depuis une pile : jamais plus que les paires en base</td></tr>
+      <tr><td>Objet empilable copié</td><td>10 poses simultanées pour 3 spawners en base → 3 réussites ; copie retirée</td></tr>
+      <tr><td>Fusion sur vrai serveur Paper</td><td>Joueur simulé, vrais paquets : clic, shift-clic, touche numérique, Ctrl+Q → 2 consommés à chaque fois ; 36/36 vérifications</td></tr>
+      <tr><td>Bloc copié</td><td>Casse à une autre position que celle en base refusée</td></tr>
+      <tr><td>Coupure MariaDB</td><td>Erreur, aucune donnée modifiée</td></tr>
+      <tr><td>Redémarrage</td><td>Données identiques, production comptée pendant l'arrêt</td></tr>
+      <tr><td>Production hors ligne</td><td>3 jours → 21 600 $ pour un spawner Common niveau 1</td></tr>
+    </tbody></table></div>
+  <div class="tooltip warn"><span class="t-title">Capacité non validée</span><p>L'architecture (aucune tâche périodique, calcul à la demande, requêtes indexées) vise plusieurs centaines de joueurs, mais aucun test de charge n'a été réalisé.</p></div>
+
+  <h2>Protocole de tests en jeu (résumé)</h2>
+  <div class="table-wrap"><table><thead><tr><th>Bloc</th><th>Tests</th></tr></thead>
+    <tbody>
+      <tr><td>S1–S7</td><td>Obtention admin, pose, menu, production, récupération, double clic, hors ligne</td></tr>
+      <tr><td>S8–S11</td><td>Casse, pioche obligatoire, pas de production en objet, vol entre deux joueurs</td></tr>
+      <tr><td>S12–S15</td><td>Drop naturel à 100 %, protection 10 s, exclusions, sans effet de Looting</td></tr>
+      <tr><td>S16–S18</td><td>Fusion (table ou grille 2×2), fusion refusée, shift-clic</td></tr>
+      <tr><td>ST1–ST8</td><td>Correctifs du 2026-12-02 : empilement, pas d'empilement entre niveaux / types, spawner avec argent, fusion en pile, shift-clic et touches, niveaux élevés, anciens spawners, déconnexion</td></tr>
+      <tr><td>S19–S24</td><td>Collecteur : pose, un par chunk, raccordement, collecte, autre joueur, vol</td></tr>
+      <tr><td>S25–S29</td><td>Persistance, permissions, diagnostic, explosion, coupure MariaDB</td></tr>
+    </tbody></table></div>
+  <p>Le protocole complet est dans <code>docs/validation/phase-2.md</code>.</p>
+
+  <h2>Points ouverts</h2>
+  <ul>
+    <li>Valeurs d'équilibrage provisoires.</li>
+    <li>Règles provisoires configurables (accès, raccordement, raisons d'apparition, pioche).</li>
+    <li>Prix, recette et obtention définitive du collecteur.</li>
+    <li>Interfaces finales : maquettes et ressources de la direction artistique.</li>
+  </ul>
+</section>
+
 <section id="roadmap" data-title="Roadmap">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Roadmap</h1>
-  <div class="xp" role="img" aria-label="Avancement global : 21 tâches sur 25">
-    <div class="xp-bar"><div class="xp-fill" style="width:84%"></div></div>
-    <div class="xp-label">Avancement global · 21 / 25 tâches</div>
+  <div class="xp" role="img" aria-label="Avancement global : 34 tâches sur 42">
+    <div class="xp-bar"><div class="xp-fill" style="width:81%"></div></div>
+    <div class="xp-label">Avancement global · 34 / 42 tâches</div>
   </div>
 
   <h2>Phase 0 · Initialisation <span class="pill ok">terminée</span></h2>
@@ -742,14 +1079,31 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
     <li class="done">SR-Economy : solde initial configurable (0)</li>
     <li class="done">SR-Economy : anti-solde négatif et anti-duplication</li>
     <li class="done">Validation en jeu par le fondateur (13/13)</li>
+    <li class="done">Fusion de la PR #1 dans main</li>
   </ul>
-  <h2>Phase 2 · Plugins de gameplay <span class="pill todo">à définir</span></h2>
+  <h2>Phase 2 · SR-Spawners &amp; Collectors <span class="pill wip">en test</span></h2>
   <ul class="check">
-    <li>Spawners</li>
-    <li>Autres modules à définir avec le fondateur</li>
+    <li class="done">Module indépendant spawnerrush-spawners</li>
+    <li class="done">Drop naturel à 100 %, exclusions, protection 10 s</li>
+    <li class="done">Boss, raids, Trial Spawners isolés</li>
+    <li class="done">Six raretés configurables</li>
+    <li class="done">Production par horodatages (hors ligne, chunks déchargés)</li>
+    <li class="done">Menu temporaire et récupération sécurisée</li>
+    <li class="done">Fusion en table de craft</li>
+    <li class="done">Casse, vol, conservation des données</li>
+    <li class="done">Collecteurs automatiques</li>
+    <li class="done">Commandes d'administration et journal</li>
+    <li class="done">Point d'intégration SR-Factions</li>
+    <li class="done">57 tests automatiques, démarrage Paper</li>
+    <li>Tests en jeu par le fondateur</li>
+    <li>Équilibrage des valeurs provisoires</li>
+    <li>Prix, recette et obtention du collecteur</li>
+    <li>Fusion de la PR de phase 2</li>
   </ul>
-  <h2>Phase 3 · Intégration graphique <span class="pill todo">à faire</span></h2>
+  <h2>Phase 3 · Interfaces finales et suite <span class="pill todo">à définir</span></h2>
   <ul class="check">
+    <li>Interfaces du spawner et du collecteur (maquettes, 54 cases, Oraxen)</li>
+    <li>SR-Factions et autres modules</li>
     <li>Objets Oraxen et pack de ressources à partir des ressources validées</li>
     <li>Interfaces construites uniquement à partir des maquettes fournies</li>
   </ul>
@@ -758,8 +1112,22 @@ lp user &lt;pseudo&gt; parent add admin</code></pre>
 <section id="changelog" data-title="Changelog">
   <div class="eyebrow">DÉVELOPPEMENT</div>
   <h1>Changelog</h1>
+  <h2>0.3.0 · Spawners et collecteurs <span class="pill wip">en test</span></h2>
+  <p><strong>SR-Spawners</strong> (nouveau plugin)</p>
+  <ul>
+    <li>Drop de spawners sur les mobs naturels (100 % par kill éligible, sans Looting), protection de 10 s, boss / raids / Trial Spawners isolés.</li>
+    <li>Six raretés configurables, production d'argent ×1,5 par niveau, calculée par horodatages.</li>
+    <li>Menu temporaire et récupération sécurisée ; fusion en table de craft ou grille 2×2, depuis une pile, sans niveau maximum ; casse et vol.</li>
+    <li>Corrigé (2026-12-02) : empilement des spawners vides jusqu'à 64 et fusion en jeu. Nouvel état STACKED (contrat de données). 84 tests automatisés.</li>
+    <li>Collecteurs : un par chunk, raccordement automatique, collecte hors ligne, volables.</li>
+    <li><code>/srspawner</code> et <code>/srcollector</code>, journal et diagnostic, point d'intégration SR-Factions.</li>
+  </ul>
+  <p><strong>SR-Spawn</strong> (nouveau plugin) : /spawn avec délai annulable, retour au spawn si la position n'est plus valide, sauvetage du vide, point d'intégration Combat Tag.</p>
+  <p><strong>Correctifs du spawn</strong> : messages de pose interdite (spawners, collecteurs), ajout automatique des nouvelles clés de messages, protection intégrale par WorldGuard, permission de contournement dédiée, réapparition au spawn, keep_inventory au spawn.</p>
+  <p><strong>SR-Economy</strong> : API <code>depositUpTo</code>, service publié, types SPAWNER_CLAIM et COLLECTOR_CLAIM.</p>
+  <p><strong>Projet</strong> : 57 tests automatisés, tests base de données exécutés un module après l'autre.</p>
   <h2>0.2.0 · Socle et économie <span class="pill ok">validée</span></h2>
-  <p>Validée par le fondateur le 2026-11-29 : 13/13 tests manuels, voir <a href="#validation">Validation phase 1</a>. En attente de fusion de la PR #1.</p>
+  <p>Validée par le fondateur le 2026-11-29 : 13/13 tests manuels, voir <a href="#validation">Validation phase 1</a>. PR #1 fusionnée dans main.</p>
   <p><strong>SR-Core</strong></p>
   <ul>
     <li>Pool MariaDB partagé (HikariCP), publié comme service <code>Database</code>.</li>

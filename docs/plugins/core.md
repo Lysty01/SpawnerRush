@@ -17,6 +17,8 @@ Socle commun des plugins Spawner Rush. **Aucune mécanique de gameplay.**
 | Migrations de schéma | Tous les plugins | `SchemaMigrator` : versions de schéma par module, table `sr_schema_versions`. |
 | Fichiers de configuration | Tous les plugins | `ConfigFile` : copie le fichier par défaut, complète les clés manquantes. |
 | Messages | Tous les plugins | `Messages` : messages MiniMessage dans `messages.yml`, balise `<prefix>`. |
+| Textes multilignes | Tous les plugins | `Messages.rawList(clé)` et `Messages.parse(texte)` : descriptions d'objets et lignes de menu (depuis 0.3.0). |
+| Mise à jour de messages.yml | Tous les plugins | Au démarrage et au rechargement, les nouvelles clés du JAR sont ajoutées au `messages.yml` existant, avec leurs commentaires, **sans modifier les textes personnalisés** (depuis 0.3.0). Une clé absente du fichier utilise toujours la valeur du JAR. |
 
 ## Commandes
 

@@ -1,0 +1,93 @@
+name: SpawnerRush-Spawners
+version: '${version}'
+main: fr.helix.spawnerrush.spawners.SpawnerRushSpawners
+api-version: '1.21.11'
+description: Spawners that produce money, spawner fusion and theft, automatic collectors.
+authors: [Helix]
+depend: [SpawnerRush-Core, SpawnerRush-Economy]
+
+commands:
+  srspawner:
+    description: Spawner administration.
+    usage: /srspawner <give|inspect|list|history|reload> ...
+  srcollector:
+    description: Collector administration.
+    usage: /srcollector <give|inspect|list|history> ...
+
+permissions:
+  # Players
+  spawnerrush.spawners.use:
+    description: Open the menu of a spawner.
+    default: true
+  spawnerrush.spawners.claim:
+    description: Claim the money of a spawner.
+    default: true
+  spawnerrush.spawners.place:
+    description: Place spawners.
+    default: true
+  spawnerrush.spawners.break:
+    description: Break (and steal) spawners.
+    default: true
+  spawnerrush.spawners.fusion:
+    description: Merge two spawners in a crafting table.
+    default: true
+  spawnerrush.collectors.use:
+    description: Open the menu of a collector.
+    default: true
+  spawnerrush.collectors.claim:
+    description: Claim the money of a collector.
+    default: true
+  spawnerrush.collectors.place:
+    description: Place collectors.
+    default: true
+  spawnerrush.collectors.break:
+    description: Break (and steal) collectors.
+    default: true
+  spawnerrush.spawners.bypass.access:
+    description: Claim the money of spawners and collectors owned by other players.
+    default: op
+  # Administration
+  spawnerrush.spawners.admin.give:
+    description: /srspawner give
+    default: op
+  spawnerrush.spawners.admin.inspect:
+    description: /srspawner inspect
+    default: op
+  spawnerrush.spawners.admin.list:
+    description: /srspawner list
+    default: op
+  spawnerrush.spawners.admin.history:
+    description: /srspawner history
+    default: op
+  spawnerrush.spawners.admin.reload:
+    description: /srspawner reload
+    default: op
+  spawnerrush.spawners.admin:
+    description: All /srspawner subcommands.
+    default: op
+    children:
+      spawnerrush.spawners.admin.give: true
+      spawnerrush.spawners.admin.inspect: true
+      spawnerrush.spawners.admin.list: true
+      spawnerrush.spawners.admin.history: true
+      spawnerrush.spawners.admin.reload: true
+  spawnerrush.collectors.admin.give:
+    description: /srcollector give
+    default: op
+  spawnerrush.collectors.admin.inspect:
+    description: /srcollector inspect
+    default: op
+  spawnerrush.collectors.admin.list:
+    description: /srcollector list
+    default: op
+  spawnerrush.collectors.admin.history:
+    description: /srcollector history
+    default: op
+  spawnerrush.collectors.admin:
+    description: All /srcollector subcommands.
+    default: op
+    children:
+      spawnerrush.collectors.admin.give: true
+      spawnerrush.collectors.admin.inspect: true
+      spawnerrush.collectors.admin.list: true
+      spawnerrush.collectors.admin.history: true

@@ -1,0 +1,140 @@
+# SpawnerRush Spawners & Collectors
+# DROP RULE (final): every eligible mob killed by a player drops exactly ONE spawner of its type (100 %),
+# whatever its rarity. Looting has no effect on spawner drops.
+# PRODUCTION VALUES BELOW ARE PROVISIONAL: the economy balancing is being reviewed.
+# Use /srspawner reload after editing (production earned so far is settled with the old values first).
+
+# Production per rarity: money per minute at level 1. The rarity also sets the display color.
+rarities:
+  COMMON:    { production-per-minute: 5,   color: "<gray>" }
+  UNCOMMON:  { production-per-minute: 10,  color: "<green>" }
+  RARE:      { production-per-minute: 25,  color: "<aqua>" }
+  EPIC:      { production-per-minute: 50,  color: "<light_purple>" }
+  LEGENDARY: { production-per-minute: 100, color: "<gold>" }
+  MYTHIC:    { production-per-minute: 250, color: "<red>" }
+
+# Production multiplier per level: level 2 = x1.5, level 3 = x2.25, level 4 = x3.375...
+level-multiplier: 1.5
+
+# Mobs that drop a spawner (Bukkit EntityType names): each eligible kill drops exactly one spawner of that type.
+# Mobs not listed never drop a spawner. rarity is required; production-per-minute is optional and overrides the rarity value.
+# Example: ZOMBIE: { rarity: COMMON, production-per-minute: 6 }
+mobs:
+  # Common
+  CHICKEN: { rarity: COMMON }
+  COW: { rarity: COMMON }
+  PIG: { rarity: COMMON }
+  SHEEP: { rarity: COMMON }
+  RABBIT: { rarity: COMMON }
+  COD: { rarity: COMMON }
+  SALMON: { rarity: COMMON }
+  SQUID: { rarity: COMMON }
+  BAT: { rarity: COMMON }
+  ZOMBIE: { rarity: COMMON }
+  SKELETON: { rarity: COMMON }
+  SPIDER: { rarity: COMMON }
+  CREEPER: { rarity: COMMON }
+  SLIME: { rarity: COMMON }
+  DROWNED: { rarity: COMMON }
+  HUSK: { rarity: COMMON }
+  STRAY: { rarity: COMMON }
+  # Uncommon
+  CAVE_SPIDER: { rarity: UNCOMMON }
+  WITCH: { rarity: UNCOMMON }
+  PILLAGER: { rarity: UNCOMMON }
+  PHANTOM: { rarity: UNCOMMON }
+  BOGGED: { rarity: UNCOMMON }
+  ZOMBIE_VILLAGER: { rarity: UNCOMMON }
+  ZOMBIFIED_PIGLIN: { rarity: UNCOMMON }
+  MAGMA_CUBE: { rarity: UNCOMMON }
+  GLOW_SQUID: { rarity: UNCOMMON }
+  MOOSHROOM: { rarity: UNCOMMON }
+  GOAT: { rarity: UNCOMMON }
+  FOX: { rarity: UNCOMMON }
+  TURTLE: { rarity: UNCOMMON }
+  LLAMA: { rarity: UNCOMMON }
+  HORSE: { rarity: UNCOMMON }
+  DONKEY: { rarity: UNCOMMON }
+  FROG: { rarity: UNCOMMON }
+  ARMADILLO: { rarity: UNCOMMON }
+  TROPICAL_FISH: { rarity: UNCOMMON }
+  PUFFERFISH: { rarity: UNCOMMON }
+  POLAR_BEAR: { rarity: UNCOMMON }
+  PANDA: { rarity: UNCOMMON }
+  WOLF: { rarity: UNCOMMON }
+  STRIDER: { rarity: UNCOMMON }
+  HOGLIN: { rarity: UNCOMMON }
+  PIGLIN: { rarity: UNCOMMON }
+  # Rare
+  ENDERMAN: { rarity: RARE }
+  BLAZE: { rarity: RARE }
+  GHAST: { rarity: RARE }
+  GUARDIAN: { rarity: RARE }
+  VINDICATOR: { rarity: RARE }
+  SHULKER: { rarity: RARE }
+  PIGLIN_BRUTE: { rarity: RARE }
+  # Epic
+  WITHER_SKELETON: { rarity: EPIC }
+  EVOKER: { rarity: EPIC }
+  RAVAGER: { rarity: EPIC }
+  # Legendary / Mythic: bosses, disabled by default (see special.bosses)
+  ELDER_GUARDIAN: { rarity: LEGENDARY }
+  WARDEN: { rarity: LEGENDARY }
+  WITHER: { rarity: MYTHIC }
+  ENDER_DRAGON: { rarity: MYTHIC }
+
+drops:
+  # Each eligible kill drops exactly one spawner (100 %, no Looting bonus).
+  # Only the killer can pick up the spawner during this delay (seconds). Then anyone can.
+  owner-protection-seconds: 10
+  # Kills by players in creative mode never drop spawners.
+  allow-creative-kills: false
+  # Only mobs with one of these spawn reasons can drop a spawner.
+  # Spawners, eggs, breeding, commands, slime splits, golems built by players, etc. are excluded.
+  allowed-spawn-reasons: [NATURAL, CHUNK_GEN, PATROL, JOCKEY]
+
+# Special cases, isolated and disabled by default.
+special:
+  bosses:
+    # Boss mobs ignore allowed-spawn-reasons when enabled (they never spawn "naturally").
+    enabled: false
+    mobs: [ENDER_DRAGON, WITHER, ELDER_GUARDIAN, WARDEN]
+  raid:
+    # Mobs spawned by a raid (spawn reason RAID).
+    enabled: false
+  trial-spawner:
+    # Mobs spawned by Trial Spawners (spawn reason TRIAL_SPAWNER).
+    enabled: false
+
+spawner:
+  # A pickaxe (any kind) is required to break a spawner.
+  require-pickaxe: true
+  # Who can claim the money of a placed spawner or collector: OWNER (the player who placed it) or ANYONE.
+  # Players with spawnerrush.spawners.bypass.access can always claim. Future SR-Factions can replace this rule.
+  claim-access: OWNER
+  # Worlds where spawners and collectors can never be placed (by anyone, admins included).
+  disabled-worlds: [spawn]
+
+collector:
+  # Block used for collectors (must be a block with a tile entity, e.g. BEACON). Temporary until the final design.
+  block: BEACON
+  # Which spawners of the chunk connect automatically: SAME_OWNER (spawners placed by the collector owner) or ANY.
+  link-mode: SAME_OWNER
+
+items:
+  # Dropped spawners and collectors cannot be destroyed (lava, cactus, explosions) and never despawn.
+  protect-dropped: true
+
+# Technical limit (not a gameplay limit), to avoid numeric overflows. Spawner levels have no maximum.
+limits:
+  # Maximum money stored in one spawner or collector.
+  max-stored: 1000000000000000000
+
+# TEMPORARY functional menus, for testing only. The final menus will follow the art direction mockups.
+menus:
+  spawner:
+    size: 54
+    slots: { info: 13, production: 20, stored: 22, collector: 24, claim: 40, close: 49 }
+  collector:
+    size: 54
+    slots: { info: 13, spawners: 20, stored: 22, production: 24, claim: 40, close: 49 }

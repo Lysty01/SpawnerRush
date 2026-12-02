@@ -119,6 +119,20 @@ SR-Economy est le fournisseur d'économie Vault (priorité la plus haute). Les a
 | `sr_eco_accounts` | Un compte par joueur : `uuid`, `name`, `balance` DECIMAL(19,2), dates. Une contrainte `CHECK (balance >= 0)` interdit les soldes négatifs. |
 | `sr_eco_transactions` | Historique : `type`, compte débité (`source_uuid`), compte crédité (`target_uuid`), `amount`, soldes après l'opération, `actor`, `reason`, date. |
 
-Types de transaction : `INITIAL`, `PAY`, `VAULT_DEPOSIT`, `VAULT_WITHDRAW`, `ADMIN_GIVE`, `ADMIN_TAKE`, `ADMIN_SET`.
+Types de transaction : `INITIAL`, `PAY`, `VAULT_DEPOSIT`, `VAULT_WITHDRAW`, `ADMIN_GIVE`, `ADMIN_TAKE`, `ADMIN_SET`, `SPAWNER_CLAIM`, `COLLECTOR_CLAIM`.
+
+## API pour les autres plugins
+
+SR-Economy publie `EconomyService` dans le ServicesManager de Bukkit (depuis 0.3.0). Méthode utilisée par SR-Spawners :
+
+```java
+PendingDeposit depositUpTo(Connection connection, UUID player, BigDecimal amount,
+                           TransactionType type, String actor, String reason)
+```
+
+- Le crédit est fait **dans la transaction SQL de l'appelant** : si son opération échoue, le crédit est annulé avec elle.
+- Le compte est verrouillé jusqu'au commit. Le dépôt est plafonné au solde maximum : `deposited` indique le montant réellement crédité.
+- L'opération est enregistrée dans l'historique avec le type et la raison donnés.
+- Après le commit, l'appelant exécute `afterCommit()` pour mettre à jour le cache des soldes.
 
 Le détail des règles de sécurité est sur la page [Économie](../jeu/economie.md).

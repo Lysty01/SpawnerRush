@@ -1,0 +1,24 @@
+name: SpawnerRush-Spawn
+version: '${version}'
+main: fr.helix.spawnerrush.spawn.SpawnerRushSpawn
+api-version: '1.21.11'
+description: /spawn with a cancellable delay, and safe return to spawn when a saved position is no longer valid.
+authors: [Helix]
+depend: [SpawnerRush-Core]
+softdepend: [Multiverse-Core]
+
+commands:
+  spawn:
+    description: Teleport to the official spawn.
+    usage: /spawn [player]
+
+permissions:
+  spawnerrush.spawn.use:
+    description: Use /spawn.
+    default: true
+  spawnerrush.spawn.bypass-delay:
+    description: Teleport to spawn without the delay.
+    default: op
+  spawnerrush.spawn.others:
+    description: Use /spawn <player> and /spawn reload.
+    default: op

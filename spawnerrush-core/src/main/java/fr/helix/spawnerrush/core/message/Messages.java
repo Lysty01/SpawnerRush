@@ -19,15 +19,28 @@ public final class Messages {
     private final ConfigFile file;
 
     public Messages(JavaPlugin plugin) {
-        this.file = new ConfigFile(plugin, "messages.yml");
+        this.file = new ConfigFile(plugin, "messages.yml", true); // nouvelles clés ajoutées automatiquement
     }
 
     public void reload() {
         file.reload();
     }
 
+    /** Texte du message : fichier du serveur, sinon valeur du JAR, sinon un avertissement visible. */
     public String raw(String key) {
-        return file.get().getString(key, "<red>Missing message: " + key);
+        String value = file.get().getString(key); // sans valeur par défaut explicite : consulte les valeurs du JAR
+        return value != null ? value : "<red>Missing message: " + key;
+    }
+
+    /** Message sur plusieurs lignes (liste YAML), par exemple la description d'un objet. */
+    public java.util.List<String> rawList(String key) {
+        return file.get().getStringList(key);
+    }
+
+    /** Lit un texte MiniMessage quelconque avec la balise {@code <prefix>} et les placeholders donnés. */
+    public Component parse(String raw, TagResolver... placeholders) {
+        TagResolver prefix = Placeholder.parsed("prefix", file.get().getString("prefix", ""));
+        return MINI.deserialize(raw, TagResolver.resolver(prefix, TagResolver.resolver(placeholders)));
     }
 
     public Component get(String key, TagResolver... placeholders) {

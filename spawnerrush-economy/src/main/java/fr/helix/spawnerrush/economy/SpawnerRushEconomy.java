@@ -52,6 +52,8 @@ public final class SpawnerRushEconomy extends JavaPlugin {
             return;
         }
 
+        // API publique pour les autres plugins Spawner Rush (dépôts transactionnels traçables).
+        getServer().getServicesManager().register(EconomyService.class, service, this, org.bukkit.plugin.ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new PlayerListener(this, service), this);
         getServer().getOnlinePlayers().forEach(this::loadAsync);
 
